@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect people with shared interests · AI Interview Questions</title>
+<meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI Interview Questions</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group'><summary>AI Engineering<span class='count'>32</span></summary><ul>
+<li><a href='0033-multi-tenant-rag-under-latency-and-cost-targets.html'>Multi-tenant RAG under latency and cost targets</a></li>
+<li><a href='0034-internal-document-search-agent.html'>Internal document-search agent</a></li>
+<li><a href='0035-agent-harness-and-eval-platform.html'>Agent harness and eval platform</a></li>
+<li><a href='0036-fix-the-transformer-add-a-kv-cache.html'>Fix the transformer, add a KV cache</a></li>
+<li><a href='0037-copy-500-gb-of-weights-to-1-000-gpus.html'>Copy 500 GB of weights to 1,000 GPUs</a></li>
+<li><a href='0038-ffn-flops-bytes-and-sharding.html'>FFN FLOPs, bytes and sharding</a></li>
+<li><a href='0039-debug-a-grpo-training-loop.html'>Debug a GRPO training loop</a></li>
+<li><a href='0040-llm-as-binary-classifier-via-log-probs.html'>LLM as binary classifier via log-probs</a></li>
+<li><a href='0041-top-k-top-p-decoding-in-numpy.html'>Top-k / top-p decoding in NumPy</a></li>
+<li><a href='0042-batched-multi-head-attention-with-causal-mask.html'>Batched multi-head attention with causal mask</a></li>
+<li><a href='0043-rmsnorm-vs-layernorm.html'>RMSNorm vs LayerNorm</a></li>
+<li><a href='0044-fsdp-zero-sharding-trade-offs.html'>FSDP / ZeRO sharding trade-offs</a></li>
+<li><a href='0045-rag-chatbot-giving-wrong-answers.html'>RAG chatbot giving wrong answers</a></li>
+<li><a href='0046-code-review-agent.html'>Code-review agent</a></li>
+<li><a href='0047-prevent-private-code-leaking-via-llm-features.html'>Prevent private code leaking via LLM features</a></li>
+<li><a href='0048-reward-hacking-in-post-training.html'>Reward hacking in post-training</a></li>
+<li><a href='0049-prompt-injection-and-pii-in-summaries.html'>Prompt injection and PII in summaries</a></li>
+<li><a href='0050-agent-loop-calling-duplicate-tools.html'>Agent loop calling duplicate tools</a></li>
+<li><a href='0051-rate-limiter-design.html'>Rate limiter design</a></li>
+<li><a href='0052-task-scheduler-for-agent-jobs.html'>Task scheduler for agent jobs</a></li>
+<li><a href='0053-batching-100-inputs-on-one-gpu.html'>Batching 100 inputs on one GPU</a></li>
+<li><a href='0054-vllm-serving-design.html'>vLLM serving design</a></li>
+<li><a href='0055-mcp-tool-server-design.html'>MCP tool server design</a></li>
+<li><a href='0056-a2a-multi-agent-orchestration.html'>A2A multi-agent orchestration</a></li>
+<li><a href='0057-eval-harness-in-ci.html'>Eval harness in CI</a></li>
+<li><a href='0058-voice-agent-latency-pipeline.html'>Voice agent latency pipeline</a></li>
+<li><a href='0059-multimodal-rag.html'>Multimodal RAG</a></li>
+<li><a href='0060-gpu-deployment-across-aws-gcp-azure.html'>GPU deployment across AWS/GCP/Azure</a></li>
+<li><a href='0061-fintech-fraud-model-serving.html'>Fintech fraud model serving</a></li>
+<li><a href='0062-structured-outputs-reliability.html'>Structured outputs reliability</a></li>
+<li><a href='0063-embedding-model-migration.html'>Embedding model migration</a></li>
+<li><a href='0064-cost-per-request-optimisation.html'>Cost per request optimisation</a></li>
+</ul></details>
+<details class='nav-group'><summary>AI Product Manager<span class='count'>32</span></summary><ul>
+<li><a href='0001-productise-a-text-to-music-model.html'>Productise a text-to-music model</a></li>
+<li><a href='0002-go-to-market-for-animal-language-translation.html'>Go-to-market for animal-language translation</a></li>
+<li><a href='0003-design-a-memory-machine.html'>Design a memory machine</a></li>
+<li><a href='0004-north-star-goal-for-an-ai-only-social-network.html'>North-star goal for an AI-only social network</a></li>
+<li><a href='0005-when-should-gemini-step-in-proactively.html'>When should Gemini step in proactively?</a></li>
+<li><a href='0006-volunteering-product-live-prototype.html'>Volunteering product + live prototype</a></li>
+<li><a href='0007-internal-ai-platform-strategy-and-one-metric.html'>Internal AI platform: strategy and one metric</a></li>
+<li><a href='0008-youtube-comments-up-watch-time-down.html'>YouTube comments up, watch time down</a></li>
+<li><a href='0009-10-capability-at-10-cost.html'>10× capability at 10× cost</a></li>
+<li><a href='0010-enterprise-ai-roi-metrics.html'>Enterprise AI ROI metrics</a></li>
+<li><a href='0011-how-do-evals-actually-work.html'>How do evals actually work?</a></li>
+<li><a href='0012-agent-safeguards-and-permission-model.html'>Agent safeguards and permission model</a></li>
+<li><a href='0013-gemini-confident-but-wrong.html'>Gemini confident but wrong</a></li>
+<li><a href='0014-model-selection-and-prompt-evaluation.html'>Model selection and prompt evaluation</a></li>
+<li><a href='0015-rag-vs-rlhf-vs-dpo-product-implications.html'>RAG vs RLHF vs DPO — product implications</a></li>
+<li><a href='0016-zoom-cpo-strategy.html'>Zoom CPO strategy</a></li>
+<li><a href='0017-openai-fine-tuning-strategy.html'>OpenAI fine-tuning strategy</a></li>
+<li><a href='0018-launching-a-model-rollout.html'>Launching a model rollout</a></li>
+<li><a href='0019-how-do-you-use-ai-day-to-day.html'>How do you use AI day to day?</a></li>
+<li><a href='0020-anthropic-values-and-capability-safety-trade-off.html'>Anthropic values and capability–safety trade-off</a></li>
+<li><a href='0021-anthropomorphising-ai.html'>Anthropomorphising AI</a></li>
+<li><a href='0022-tell-me-about-a-failed-project.html'>Tell me about a failed project</a></li>
+<li><a href='0023-is-this-agent-good-enough-to-ship.html'>Is this agent good enough to ship?</a></li>
+<li><a href='0024-when-would-you-not-use-ai.html'>When would you NOT use AI?</a></li>
+<li><a href='0025-mcp-as-a-product-strategy.html'>MCP as a product strategy</a></li>
+<li><a href='0026-voice-agent-product-metrics.html'>Voice agent product metrics</a></li>
+<li><a href='0027-multimodal-search-quality.html'>Multimodal search quality</a></li>
+<li><a href='0028-ai-feature-pricing-and-unit-economics.html'>AI feature pricing and unit economics</a></li>
+<li><a href='0029-fintech-fraud-copilot-pm.html'>Fintech fraud copilot (PM)</a></li>
+<li><a href='0030-evaluating-agent-trajectories.html'>Evaluating agent trajectories</a></li>
+<li><a href='0031-cloud-deployment-choice-pm-lens.html'>Cloud deployment choice (PM lens)</a></li>
+<li><a href='0032-ai-feature-cannibalises-the-core-metric.html'>AI feature cannibalises the core metric</a></li>
+</ul></details>
+<details class='nav-group' open><summary>Forward Deployed Engineering<span class='count'>32</span></summary><ul>
+<li><a href='0097-sync-employee-systems-into-one-product.html'>Sync employee systems into one product</a></li>
+<li><a href='0098-taxi-trip-data-product-for-drivers.html'>Taxi-trip data product for drivers</a></li>
+<li><a href='0099-improve-city-traffic-subway.html'>Improve city traffic / subway</a></li>
+<li><a href='0100-query-a-dataset-without-exposing-raw-data.html'>Query a dataset without exposing raw data</a></li>
+<li><a href='0101-sensor-data-predict-equipment-failure.html'>Sensor data: predict equipment failure</a></li>
+<li><a href='0102-infection-spread-grid-simulation.html'>Infection-spread grid simulation</a></li>
+<li><a href='0103-semantic-search-take-home.html'>Semantic search take-home</a></li>
+<li><a href='0104-when-is-rag-the-wrong-tool.html'>When is RAG the wrong tool?</a></li>
+<li><a href='0105-cost-and-latency-at-the-customer.html'>Cost and latency at the customer</a></li>
+<li><a href='0106-model-is-getting-worse-investigate.html'>Model is 'getting worse' — investigate</a></li>
+<li><a href='0107-duplicate-records-in-warehouse-pipeline.html'>Duplicate records in warehouse pipeline</a></li>
+<li><a href='0108-can-we-trust-the-llm-judge.html'>Can we trust the LLM judge?</a></li>
+<li><a href='0109-explain-ai-limits-to-a-customer-exec.html'>Explain AI limits to a customer exec</a></li>
+<li><a href='0110-ingesting-messy-sources.html'>Ingesting messy sources</a></li>
+<li><a href='0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html'>Prompting vs RAG vs fine-tuning vs agent</a></li>
+<li><a href='0112-insurer-with-30m-claims-regulated.html'>Insurer with 30M claims, regulated</a></li>
+<li><a href='0113-customer-eng-team-feels-threatened.html'>Customer eng team feels threatened</a></li>
+<li><a href='0114-why-fde-why-this-company.html'>Why FDE, why this company?</a></li>
+<li><a href='0115-requirements-are-unclear.html'>Requirements are unclear</a></li>
+<li><a class='active' href='0116-connect-people-with-shared-interests.html'>Connect people with shared interests</a></li>
+<li><a href='0117-track-disease-spread-via-contact-network.html'>Track disease spread via contact network</a></li>
+<li><a href='0118-supply-chain-tracker-source-changes-mid-interview.html'>Supply-chain tracker, source changes mid-interview</a></li>
+<li><a href='0119-hospital-patient-and-resource-tracker.html'>Hospital patient and resource tracker</a></li>
+<li><a href='0120-deploy-inside-customer-vpc.html'>Deploy inside customer VPC</a></li>
+<li><a href='0121-air-gapped-regulated-deployment.html'>Air-gapped / regulated deployment</a></li>
+<li><a href='0122-idempotent-pipelines-and-backfills.html'>Idempotent pipelines and backfills</a></li>
+<li><a href='0123-evals-inside-the-customer-environment.html'>Evals inside the customer environment</a></li>
+<li><a href='0124-mcp-integration-with-legacy-systems.html'>MCP integration with legacy systems</a></li>
+<li><a href='0125-bank-fde-compliance-first-build.html'>Bank FDE: compliance-first build</a></li>
+<li><a href='0126-two-week-poc-scoping.html'>Two-week POC scoping</a></li>
+<li><a href='0127-production-incident-at-customer-site.html'>Production incident at customer site</a></li>
+<li><a href='0128-handover-runbook-enablement.html'>Handover, runbook, enablement</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed PM<span class='count'>32</span></summary><ul>
+<li><a href='0065-adoption-diagnosis-at-a-strategic-account.html'>Adoption diagnosis at a strategic account</a></li>
+<li><a href='0066-competing-accounts-one-roadmap.html'>Competing accounts, one roadmap</a></li>
+<li><a href='0067-scope-pushback-before-go-live.html'>Scope pushback before go-live</a></li>
+<li><a href='0068-detecting-rag-quality-degradation-at-an-account.html'>Detecting RAG quality degradation at an account</a></li>
+<li><a href='0069-agent-guardrails-with-system-of-record.html'>Agent guardrails with system of record</a></li>
+<li><a href='0070-setting-a-hallucination-threshold.html'>Setting a hallucination threshold</a></li>
+<li><a href='0071-healthcare-intranet-search-deployment.html'>Healthcare intranet search deployment</a></li>
+<li><a href='0072-tell-me-about-saying-no-to-a-customer.html'>Tell me about saying no to a customer</a></li>
+<li><a href='0073-deployment-failed-rebuilding-trust.html'>Deployment failed — rebuilding trust</a></li>
+<li><a href='0074-customer-and-your-teams-want-different-things.html'>Customer and your teams want different things</a></li>
+<li><a href='0075-buyer-user-gap.html'>Buyer–user gap</a></li>
+<li><a href='0076-design-an-agent-for-health-insurance-billing.html'>Design an agent for health-insurance billing</a></li>
+<li><a href='0077-pilot-to-production-success-criteria.html'>Pilot-to-production success criteria</a></li>
+<li><a href='0078-exec-sponsor-vs-operators-discovery.html'>Exec sponsor vs operators discovery</a></li>
+<li><a href='0079-data-readiness-assessment.html'>Data readiness assessment</a></li>
+<li><a href='0080-sso-permissions-blocker.html'>SSO/permissions blocker</a></li>
+<li><a href='0081-change-management-and-champions.html'>Change management and champions</a></li>
+<li><a href='0082-roi-business-case-for-renewal.html'>ROI business case for renewal</a></li>
+<li><a href='0083-portfolio-capacity-across-accounts.html'>Portfolio capacity across accounts</a></li>
+<li><a href='0084-feedback-loop-to-core-product.html'>Feedback loop to core product</a></li>
+<li><a href='0085-go-live-incident-on-site.html'>Go-live incident on site</a></li>
+<li><a href='0086-per-account-golden-eval-set.html'>Per-account golden eval set</a></li>
+<li><a href='0087-mcp-connectors-into-customer-systems.html'>MCP connectors into customer systems</a></li>
+<li><a href='0088-vpc-on-prem-deployment-trade-offs.html'>VPC / on-prem deployment trade-offs</a></li>
+<li><a href='0089-bank-deployment-compliance-fdpm.html'>Bank deployment compliance (FDPM)</a></li>
+<li><a href='0090-contact-centre-voice-agent-deployment.html'>Contact-centre voice agent deployment</a></li>
+<li><a href='0091-adoption-dashboard-design.html'>Adoption dashboard design</a></li>
+<li><a href='0092-value-based-expansion-pricing.html'>Value-based expansion pricing</a></li>
+<li><a href='0093-churn-risk-signals.html'>Churn risk signals</a></li>
+<li><a href='0094-security-questionnaire-blocker.html'>Security questionnaire blocker</a></li>
+<li><a href='0095-training-and-enablement-plan.html'>Training and enablement plan</a></li>
+<li><a href='0096-handover-to-customer-success.html'>Handover to customer success</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><article><h1 id="connect-people-with-shared-interests">Connect people with shared interests</h1>
+<blockquote>Category: Decomposition · Difficulty: medium · Company: Palantir · Status: single report · Sourcename: TechPrep — Palantir decomposition round guide</blockquote>
+<blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
+<h2 id="prompt">Prompt</h2>
+<p>Design an app that connects people with shared interests (employees inside one company).</p>
+<h2 id="solution">Solution</h2>
+<h3 id="points">Points</h3>
+<ul>
+<li>Clarify: employees vs public, opt-in/privacy, what a 'match' should cause (message, event, mentor).</li>
+<li>Entities: User, Interest, UserInterest(strength), Match, Event; matching by overlap weighted by rarity.</li>
+<li>MVP: pick interests, ranked people list, message/event creation; cold start via team/org seeding.</li>
+<li>Safety: block/report, manager visibility rules, no inference of sensitive interests.</li>
+</ul>
+<h3 id="structure">Structure</h3>
+<ul>
+<li>Decompose the vague ask into users, decisions and data before touching architecture — the crux is entities, matching, cold start.</li>
+<li>Interrogate data reality: sources, freshness, quality, ownership, permissions, and what is missing.</li>
+<li>Propose the smallest end-to-end slice that produces a measurable operational win, heuristics before heavy ML/LLM where they suffice.</li>
+<li>Design for the customer's environment: security boundary, identity, audit, deployment shape, failure behaviour.</li>
+<li>Prove it: pilot metrics, eval on real customer cases, human review loop, and acceptance criteria.</li>
+<li>Operate and hand over: monitoring, drift/quality alerts, runbook, training, and what the customer owns after you leave.</li>
+</ul>
+<h3 id="worked-example">Worked Example</h3>
+<p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
+<h2 id="rubric">Rubric</h2>
+<ul>
+<li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
+<li><strong>Data reality &amp; integration design</strong> — 20 pts</li>
+<li><strong>Pragmatic MVP &amp; measurable win</strong> — 20 pts</li>
+<li><strong>Security, permissions, deployment fit</strong> — 15 pts</li>
+<li><strong>Pilot proof, evals, handover</strong> — 10 pts</li>
+<li><strong>Customer communication</strong> — 10 pts</li>
+</ul>
+<h2 id="angle">Angle</h2>
+<p>entities, matching, cold start</p>
+<h2 id="follow-up-chain">Follow Up Chain</h2>
+<ul>
+<li><strong>A senior stakeholder demands the opposite approach. How do you handle it?</strong> — Anchor on evidence around entities, matching, cold start: propose a time-boxed experiment with agreed success criteria instead of arguing opinions.</li>
+<li><strong>How does this change if the model gets 10× better — or 10× more expensive — next quarter?</strong> — Revisit: Clarify: employees vs public, opt-in/privacy, what a 'match' should cause (message, event, mentor). Separate durable product value (workflow, data, distribution) from model capability you rent.</li>
+<li><strong>What is the single metric you would report weekly, and what guardrail would make you roll back?</strong> — Tie it to entities, matching, cold start; name a quality/safety guardrail, not just engagement, and a pre-committed rollback threshold.</li>
+<li><strong>Where does this break first at 10× scale or 10× cost pressure?</strong> — Start from: Entities: User, Interest, UserInterest(strength), Match, Event; matching by overlap weighted by rarity. Then name the bottleneck (latency, cost, data quality, trust) and the mitigation you would fund first.</li>
+<li><strong>How do you evaluate quality before launch — what does your golden set look like?</strong> — Stratified real cases incl. edge/adversarial slices, human-labelled rubric, inter-rater check, and a ship bar per slice — not one average score.</li>
+<li><strong>What is the worst realistic failure, who is harmed, and what is the containment?</strong> — Build on: MVP: pick interests, ranked people list, message/event creation; cold start via team/org seeding. Containment = detection signal, blast-radius limit, human escalation, and user-visible recovery.</li>
+</ul>
+<h2 id="alternate-answers">Alternate Answers</h2>
+<h4 id="title">Title</h4>
+<p>Rules + light ML before LLM</p>
+<h4 id="when">When</h4>
+<p>Wins when decisions must be auditable or data is thin: deterministic heuristics ship fast, create labelled outcomes, and tell you exactly where entities, matching, cold start needs a model.</p>
+<h4 id="title">Title</h4>
+<p>Batch/offline pipeline instead of real-time</p>
+<h4 id="when">When</h4>
+<p>Wins when decisions tolerate hours of latency: far cheaper, easier to validate and backfill; real-time wins only when the operational decision window is minutes.</p>
+<h2 id="trap-list">Trap List</h2>
+<ul>
+<li>Jumping to a solution before clarifying the user, constraints and success metric for “Connect people with shared interests”.</li>
+<li>Reporting one average quality/engagement number with no slices, guardrails or failure analysis.</li>
+<li>Ignoring cost, latency, permissions or who is accountable when the system is wrong.</li>
+<li>Claiming certainty you do not have — interviewers reward labelled assumptions and a plan to validate them.</li>
+</ul>
+<h2 id="spoken-closing">Spoken Closing</h2>
+<p>“To close: the core of this is entities, matching, cold start. I would start by clarify: employees vs public, opt-in/privacy, what a 'match' should cause (message, event, mentor). I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0115-requirements-are-unclear.html'>&larr; Requirements are unclear</a><a class='next' href='0117-track-disease-spread-via-contact-network.html'>Track disease spread via contact network &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>
