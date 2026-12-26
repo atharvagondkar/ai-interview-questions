@@ -35,6 +35,27 @@ Take-home: build semantic search over a document corpus. What do you build, eval
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Document corpus
+      |
+      v
+Ingestion --> chunking --> embeddings --> vector index
+                                              |
+Query --> hybrid search (semantic + keyword) -+
+      |
+      v
+Ranked snippets with citations; empty-result behaviour
+      |
+      v
+Eval: 30-50 hand-labelled queries
+recall@k / MRR vs BM25 baseline; failure cases analysed
+      |
+      v
+Present: demo + metrics + next week (rerank, feedback, ACLs)
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

@@ -35,6 +35,27 @@ Design the eval set you will run for one account before every release that touch
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Real operator questions + past failures
++ adversarial / permission-negative cases
+                        |
+                        v
+Golden set: 200-500 items, stratified by slice
+labels = expected answer/citation or rubric
+customer SME reviews sample; inter-rater agreement
+                        |
+                        v
+Run before every release touching this account
+                        |
+                 Slice drop > tolerance?
+                   yes /          \ no
+                      v            v
+                 Block release   Ship + share report
+Refresh quarterly from production failures
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

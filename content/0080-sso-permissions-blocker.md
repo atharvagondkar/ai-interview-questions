@@ -35,6 +35,26 @@ IT security blocks go-live over identity and permissions. Unblock without weaken
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+IT security blocks go-live (identity/permissions)
+                        |
+                        v
+Architecture pack: SSO/SAML/OIDC + SCIM provisioning
+ACL mirroring | data residency | retention | subprocessors
+                        |
+                        v
+Deployment shape options (cost/timeline stated for each)
+   VPC/BYOC | regional hosting | customer-managed keys
+                        |
+                        v
+Limited-data pilot runs while full review completes
+                        |
+                        v
+Sign-off without waiving controls --> security champion
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

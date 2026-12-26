@@ -35,6 +35,27 @@ Comments are up but watch time is down. Diagnose: what do you check, in what ord
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Comments up + watch time down
+        |
+        v
+[Check instrumentation / logging changes first]
+        |
+        v
+Decompose: surface x cohort x geo x category x new/returning
+        |
+        v
+Session funnel: impression -> click -> watch -> comment
+        |
+        +--> Controversy/outrage?  comment quality + toxicity sample
+        +--> Recommendation mix / UI change / external event?
+        |
+        v
+Holdout or geo split -> guardrail: satisfied watch / returns
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

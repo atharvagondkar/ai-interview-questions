@@ -35,6 +35,29 @@ Customer demands 'zero hallucinations' before rollout. How do you set a threshol
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+'Zero hallucinations' demand
+            |
+            v
+Define classes: unsupported claim | wrong citation | stale fact
+            |
+            v
+Measure each class + severity on customer golden set
+            |
+            v
+Threshold by use case: internal draft < customer-facing
+                       < regulated output
+            |
+            v
+Containment: citations required + confidence routing
+             abstention counts as success + sampled QA
+            |
+            v
+Contract: SLA on measured rate + remediation, not zero
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

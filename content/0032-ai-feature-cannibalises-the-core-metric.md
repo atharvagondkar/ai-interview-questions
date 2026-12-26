@@ -35,6 +35,27 @@ Your AI summary feature lifts satisfaction but reduces page views/ad revenue. Ho
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+AI summary ships -> satisfaction up, page views down
+        |
+        v
+Long-run holdout (short A/B misleads on habit)
+        |
+        v
+90-day retention / return frequency / LTV / advertiser hit
+        |
+   +----+----+
+   v         v
+Neutral+   Negative
+   |         |
+   v         v
+Ship; monetise   Reconsider surface;
+summary surface  rival assistant may take
+                 the whole session anyway
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

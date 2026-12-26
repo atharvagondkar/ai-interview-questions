@@ -35,6 +35,26 @@ Design enablement for 2,000 operators across shifts and languages. How do you kn
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+2,000 operators, multiple shifts and languages
+                        |
+                        v
+Role-based micro-training on real cases
+in-product guidance + champion-led sessions per shift/site
+localised materials; accessibility checked
+                        |
+                        v
+Managers: coaching dashboards (not just completion %)
+                        |
+                        v
+Measure task success + adoption by cohort, pre vs post
+                        |
+                        v
+Retrain lagging slices; repeated confusion = UX bug fix
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

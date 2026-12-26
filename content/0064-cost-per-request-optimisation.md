@@ -35,6 +35,25 @@ Inference cost per request doubled after a launch. Find and fix the top cost dri
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Cost/request doubled -> decompose first:
+  input tokens | output tokens | retries |
+  model mix | cache hit rate | idle GPU capacity
+        |
+        v
+Fixes: trim prompt/context, prefix caching,
+  output caps, small-model routing, batching
+        |
+        v
+Each gated on golden-set eval (quality held)
+        |
+        v
+Report cost per successful task, not per call
+Capacity: autoscale, reserved/spot mix, quantisation
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

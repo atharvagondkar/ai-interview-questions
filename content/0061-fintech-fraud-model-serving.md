@@ -35,6 +35,25 @@ Serve a real-time fraud-scoring model in a payments flow: latency, features, fal
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Payment -> [Feature fetch: precomputed, low-latency
+            store + streaming updates]
+                    |
+                    v
+            [Fraud model: <50-100ms p99]
+                    |
+         +----------+----------+
+         v                     v
+   Score -> decision     Timeout -> rules-only
+   in payment path       fallback (never block
+                         payments on ML)
+Every decision logged: feature snapshot + model version
+Drift: score/approval monitoring, champion/challenger,
+  shadow new versions, retraining triggers
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

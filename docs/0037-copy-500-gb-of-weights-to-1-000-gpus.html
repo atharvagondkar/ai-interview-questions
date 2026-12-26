@@ -178,6 +178,20 @@
 </ul>
 <h3 id="worked-example">Worked Example</h3>
 <p>Maths: 500 GB ≈ 4×10^12 bits. ÷10^10 bps = 400 s ≈ 6.7 min floor per worker. From one source to 1,000 workers naively = 500 TB through one link ≈ 4.6 days — hence tree broadcast depth log2(1000)≈10 hops.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>500 GB weights; per worker floor 4,000 Gb / 10 Gbps = 400 s
+        |
+        v
+Shared source uplink? 1000 workers = 500 TB total
+        |
+        v
+[Tree / peer broadcast: torrent-style, NCCL broadcast]
+   source -&gt; few peers -&gt; fan out peer-to-peer
+        |
+        v
+Chunked + checksummed + resumable; hash before load
+Pre-staged node caches; delta updates; stream layers
+while rest downloads; stagger to avoid thundering herd</code></pre>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -217,7 +231,7 @@
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is bandwidth arithmetic and broadcast topology. I would start by per-worker floor: 500 GB = 4,000 Gb; at 10 Gbps dedicated → 400 s floor per worker if link is truly per-worker. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0036-fix-the-transformer-add-a-kv-cache.html'>&larr; Fix the transformer, add a KV cache</a><a class='next' href='0038-ffn-flops-bytes-and-sharding.html'>FFN FLOPs, bytes and sharding &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -35,6 +35,23 @@ Design a rate limiter for an LLM API: per-tenant token and request limits, fairn
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Tenant request -> [Rate limiter]
+   limits: requests/min AND tokens/min (in+out)
+   per tenant, per model; token bucket / sliding window
+        |
+   +----+----+
+   v         v
+Allowed   429 + Retry-After + limit headers
+        |
+Distributed: Redis counters, Lua atomicity, or local
+  buckets + periodic sync (approximation, stated)
+Fairness: weighted fair queuing, priority tiers,
+  burst caps, concurrent-request limits
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

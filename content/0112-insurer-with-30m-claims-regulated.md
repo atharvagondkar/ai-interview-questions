@@ -35,6 +35,27 @@ Design AI claims triage for an insurer processing 30M claims under regulation. A
 
 Hypothetical: 30M claims/yr ≈ 82k/day. If 40% auto-triaged saving 15 min each at ₹600/hr loaded → ~₹49L/day gross saving — sensitivity is auto-rate at fixed overturn rate, which is why thresholds are conservative.
 
+## Diagram
+
+```text
+30M claims: batch + streaming ingestion
+                        |
+                        v
+Document understanding pipeline (cost/claim budget)
+                        |
+                        v
+Triage by value/risk thresholds
+   +--------------+---------------+---------------+
+   v              v               v
+Auto-approve   Adjuster-assist  Human-only
+low-risk       medium           complex/contested
+   +--------------+---------------+---------------+
+                        |
+                        v
+Audit trail; explainable denials; bias testing by group
+appeal/overturn rate = ground truth; surge plan for peaks
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

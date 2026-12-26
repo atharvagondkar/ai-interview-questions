@@ -35,6 +35,22 @@ When would you deliberately not use AI in a product, even if it is feasible and 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Is the rule stable and correctness binary?
+(billing, permissions, compliance calculation)
+   | yes                         | no
+   v                             v
+Deterministic logic        Error cost x error rate > value?
+                           Latency tiny? Data must stay put?
+                              | yes            | no
+                              v                v
+                         Rules / classifier   AI, with human
+                         (1/100th cost)       signing decisions
+                                              AI drafts only
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

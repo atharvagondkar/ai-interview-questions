@@ -35,6 +35,24 @@ Design a harness for running a tool-using agent safely, and an evaluation platfo
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Task -> [Harness: sandbox, scoped credentials,
+         timeouts/budgets, approval hooks]
+              |
+              v
+        Tool calls (outputs = data, not instructions)
+              |
+              v
+[Trace: prompts, calls/args/results, tokens, cost]
+              |
+              v
+[Eval platform: suites, graders, slice reports,
+ regression gates in CI, replay from trace]
+Egress controls + secret redaction in traces
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

@@ -35,6 +35,25 @@ Design LLM serving with vLLM: PagedAttention, continuous batching, prefix cachin
 
 Hypothetical: 8B bf16 weights 16GB on 80GB GPU → ~60GB for KV. At ~128KB/token (GQA) → ~470k tokens ≈ 57 concurrent 8k-context requests. Concurrency is a memory equation, not a hope.
 
+## Diagram
+
+```text
+Requests -> [vLLM scheduler: continuous batching]
+        |
+        v
+[Prefill -> decode; chunked prefill]
+        |
+        v
+[PagedAttention: KV cache in blocks, near-zero
+ fragmentation; prefix sharing for system prompts]
+        |
+Capacity: weights + KV/token x context x concurrency
+  -> max concurrent sequences from HBM budget
+Tuning: max_num_seqs, speculative decoding,
+  AWQ/FP8 quantisation (quality eval each)
+Ops: autoscale on queue + TTFT; canary; drain failures
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

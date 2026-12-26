@@ -35,6 +35,26 @@ A city wants to improve subway service / decide new lines using transit data. De
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Decision owner + objective first:
+crowding | reliability | coverage equity | revenue
+                        |
+                        v
+Data: tap-in/out, train telemetry, schedules,
+census, complaints (gaps: no tap-out, informal transit)
+                        |
+                        v
+MVP: crowding/reliability dashboard per line-hour
+                        |
+                        v
+Simulate headway changes before capital decisions
+                        |
+                        v
+Present trade-offs to operators/city, not one optimum
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

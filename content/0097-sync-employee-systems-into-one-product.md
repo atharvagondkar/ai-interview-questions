@@ -35,6 +35,26 @@ A company has employee data scattered across HR, IT and project systems. Design 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+HR system ----+   IT system ----+   Project system ----+
+              |                 |                     |
+              v                 v                     v
+        Source adapters: CDC or batch per source
+                        |
+                        v
+Identity resolution: employee ID mapping across systems
+conflict rules + survivorship decided per field
+                        |
+                        v
+Schema-drift handling + data-quality checks + lineage
+                        |
+                        v
+MVP: read-only unified profile + search (one dept pilot)
+Write-back later, only with field ownership rules
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

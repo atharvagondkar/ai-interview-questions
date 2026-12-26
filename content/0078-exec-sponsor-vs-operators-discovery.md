@@ -35,6 +35,24 @@ Your exec sponsor wants a transformation story; operators want their Tuesday-aft
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Exec sponsor                       Operators
+transformation story               Tuesday-afternoon pain
+outcome | timeline | risk          shadowing | pain inventory
+        |                                   |
+        v                                   v
+Board-level metric                 Quick-win wedge workflow
+        ^                                   |
+        |                                   v
+        +---- operator wins create the exec story ----+
+                        |
+                        v
+Report hours/cost/risk in exec language, not inflated
+Align comms before any internal announcement
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

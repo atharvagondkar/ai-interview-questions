@@ -35,6 +35,25 @@ Explain how you would evaluate an AI feature end to end: offline evals, human re
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Production failures ----+
+                        v
+[Golden set: edge + adversarial + high-stakes slices]
+        |
+        v
+Deterministic checks -> model-graded (human-calibrated)
+                     -> human review (high stakes / low conf.)
+        |
+        v
+[Per-slice ship bars + regression suite in CI]
+        |
+        v
+Online A/B: success, corrections, escalation, latency,
+            cost per success  ->  pre-committed rollback
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

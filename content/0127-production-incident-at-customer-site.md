@@ -35,6 +35,27 @@ Your deployed system is down/misbehaving at a customer during business hours. Ru
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+System down/misbehaving at customer, business hours
+                        |
+                        v
+Triage: impact scope --> workaround or rollback
+status cadence to customer stakeholders
+                        |
+                        v
+Debug with traces/logs inside boundary; preserve evidence
+product eng engaged with a reproduction
+                        |
+                        v
+Fix verified; service restored; disclosure proactive
+                        |
+                        v
+Joint postmortem: timeline, root cause,
+prevention actions with owners and dates
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

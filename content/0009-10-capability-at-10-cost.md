@@ -35,6 +35,25 @@ A new model is 10× more capable but 10× more expensive per query. Where do you
 
 Hypothetical: 1M queries/day, small model ₹0.08/query vs big ₹0.80. Routing 5% to big = ₹40k+₹76k ≈ ₹1.16L/day vs ₹8L all-big — router quality is the margin.
 
+## Diagram
+
+```text
+Incoming query
+      |
+      v
+[Router: value / stakes / complexity / confidence]
+      |                              |
+      v                              v
+[Small model: classify,       [10x model: legal, medical,
+ extract, format]              code, finance reasoning]
+      |                              |
+      +--- low confidence escalate --+
+      |
+      v
+Quality lift on golden set per rupee; price by outcome/task
+Caps + caching bound COGS; margin watched per cohort
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

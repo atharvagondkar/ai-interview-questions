@@ -35,6 +35,25 @@ Design multi-agent orchestration (A2A-style) for a research task: planner, worke
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Research task -> [Planner: task spec, budgets]
+        |
+   +----+----+----+
+   v    v    v    v
+ Worker Worker Worker   (parallel, separate contexts)
+   |    |    |
+   +----+----+
+        v
+[Shared state store: result schemas]
+        |
+        v
+[Critic/verifier: rejection power] -> final answer
+Failure: partials, disagreement, loop/cost ceilings
+Must beat single-agent baseline on success + cost
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

@@ -35,6 +35,27 @@ Government customer, air-gapped environment. What changes vs your standard cloud
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Air-gapped government environment (no managed APIs)
+                        |
+                        v
+Self-hosted models; GPU/CPU sizing stated honestly
+capability trade-offs vs cloud version made explicit
+                        |
+                        v
+Supply chain: vetted images, SBOM, offline vuln scanning
+media-based patch process
+                        |
+                        v
+Clearance + on-site procedures for personnel
+                        |
+                        v
+Accreditation by design: controls mapping, audit logs,
+data classification from day one
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

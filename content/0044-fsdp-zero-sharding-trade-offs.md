@@ -35,6 +35,24 @@ Explain FSDP/ZeRO stages: what is sharded, what communication is added, when doe
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Memory per GPU: params + grads + optimiser + activations
+        |
+ZeRO-1: shard optimiser states
+ZeRO-2: + shard gradients
+ZeRO-3 / FSDP: + shard parameters
+        |
+        v
+Forward/backward: all-gather params before use,
+reduce-scatter gradients; overlap hides much cost
+        |
+        v
+Hurts: small model, slow interconnect, tiny batch
+       (communication-bound regime)
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

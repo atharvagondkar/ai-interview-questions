@@ -35,6 +35,25 @@ As PM for a fine-tuning platform, how do you grow adoption when prompting and RA
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Customer need
+     |
+     +--> Prompting / RAG enough? --yes--> say so (trust)
+     |
+     no: strict format, domain style, distillation,
+         on-device / private deployment
+     v
+[Data tools: curation, eval generation, failure mining]
+     |
+     v
+[Fine-tune] -> first success in a day -> production?
+     |
+Metric: % reaching production, lift vs prompted baseline,
+        cost per successful task after distillation
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

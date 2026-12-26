@@ -35,6 +35,27 @@ Deploy AI search over a hospital network's intranet: connectors, permissions, 30
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Phase 1 connectors        Phase 2             Phase 3
+policies/protocols  -->   wikis/tickets  -->  clinical systems
+(low PHI risk)                              (separate review)
+        |
+        v
+Index with source ACLs mirrored per document
+        |
+        v
+Staff query --> permission filter --> AI search answer
+        |              |
+        |              +--> restricted doc: never surfaced
+        v
+Refuse: patient-specific advice / PHI beyond access
+        |
+        v
+Audit every query; 2 pilot depts; top-50 eval; weekly report
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

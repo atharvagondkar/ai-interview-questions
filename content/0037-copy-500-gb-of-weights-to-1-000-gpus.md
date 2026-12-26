@@ -35,6 +35,24 @@ You must copy 500 GB of weights to 1,000 GPU workers over shared 10 Gbps links. 
 
 Maths: 500 GB ≈ 4×10^12 bits. ÷10^10 bps = 400 s ≈ 6.7 min floor per worker. From one source to 1,000 workers naively = 500 TB through one link ≈ 4.6 days — hence tree broadcast depth log2(1000)≈10 hops.
 
+## Diagram
+
+```text
+500 GB weights; per worker floor 4,000 Gb / 10 Gbps = 400 s
+        |
+        v
+Shared source uplink? 1000 workers = 500 TB total
+        |
+        v
+[Tree / peer broadcast: torrent-style, NCCL broadcast]
+   source -> few peers -> fan out peer-to-peer
+        |
+        v
+Chunked + checksummed + resumable; hash before load
+Pre-staged node caches; delta updates; stream layers
+while rest downloads; stagger to avoid thundering herd
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

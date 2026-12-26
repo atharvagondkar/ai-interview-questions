@@ -35,6 +35,27 @@ Customer asks for 'an AI dashboard' with no clear requirements. Your first two w
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+'We need an AI dashboard' (no requirements)
+                        |
+                        v
+Shadow users; inventory decisions + current workarounds
+find the expensive recurring decision
+                        |
+                        v
+Prototype on real data fast; iterate in days
+                        |
+                        v
+Scope wedge + success metric + data-readiness check
+stakeholder map + risks
+                        |
+                        v
+One-pager signed by sponsor: problem, wedge,
+out-of-scope, pilot criteria
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

@@ -35,6 +35,24 @@ Your agent repeatedly calls the same tool with the same arguments and loops. Dia
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Agent step -> tool call (tool, args) -> result
+   ^                                      |
+   |________ same call again? ____________|
+        |
+        v
+Trace check: repeated signatures, progress signals,
+  result truncated / missing from context?
+        |
+        v
+Fix: duplicate-call guard, idempotency keys,
+  structured results, memory of attempted actions,
+  step/cost budget with graceful exit
+Regression: loop rate, steps-per-success
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

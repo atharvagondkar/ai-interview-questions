@@ -35,6 +35,23 @@ How should an assistant like Gemini decide when to step in proactively vs stay s
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Signals: calendar / location / task / time sensitivity
+        |
+        v
+P(helpful) x value  -  interruption cost  >  threshold?
+        | no                         | yes
+        v                            v
+   Stay silent              [Proactive intervention]
+                                     |
+              accept / dismiss / snooze / never
+                                     |
+              Per-user threshold + proactivity dial
+Primary eval: intervention precision (useful rate)
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

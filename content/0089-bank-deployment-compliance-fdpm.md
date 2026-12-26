@@ -35,6 +35,27 @@ Deploy an AI assistant inside a retail bank. Stakeholders, controls and rollout 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Stakeholders mapped first: business | risk/compliance
+model risk | infosec | audit | works council if relevant
+                        |
+                        v
+Controls: model inventory/validation, data lineage
+PII handling, human accountability, record retention
+                        |
+                        v
+Stage 1: internal staff assist
+                        |
+                        v
+Stage 2: supervised customer-facing, narrow intents
+                        |
+                        v
+Stage 3: expand on evidence; regulator-ready docs throughout
+Metrics: resolution, complaints, vulnerable-customer handling
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

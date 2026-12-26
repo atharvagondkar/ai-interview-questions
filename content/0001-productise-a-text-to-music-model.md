@@ -35,6 +35,24 @@ You have a strong text-to-music model. How do you turn it into a product people 
 
 Hypothetical: 10k creators × 20 exported tracks/mo × ₹80/track licence = ₹1.6 crore/mo if quality clears the 'good enough for background' bar — sensitivity is export rate, not signups.
 
+## Diagram
+
+```text
+Creator prompt + style/tempo/length
+        |
+        v
+[Text-to-music model] -> [Section edit / regenerate]
+        |                          |
+        v                          v
+[Rights check: provenance,   [Stem export + licence
+ artist-style policy]         terms in product]
+        |                          |
+        +------> [Watermark / provenance metadata]
+                                   |
+                    Price per exported minute
+              Guardrail: rights complaints / takedowns
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

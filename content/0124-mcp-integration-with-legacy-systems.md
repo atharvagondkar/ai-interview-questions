@@ -35,6 +35,25 @@ Connect an agent via MCP to a customer's legacy ERP with no modern API. Approach
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Legacy ERP (no modern API)
+discovery: DB access? batch exports? screen-scraping last
+                        |
+                        v
+Wrapper service: typed MCP tools over least-bad surface
+caching | rate limits protecting fragile legacy
+circuit breaker
+                        |
+                        v
+Agent tool calls (service account, least privilege)
+writes: approval flow + idempotency + reconciliation report
+                        |
+                        v
+Audit every call; network segmentation around legacy
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

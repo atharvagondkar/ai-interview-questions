@@ -35,6 +35,25 @@ Design a scheduler for long-running agent tasks: priorities, retries, cancellati
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Agent task -> [Queue: priority + per-tenant fairness]
+        |
+        v
+[Worker leases task + heartbeat; visibility timeout]
+        |
+        v
+Step checkpoints + idempotency keys on tool writes
+  (retries never double-send / double-charge)
+        |
+   +----+-------------+
+   v                  v
+Complete        Cancel: cooperative flag between
+                steps + hard kill; partials labelled
+Dead-letter queue + replay; per-task trace + cost
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

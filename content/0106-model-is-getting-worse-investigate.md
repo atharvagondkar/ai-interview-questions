@@ -35,6 +35,27 @@ Customer says the model got worse this month. Investigation plan before anyone c
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+'Model got worse this month' -- change nothing yet
+                        |
+                        v
+Reproduce: golden-set score now vs baseline
+check model/prompt/index version changes in window
+                        |
+                        v
+Slice by segment: new cohorts, query types, languages
+(traffic-mix shift can mimic regression)
+                        |
+                        v
+Data check: docs stale/duplicated? permissions changed?
+upstream API/schema drift?
+                        |
+                        v
+Salient failures vs measured rate --> fix cause, add alerts
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

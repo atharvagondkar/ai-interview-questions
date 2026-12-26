@@ -35,6 +35,22 @@ Your AI product must deploy on AWS, GCP or Azure per enterprise customer. How do
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Enterprise customer: residency, cloud commitment,
+security review  (deployment shape = sales gate)
+        |
+        v
+[Agnostic core: containers, standard APIs, portable data]
+        |
+        +--> Native behind interfaces: managed vector DB,
+        |    GPU serving (undifferentiated heavy lifting)
+        v
+One cloud excellent first -> second when pipeline pays
+BYOC / VPC as enterprise tier; triple-testing cost counted
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

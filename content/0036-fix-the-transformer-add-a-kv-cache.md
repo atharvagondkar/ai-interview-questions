@@ -35,6 +35,23 @@ Here is a small transformer with a few bugs. Fix them, then add a KV cache for d
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Prefill: tokens -> Q,K,V per layer/head
+                        |
+                        v
+                 [KV cache stored]
+                        |
+Decode step: new token only -> its Q,K,V appended
+                        |
+                        v
+        Attend Q over full cached K,V -> next token
+Checks: causal mask, 1/sqrt(d_k), softmax axis,
+        cached vs uncached greedy logits identical
+Cache bytes = 2*layers*kv_heads*head_dim*seq*batch*bytes
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

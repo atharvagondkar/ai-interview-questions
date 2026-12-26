@@ -35,6 +35,28 @@ Before deployment, assess whether a customer's data can support the promised AI 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Inventory sources: owner | freshness | format | duplicates
+                   access controls | retention/legal limits
+                        |
+                        v
+Sample ~200 real records/docs: completeness + accuracy
+                        |
+                        v
+Test retrieval on customer's top questions
+                        |
+                        v
+Gap plan: connectors, cleanup, metadata/ACL fixes
+          owners + dates priced into the timeline
+                        |
+                 Data supports promise?
+                   yes /          \ no
+                      v            v
+                 Proceed      Rescope use case first
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

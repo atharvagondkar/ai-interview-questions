@@ -35,6 +35,25 @@ Price an AI copilot add-on for a SaaS product. How do you set price, packaging a
 
 Hypothetical: copilot saves 4 hrs/mo at ₹800/hr loaded = ₹3,200 value; price ₹999/seat, inference cost ₹180 median / ₹1,400 p95 — caps + routing keep p95 margin positive.
 
+## Diagram
+
+```text
+Value: hours saved / tasks per seat vs human cost
+        |
+        v
+Price as % of value  <-- packaging: top tier vs add-on
+        |
+        v
+Cost: inference per active seat (light vs heavy: 100x)
+        |
+        v
+Fair-use caps + pooled credits + model routing
+        |
+        v
+Watch: gross margin/cohort, power-user concentration,
+       downgrades when caps bite
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

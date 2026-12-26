@@ -35,6 +35,27 @@ Customer warehouse pipeline produces duplicates downstream. Find and fix, and pr
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Duplicates appear downstream in warehouse
+                        |
+                        v
+Trace lineage: source keys, joins multiplying rows,
+late/duplicate events, retries without idempotency
+                        |
+                        v
+Fix: natural keys + upsert/merge, dedupe window,
+exactly-once where feasible, planned backfill
+                        |
+                        v
+Prevent: uniqueness tests in pipeline CI,
+row-count reconciliation per stage, duplicate-rate alert
+                        |
+                        v
+Communicate affected reports + corrected numbers
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

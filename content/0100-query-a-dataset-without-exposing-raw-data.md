@@ -35,6 +35,27 @@ Analysts need insights from a sensitive dataset but must never see raw records. 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Sensitive dataset (raw records never exposed)
+                        |
+                        v
+Approved query templates / aggregations only
+minimum cohort sizes; no row-level export
+                        |
+                        v
+Privacy layer: differential-privacy noise or
+k-anonymity thresholds; differencing-attack detection
+                        |
+                        v
+Precomputed cubes + guided query builder
+result cache checked against policy
+                        |
+                        v
+Every query audited: requester + purpose; owner approves
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

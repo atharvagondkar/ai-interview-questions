@@ -35,6 +35,24 @@ Debug a GRPO training loop: what is the probability ratio, and what goes wrong w
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Prompt -> sample group of completions (pi_old)
+        |
+        v
+Rewards -> group-relative advantage (no value network)
+        |
+        v
+Ratio r = pi_new(a|s) / pi_old(a|s) per token
+        |
+        v
+Clipped surrogate update + KL term
+Debug: ratio distribution, clip fraction, reward vs KL,
+  entropy, completion length
+Stale rollouts -> ratios explode/vanish: fix freshness
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

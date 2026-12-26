@@ -35,6 +35,22 @@ Design the dashboard you review weekly with the customer sponsor. What is on it,
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Weekly sponsor dashboard
++--------------------------------------------------+
+| Outcome   task success | time saved | cost per   |
+|           resolution vs baseline                 |
+| Adoption  active operators by team | workflow    |
+|           penetration | champion activity        |
+| Quality   eval trend | escalations | complaints  |
+|           top failure themes + fix status        |
++--------------------------------------------------+
+Deliberately excluded: total queries, licences deployed,
+demo satisfaction -- numbers that trigger no decision
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

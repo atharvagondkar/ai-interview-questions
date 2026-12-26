@@ -35,6 +35,29 @@ Account requests keep arriving as one-offs. Design the loop that turns deploymen
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Account request arrives
+        |
+        v
+Tag: platform | config | integration | true one-off
+     + account count + revenue attached
+        |
+        v
+Monthly synthesis to core PM with evidence
+(usage, eval failures, win/loss -- not anecdotes)
+        |
+        v
+Decision: shipped | planned | won't build (+ reasoning)
+        |
+        v
+Close loop with every requesting account
+        |
+        v
+Measure: % of deployment effort becoming reusable
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

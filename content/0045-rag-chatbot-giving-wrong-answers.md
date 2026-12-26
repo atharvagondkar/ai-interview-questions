@@ -35,6 +35,25 @@ Your RAG chatbot keeps giving wrong answers. How do you find out why, and fix it
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Wrong answers from production -> labelled failure set
+        |
+        v
+Classify each failure:
+  not retrieved | retrieved wrong |
+  retrieved right, answer wrong | stale source
+        |
+        v
+Retrieval: recall@k, chunking, embedding match,
+  filters, hybrid BM25+vector, reranking
+Generation: faithfulness, citations, abstention
+        |
+        v
+Fix by failure share -> regression eval per slice
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

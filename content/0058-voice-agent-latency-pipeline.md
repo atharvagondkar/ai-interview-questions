@@ -35,6 +35,23 @@ Design a real-time voice agent: ASR → LLM → TTS with barge-in. Latency budge
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+User speech -> streaming ASR (partials)
+                    |
+        endpointing ~200ms; speculative LLM start
+        on partial transcript where safe
+                    v
+              LLM first token -> streaming TTS
+                    |
+                    v
+              First audio; gap target <800ms
+Barge-in: user speech cancels TTS + generation at once
+Fallbacks: low ASR confidence -> clarify;
+  LLM timeout -> filler + retry; human handoff
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

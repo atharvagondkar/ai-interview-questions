@@ -35,6 +35,30 @@ Two weeks before go-live, the customer VP demands a major scope expansion. The i
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Go-live in 2 weeks (not yet stable)
+                  |
+                  v
+VP demands major scope expansion
+                  |
+                  v
+Separate: needed for go-live value? vs internal politics?
+                  |
+                  v
+Quantify trade: expansion = date slip OR quality risk
+                  |
+                  v
+Sponsor chooses in writing (sales/CS/eng: one voice)
+          /                               \
+         v                                 v
+Ship wedge on date                 Accept slip + added risk
+         |
+         v
+Fast-follow phase 2: committed date + success criteria
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

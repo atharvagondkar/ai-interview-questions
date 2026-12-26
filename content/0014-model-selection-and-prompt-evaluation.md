@@ -35,6 +35,26 @@ You must choose between three models and two prompt versions for a support copil
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Real support tickets (intent x difficulty x language)
+        |
+        v
+[Golden set] -> 3 models x 2 prompt versions
+        |
+        v
+Blind human grading + calibrated model judge
+        |
+        v
+Scorecard: success | faithfulness | tone/policy
+           p95 latency | cost per resolved ticket
+        |
+        v
+Pre-committed rule, e.g. cheapest within 2 pts of best
+Prompts versioned, regression-tested, canary rollout
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

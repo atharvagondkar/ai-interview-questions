@@ -35,6 +35,27 @@ A customer's RAG assistant 'feels worse' this month. How do you detect, prove an
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Signals: acceptance | regeneration | escalation
+         citation clicks | weekly sampled human grades
+                        |
+                        v
+Golden set (real questions, sliced by dept/doc type)
+   run on every index/model/prompt change
+                        |
+                        v
+Degradation confirmed? --no--> query-mix / perception check
+        | yes
+        v
+Cause: stale or duplicate docs | permission change
+       embedding/index migration | model drift | mix shift
+                        |
+                        v
+Fix --> before/after eval report --> regression gate
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

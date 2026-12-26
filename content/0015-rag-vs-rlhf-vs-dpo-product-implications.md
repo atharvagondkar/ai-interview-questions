@@ -35,6 +35,25 @@ Explain RAG, RLHF and DPO to a leadership team and what each means for roadmap, 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Failure analysis first: what is actually broken?
+        |
+   +----+-------------+------------------+
+   v                  v                  v
+"Doesn't know"   "Doesn't act right"  Neither yet
+   |                  |                  |
+   v                  v                  v
+RAG: retrieval   RLHF / DPO:         Prompting
++ citations      preference pairs    (cheapest step)
+   |                  |
+   v                  v
+Risk: wrong/     Risk: data quality, forgetting,
+private docs     labelling cost, eval overfitting
+Order: prompt -> RAG -> fine-tune, each eval-justified
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

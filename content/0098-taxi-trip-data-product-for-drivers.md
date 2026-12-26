@@ -35,6 +35,26 @@ Design a product using historical taxi-trip data to help drivers earn more.
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Historical trips: pickup/dropoff, time, fare
++ weather + events (bias: completed trips only)
+                        |
+                        v
+Aggregate expected demand/value by zone-hour
+(simple aggregates before ML; show confidence)
+                        |
+                        v
+Driver view: heatmap -- where/when to position next
+                        |
+                        v
+Outcome measured: earnings per hour, deadhead miles
+                        |
+                        v
+A/B by driver cohort; watch herding to one hotspot
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

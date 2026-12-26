@@ -35,6 +35,24 @@ Customer data cannot leave their boundary, but you must prove quality. Design in
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Customer boundary (data never leaves)
++------------------------------------------------------+
+| Golden set built + stored inside, with customer SMEs |
+| Eval harness runs in their VPC                       |
+| Failure review on-site / in-boundary                 |
+| Synthetic cases cover sensitive edge cases           |
++------------------------------------------------------+
+                        |
+                        v
+Aggregates/slices reported out only with approval
+                        |
+                        v
+Release gate: same thresholds as cloud, evidenced locally
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

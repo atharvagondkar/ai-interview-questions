@@ -35,6 +35,23 @@ Your support agent scores 95% on the internal test set and eng wants to launch n
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+95% internal score -> slice by intent x stakes x language
+        |              x customer tier (find the failing 5%)
+        v
+Test validity: real distribution? leakage? adversarial?
+        |
+        v
+Shadow mode -> draft-only, human sends
+            -> auto only for low-stakes intents
+        |
+        v
+Daily failure review; kill switch ready
+Say no if: policy violations, wrong refunds, CSAT breach
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

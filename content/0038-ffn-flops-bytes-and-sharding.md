@@ -35,6 +35,21 @@ Estimate an FFN layer's FLOPs, parameter and activation bytes, and communication
 
 Hypothetical: d=4096, d_ff=11008, SwiGLU params≈3·4096·11008≈135M/layer, bf16≈270MB. Decode batch=1 reads 270MB/token/layer from HBM — bandwidth-bound; batch=64 amortises weights, compute starts to bind.
 
+## Diagram
+
+```text
+x [batch,seq,d_model] -> matmul W1 -> act [..,d_ff]
+                      -> matmul W2 -> out [..,d_model]
+Params ~ 2*d_model*d_ff (SwiGLU: 3 matrices)
+FLOPs/token ~ 2 x params (forward)
+Weight bytes = params x 2 (bf16)
+Activation bytes = batch*seq*d_ff*2
+Tensor-parallel shard -> all-reduce per layer
+  comm ~ batch*seq*d_model*2*(n-1)/n
+Decode: HBM-bound. Prefill: compute-bound. Compare
+arithmetic intensity vs machine balance; batch flips it.
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

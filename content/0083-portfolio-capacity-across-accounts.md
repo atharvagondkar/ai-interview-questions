@@ -35,6 +35,28 @@ You support 6 accounts with 2 deployment engineers. How do you allocate and say 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+6 accounts, 2 deployment engineers
+                        |
+                        v
+Tier accounts: strategic/expansion | stable | at-risk
+                        |
+                        v
+Allocate eng time by tier with explicit % caps
+                        |
+                        v
+Productise repeats: connectors, eval templates, playbooks
+                        |
+                        v
+Internal 'no' via trade-off matrix for leadership
+   account X delay vs account Y churn risk (revenue terms)
+                        |
+                        v
+Reserve slack for incidents (never 100% allocated)
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

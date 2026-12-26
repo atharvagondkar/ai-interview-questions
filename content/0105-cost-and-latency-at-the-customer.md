@@ -35,6 +35,24 @@ Customer's AI feature is too slow and too expensive. Your optimisation plan in t
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Measure first: tokens in/out | model mix | retry rate
+cache hits | p95 latency broken down by stage
+                        |
+                        v
+Levers, applied one at a time:
+context trimming | prefix caching | small-model routing
+output caps | batching | quantisation/self-host break-even
+                        |
+                        v
+Golden set from customer cases gates every change
+                        |
+                        v
+Report cost per successful task; quality/cost tiers priced
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

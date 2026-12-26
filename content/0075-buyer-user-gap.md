@@ -35,6 +35,27 @@ The partner who bought your AI tool never uses it; associates who use it daily w
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Buyer (partner)                    Operators (associates)
+risk | cost | competition          workflow | time | quality bar
+        |                                   |
+        v                                   v
+Buyer discovery track              Operator discovery track
+        |                                   |
+        +---------------+-------------------+
+                        v
+Design for operator trust: citations, control, speed
+                        |
+                        v
+Metric: workflow completion rate by practice/team
+        (not seats activated, not sponsor satisfaction alone)
+                        |
+                        v
+Report buyer outcomes derived from operator usage
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

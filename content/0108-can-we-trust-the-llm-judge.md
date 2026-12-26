@@ -35,6 +35,27 @@ Team wants LLM-as-judge to grade outputs at scale. How do you validate trust in 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Human-labelled calibration set
+                        |
+                        v
+LLM judge scores outputs (decomposed rubric,
+justification forced before the score)
+                        |
+                        v
+Agreement vs humans per slice; bias checks:
+length | position | self-preference
+                        |
+                        v
+Ensemble / different-family judge if bias persists
+                        |
+                        v
+Ongoing: human audit sample, drift checks on model change
+Judge ranks/regresses; humans decide high-stakes launches
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

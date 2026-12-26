@@ -35,6 +35,22 @@ Design a RAG system serving many tenants with strict latency and cost targets. A
 
 Hypothetical budget: p95 2.0s = embed 60ms + ANN 80ms + rerank 150ms + prefill 400ms + decode 1.2s. Cost driver is decode tokens — cap answer length and context (top-5 chunks) before buying bigger GPUs.
 
+## Diagram
+
+```text
+Tenant request -> [Auth + per-tenant quota]
+        |
+        v
+Embed -> ANN search (tenant namespace, ACL pre-filter)
+      -> small reranker -> LLM (cascade to big if needed)
+        |
+        v
+Answer; cache hot queries/embeddings, prompt caching
+Latency split: embed | ANN | rerank | prefill/decode
+Cost metric: cost per successful answer
+Evals per tenant: recall@k, faithfulness, abstention
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

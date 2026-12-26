@@ -35,6 +35,25 @@ Design safeguards for an AI agent that acts on a user's behalf — booking, emai
 
 Hypothetical: agent books travel. Auto-search and hold (reversible) → confirm before payment >₹5,000 → never change beneficiary details without step-up auth. Approval rate target <20% of actions or users stop reading.
 
+## Diagram
+
+```text
+Agent action request (book / email / purchase)
+        |
+        v
+Classify: reversibility x blast radius
+   |              |                    |
+   v              v                    v
+Read-only    Reversible write    Irreversible / money /
+auto         auto + undo         external comms: approval
+        |
+        v
+Scoped, time-boxed grant (merchant, up to limit, expiry)
+        |
+        v
+Preview -> act -> audit log -> undo / revoke / kill switch
+```
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

@@ -35,6 +35,27 @@ Explain to a non-technical customer executive what the AI system can and cannot 
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Customer exec (non-technical)
+                        |
+                        v
+Their workflow examples: 3 things done reliably,
+3 things it must not do alone, each with measured accuracy
+                        |
+                        v
+Error rate in operational terms:
+'of 1,000 cases, ~30 need human review' + review design
+                        |
+                        v
+Commitments: monitoring, thresholds, escalation,
+improvement plan with dates
+                        |
+                        v
+One-pager leave-behind the exec can forward undistorted
+```
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

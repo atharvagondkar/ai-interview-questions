@@ -35,6 +35,25 @@ Deployment is stable. Design handover to CS/support and your exit criteria as FD
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Exit criteria met?
+adoption + quality stable 4+ weeks | runbooks ready
+eval gates automated | support trained | sponsor agrees
+                        |
+                        v
+Handover pack: architecture, decisions log, eval reports
+open risks, expansion map
+                        |
+                        v
+Hypercare taper: office hours --> async --> QBR cadence
+                        |
+                        v
+Named escalation path remains after FDPM exits
+Success: account renews/expands without you in the room
+```
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

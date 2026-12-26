@@ -35,6 +35,24 @@ Implement batched multi-head self-attention with a causal mask from scratch. Sha
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+X -> Q,K,V  [batch, heads, seq, head_dim]
+        |
+        v
+Scores = Q K^T / sqrt(d_k)  [batch, heads, seq, seq]
+        |
+        v
++ causal mask (upper triangle = -inf)
++ padding mask (variable lengths) -> softmax
+        |
+        v
+Weights x V -> concat heads -> output projection
+Verify vs reference; scores memory O(seq^2 * d)
+Production: flash attention, not hand-rolled
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

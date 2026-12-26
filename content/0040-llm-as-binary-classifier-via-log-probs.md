@@ -35,6 +35,22 @@ Turn an LLM into a binary classifier using its log-probs and log-sum-exp. Design
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Diagram
+
+```text
+Input + prompt -> LLM -> log-probs at answer position
+                              |
+              logprob(" yes") vs logprob(" no")
+                              |
+                              v
+        Softmax over the two (log-sum-exp) -> P(yes)
+                              |
+        Calibrate: temperature / Platt on labelled set
+        Threshold by FP vs FN cost, not 0.5 by default
+Watch: label token variants summed or one canonical token
+Volume grows -> fine-tune/distil a small classifier
+```
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts
