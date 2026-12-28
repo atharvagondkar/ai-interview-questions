@@ -7,14 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**128 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**246 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **ai-pm** — 32 pages
-- **ai-eng** — 32 pages
-- **fdpm** — 32 pages
-- **fde** — 32 pages
+- **AI Product Manager** — 52 pages
+- **AI Engineering** — 62 pages
+- **Forward Deployed PM** — 45 pages
+- **Forward Deployed Engineering** — 48 pages
+- **Product Manager** — 15 pages
+- **System Design** — 23 pages
 
 ## How to use this
 
