@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**174 creators** in this directory (AI PM: 31, PM: 34, AI Engineering: 46, FDPM / FDE: 26, System Design: 40; a creator can appear in more than one category).
+**196 creators** in this directory (AI PM: 31, PM: 34, AI Engineering: 46, FDPM / FDE: 26, System Design: 40; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -400,3 +400,49 @@ LinkedIn creators worth following for interview preparation and study, researche
 - **Shivashankar** — Frontend system design. autocomplete: debounce 200–300ms, race conditions (AbortController/request IDs, never let stale overwrite), client cache, minimal state, keyboard/ARIA combobox, error/observability; related: infinite feed (cursor pagination, IntersectionObserver, scroll restoration, dedupe), real-time chat UI
   [Representative post](https://www.linkedin.com/posts/shivashankar08_frontendsystemdesign-systemdesign-frontenddeveloper-activity-7487484478743814145-cB_f) · study · 154 days ago · Frontend System Design series Parts 2–4
 
+## LLM evaluation creators — Dec 2026 eval sweep (22)
+
+- **Sivaranjan A** — LLM evaluation patterns — golden dataset, LLM-as-judge, pairwise comparison, RAG triad, human review, online A/B, red-teaming and CI eval gates as lifecycle discipline.
+  [LinkedIn profile](https://in.linkedin.com/in/sivaaiexpert) · [Representative post](https://lnkd.in/p/dPzf5dbq) · study · practice-style discussion prompt; profile verified 2026-12-28
+- **Mahdi Habibi** — RAG triad blind spots — correctness, completeness/context recall and claim-level groundedness beyond all-green triad scores; judge reliability via Cohen's kappa.
+  [Representative post](https://www.linkedin.com/pulse/your-rag-triad-all-green-answers-still-wrong-mahdi-habibi-vg19e) · study · practice-style
+- **Nicholas Previtali** — LLM-as-judge practitioner lessons — separate judge prompts, position/verbosity/self-preference/sycophancy bias, binary pass/fail over 0–100 scores.
+  [Representative post](https://www.linkedin.com/posts/nicholasprevitali_generativeai-llmevaluation-rag-activity-7406314715699851265-LUx2) · study · practice-style
+- **Nidhi Tripathi** — Three-layer GenAI evaluation — deterministic gates, semantic similarity and human-validated LLM-as-judge; RAG-triangle metric-to-fix mapping.
+  [Representative post](https://www.linkedin.com/posts/nidhitripathi-aiops_genai-isnt-constrained-by-modelsits-constrained-activity-7483436967523938306-d_PD) · study · practice-style
+- **Lokendra Rajput** — Production RAG evaluation blueprint — context recall/precision, faithfulness, claim decomposition, G-Eval, ARES/PPI confidence bounds, latency economics and drift.
+  [Representative post](https://www.linkedin.com/posts/lokendra-rajput-519a371b3_the-rag-evaluation-blueprint-moving-beyond-activity-7503777628831723521-wUig) · study · practice-style
+- **Himanshu Namdeo** — Scenario questions on debugging/evaluating RAG and agents — retrieval-vs-generation diagnosis, tool-selection accuracy, agent efficiency, offline-vs-production gap.
+  [Representative post](https://www.linkedin.com/posts/himanshu-namdeo_generativeai-genai-llm-activity-7492225451252293632-GGBY) · interview · practice-style
+- **Chehak K** — RAG-evaluation interview questions — faithfulness vs relevance, no-ground-truth evaluation, reranker validation, eval-set sizing and regression suites.
+  [Representative post](https://www.linkedin.com/posts/chehak-k-99a1a32b0_aiengineering-rag-llm-activity-7501299563434139648-Q_UK) · interview · practice-style; sourcing claim unverified
+- **Dhruw Gupta** — Who judges the judge — human-scored golden set, Cohen's kappa/Spearman/MAE agreement, disagreement analysis and continuous monitoring.
+  [Representative post](https://www.linkedin.com/posts/dhruw-gupta-b1251116_llmasajudge-generativeai-mlflow-activity-7514723630891618304-JiA_) · study · practice-style
+- **Amit Shekhar** — Evaluating an agent vs a single model response — sandbox state outcomes, trajectory grading, pass@k vs pass^k, cost per successful task.
+  [Representative post](https://www.linkedin.com/posts/amit-shekhar-iitbhu_ai-aiagents-aiengineering-activity-7535307596119949312-HdCr) · interview · single report; named-company claim unverified
+- **Jean Malaquias** — Agent-eval vocabulary — task/trial/transcript/outcome, code/model/human graders, capability vs regression suites, starting from real failures.
+  [Representative post](https://www.linkedin.com/posts/jeanmalaquias_aiengineering-aiagents-activity-7537889101598093313-LN3A) · study · practice-style
+- **Shreyansh Sharma** — Tiered CI eval pipeline for agentic systems — schema/retrieval checks, mocked-tool gates, trajectory eval with variance thresholds, security scanning, human approval.
+  [Representative post](https://www.linkedin.com/posts/sharma-shreyansh_aitesting-agenticai-llmevaluation-activity-7455116523515564032-003D) · study · practice-style
+- **Kehinde Ogunlowo** — Eval gates that block merges — baseline + threshold + non-zero exit, paired McNemar testing, suite digests, mutation meta-gates, flaky-vs-regression separation.
+  [Representative post](https://www.linkedin.com/posts/kehinde-ogunlowo_llmops-aievaluation-llmevals-activity-7514634100801015808-TP1-) · study · practice-style
+- **Ravi Shankar Giri** — LLM evals for AI PMs — offline vs online, golden datasets, rubrics, human override/fallback rates and pre-ship checklists.
+  [Representative post](https://www.linkedin.com/posts/ravi-shankar-giri-3996b062_aiproductmanagement-llmevals-generativeai-activity-7501356475282399232-g41K) · study · practice-style
+- **Ayush Khare** — Defining AI success before launch — golden dataset first, three-layer correctness, confidence-based routing to human review, eval on every knowledge-base update.
+  [Representative post](https://www.linkedin.com/posts/97ayushkhare_aiproduct-productmanagement-aiagents-activity-7467912826188148736-wkJ2) · study · practice-style
+- **Kunal Keshav** — Evaluating a RAG system — success definition, golden set with held-out slice, Recall@K/MRR, human-validated judge, continuous production evaluation.
+  [Representative post](https://www.linkedin.com/posts/kunalkeshav_rag-aiengineering-llm-activity-7526856752131371008-gFDe) · interview · practice-style
+- **Muhammad Husnain Ali** — LLM-evaluation interview questions — RAG quality, hallucination detection, judge vs human eval, agent performance, prompt regression testing.
+  [Representative post](https://www.linkedin.com/posts/muhammadhusnainali873_5-question-activity-7437089931748982785-7KHh) · interview · interviewer-published framing, credentials unverified
+- **Shubham Darokar** — Trustworthy LLM judge design — pairwise judging, explicit rubrics, multi-family judge jury, disagreement routing, cost-tiered escalation and verdict caching.
+  [Representative post](https://www.linkedin.com/posts/shubhamdarokar_generativeai-llm-agenticai-activity-7479386814219481089-p5FS) · study · practice-style
+- **Sebastian Kielmann** — Pairwise comparison over 1–5 ratings — relative judgement reliability, both-bad option, randomised sides, one-sentence rubrics.
+  [Representative post](https://www.linkedin.com/posts/sebastian-kielmann-ai_stop-rating-answers-on-a-1-to-5-scale-compare-activity-7412455051560009728-eB6Y) · study · practice-style
+- **Lan Chu** — Evals for AI engineers synthesis — trace coding to saturation, binary over Likert judging, TPR/TNR and kappa calibration, CI/CD eval split.
+  [Representative post](https://www.linkedin.com/posts/lanchuhuong_i-just-finished-reading-evals-for-ai-engineers-activity-7537540661839826944-oL84) · study · practice-style
+- **Amit Mutreja** — Measuring success of an agentic coding product — verified completed jobs over activity metrics, agent product metric structure.
+  [Representative post](https://www.linkedin.com/posts/activity-7535662899428663296-0SGP) · interview · practice-style scenario
+- **Nicolas Piperno** — Human approval queues degrade into rubber-stamping — pointwise judgement weakness, comparison-based review design, deterministic checks.
+  [Representative post](https://www.linkedin.com/pulse/human-approval-gate-ai-oversight-nicolas-piperno-nbjic) · study · practice-style
+- **Vikram Khatri** — Proving agents are safe in regulated settings — hierarchical scoring, risk-calibrated judge thresholds, red-teaming, chaos/fault injection, drift detection.
+  [Representative post](https://www.linkedin.com/pulse/proving-evals-chaos-red-teaming-regulated-ai-agents-vikram-khatri-3lgqc) · study · practice-style
