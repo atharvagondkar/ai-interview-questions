@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push notifications: 50M per hour across FCM, APNS and SMS · AI Interview Questions</title>
+<meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI Interview Questions</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav class="site-nav site-nav-side" aria-label="All study sites"><div class="site-nav-title">All study sites</div><div class="site-nav-links"><a href="https://atharvagondkar.github.io/ai-pm-syllabus/">AI PM Syllabus</a><a href="https://atharvagondkar.github.io/ai-engineering-syllabus/">AI Engineering Syllabus</a><a href="https://atharvagondkar.github.io/system-design-syllabus/">System Design Syllabus</a><a href="https://atharvagondkar.github.io/ai-pm-case-studies/">AI PM Case Studies</a><a href="https://atharvagondkar.github.io/pm-case-studies/">PM Case Studies</a><a href="https://atharvagondkar.github.io/ai-engineering-case-studies/">AI Engineering Case Studies</a><a href="https://atharvagondkar.github.io/system-design-case-studies/">System Design Case Studies</a><a class="current" aria-current="page" href="https://atharvagondkar.github.io/ai-interview-questions/">AI Interview Questions</a><a href="https://atharvagondkar.github.io/ai-interview-questions/creators-directory.html">LinkedIn Creators</a></div></nav><nav><details class='nav-group'><summary>AI Engineering<span class='count'>47</span></summary><ul>
+<li><a href='0033-multi-tenant-rag-under-latency-and-cost-targets.html'>Multi-tenant RAG under latency and cost targets</a></li>
+<li><a href='0034-internal-document-search-agent.html'>Internal document-search agent</a></li>
+<li><a href='0035-agent-harness-and-eval-platform.html'>Agent harness and eval platform</a></li>
+<li><a href='0036-fix-the-transformer-add-a-kv-cache.html'>Fix the transformer, add a KV cache</a></li>
+<li><a href='0037-copy-500-gb-of-weights-to-1-000-gpus.html'>Copy 500 GB of weights to 1,000 GPUs</a></li>
+<li><a href='0038-ffn-flops-bytes-and-sharding.html'>FFN FLOPs, bytes and sharding</a></li>
+<li><a href='0039-debug-a-grpo-training-loop.html'>Debug a GRPO training loop</a></li>
+<li><a href='0040-llm-as-binary-classifier-via-log-probs.html'>LLM as binary classifier via log-probs</a></li>
+<li><a href='0041-top-k-top-p-decoding-in-numpy.html'>Top-k / top-p decoding in NumPy</a></li>
+<li><a href='0042-batched-multi-head-attention-with-causal-mask.html'>Batched multi-head attention with causal mask</a></li>
+<li><a href='0043-rmsnorm-vs-layernorm.html'>RMSNorm vs LayerNorm</a></li>
+<li><a href='0044-fsdp-zero-sharding-trade-offs.html'>FSDP / ZeRO sharding trade-offs</a></li>
+<li><a href='0045-rag-chatbot-giving-wrong-answers.html'>RAG chatbot giving wrong answers</a></li>
+<li><a href='0046-code-review-agent.html'>Code-review agent</a></li>
+<li><a href='0047-prevent-private-code-leaking-via-llm-features.html'>Prevent private code leaking via LLM features</a></li>
+<li><a href='0048-reward-hacking-in-post-training.html'>Reward hacking in post-training</a></li>
+<li><a href='0049-prompt-injection-and-pii-in-summaries.html'>Prompt injection and PII in summaries</a></li>
+<li><a href='0050-agent-loop-calling-duplicate-tools.html'>Agent loop calling duplicate tools</a></li>
+<li><a href='0051-rate-limiter-design.html'>Rate limiter design</a></li>
+<li><a href='0052-task-scheduler-for-agent-jobs.html'>Task scheduler for agent jobs</a></li>
+<li><a href='0053-batching-100-inputs-on-one-gpu.html'>Batching 100 inputs on one GPU</a></li>
+<li><a href='0054-vllm-serving-design.html'>vLLM serving design</a></li>
+<li><a href='0055-mcp-tool-server-design.html'>MCP tool server design</a></li>
+<li><a href='0056-a2a-multi-agent-orchestration.html'>A2A multi-agent orchestration</a></li>
+<li><a href='0057-eval-harness-in-ci.html'>Eval harness in CI</a></li>
+<li><a href='0058-voice-agent-latency-pipeline.html'>Voice agent latency pipeline</a></li>
+<li><a href='0059-multimodal-rag.html'>Multimodal RAG</a></li>
+<li><a href='0060-gpu-deployment-across-aws-gcp-azure.html'>GPU deployment across AWS/GCP/Azure</a></li>
+<li><a href='0061-fintech-fraud-model-serving.html'>Fintech fraud model serving</a></li>
+<li><a href='0062-structured-outputs-reliability.html'>Structured outputs reliability</a></li>
+<li><a href='0063-embedding-model-migration.html'>Embedding model migration</a></li>
+<li><a href='0064-cost-per-request-optimisation.html'>Cost per request optimisation</a></li>
+<li><a href='0134-assistant-got-3x-slower-after-adding-memory-where-do-you-investigate-first.html'>Assistant got 3x slower after adding memory: where do you investigate first?</a></li>
+<li><a href='0136-bank-chatbot-that-cannot-send-financial-data-to-a-third-party-model-provider.html'>Bank chatbot that cannot send financial data to a third-party model provider</a></li>
+<li><a href='0150-evaluate-llm-output-when-there-is-no-ground-truth-to-compare-against.html'>Evaluate LLM output when there is no ground truth to compare against</a></li>
+<li><a href='0158-llm-bill-went-from-20k-to-250k-a-month-while-quality-stayed-flat.html'>LLM bill went from $20K to $250K a month while quality stayed flat</a></li>
+<li><a href='0160-lora-and-qlora-how-low-rank-fine-tuning-works-and-when-it-beats-full-fine-tuning.html'>LoRA and QLoRA: how low-rank fine-tuning works and when it beats full fine-tuning</a></li>
+<li><a href='0169-prompt-chaining-routing-parallelisation-orchestrator-workers-evaluator-optimiser.html'>Prompt chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser: pick the pattern</a></li>
+<li><a href='0172-pwc-genai-loop-is-it-retrieval-the-prompt-or-the-model-breaking-production-answe.html'>PwC GenAI loop: is it retrieval, the prompt, or the model breaking production answers?</a></li>
+<li><a href='0173-rag-answers-questions-agentic-rag-pursues-a-goal-design-the-difference.html'>RAG answers questions; agentic RAG pursues a goal — design the difference</a></li>
+<li><a href='0180-six-mcp-servers-130-tools-45k-schema-tokens-what-do-you-cut.html'>Six MCP servers, 130 tools, 45K schema tokens: what do you cut?</a></li>
+<li><a href='0181-solve-it-without-llms-or-vector-databases-the-classical-ir-answer.html'>Solve it without LLMs or vector databases: the classical IR answer</a></li>
+<li><a href='0182-support-system-that-auto-sends-replies-workflow-or-agent.html'>Support system that auto-sends replies: workflow or agent?</a></li>
+<li><a href='0196-why-retrieving-more-chunks-can-make-rag-answers-worse.html'>Why retrieving more chunks can make RAG answers worse</a></li>
+<li><a href='0197-with-1m-token-context-windows-why-still-build-rag.html'>With 1M-token context windows, why still build RAG?</a></li>
+<li><a href='0198-you-deleted-the-pdf-from-the-knowledge-base-why-can-rag-still-answer-from-it.html'>You deleted the PDF from the knowledge base — why can RAG still answer from it?</a></li>
+<li><a href='0199-your-vector-database-goes-down-in-production-degraded-mode-design.html'>Your vector database goes down in production: degraded-mode design</a></li>
+</ul></details>
+<details class='nav-group'><summary>AI Product Manager<span class='count'>44</span></summary><ul>
+<li><a href='0001-productise-a-text-to-music-model.html'>Productise a text-to-music model</a></li>
+<li><a href='0002-go-to-market-for-animal-language-translation.html'>Go-to-market for animal-language translation</a></li>
+<li><a href='0003-design-a-memory-machine.html'>Design a memory machine</a></li>
+<li><a href='0004-north-star-goal-for-an-ai-only-social-network.html'>North-star goal for an AI-only social network</a></li>
+<li><a href='0005-when-should-gemini-step-in-proactively.html'>When should Gemini step in proactively?</a></li>
+<li><a href='0006-volunteering-product-live-prototype.html'>Volunteering product + live prototype</a></li>
+<li><a href='0007-internal-ai-platform-strategy-and-one-metric.html'>Internal AI platform: strategy and one metric</a></li>
+<li><a href='0008-youtube-comments-up-watch-time-down.html'>YouTube comments up, watch time down</a></li>
+<li><a href='0009-10-capability-at-10-cost.html'>10× capability at 10× cost</a></li>
+<li><a href='0010-enterprise-ai-roi-metrics.html'>Enterprise AI ROI metrics</a></li>
+<li><a href='0011-how-do-evals-actually-work.html'>How do evals actually work?</a></li>
+<li><a href='0012-agent-safeguards-and-permission-model.html'>Agent safeguards and permission model</a></li>
+<li><a href='0013-gemini-confident-but-wrong.html'>Gemini confident but wrong</a></li>
+<li><a href='0014-model-selection-and-prompt-evaluation.html'>Model selection and prompt evaluation</a></li>
+<li><a href='0015-rag-vs-rlhf-vs-dpo-product-implications.html'>RAG vs RLHF vs DPO — product implications</a></li>
+<li><a href='0016-zoom-cpo-strategy.html'>Zoom CPO strategy</a></li>
+<li><a href='0017-openai-fine-tuning-strategy.html'>OpenAI fine-tuning strategy</a></li>
+<li><a href='0018-launching-a-model-rollout.html'>Launching a model rollout</a></li>
+<li><a href='0019-how-do-you-use-ai-day-to-day.html'>How do you use AI day to day?</a></li>
+<li><a href='0020-anthropic-values-and-capability-safety-trade-off.html'>Anthropic values and capability–safety trade-off</a></li>
+<li><a href='0021-anthropomorphising-ai.html'>Anthropomorphising AI</a></li>
+<li><a href='0022-tell-me-about-a-failed-project.html'>Tell me about a failed project</a></li>
+<li><a href='0023-is-this-agent-good-enough-to-ship.html'>Is this agent good enough to ship?</a></li>
+<li><a href='0024-when-would-you-not-use-ai.html'>When would you NOT use AI?</a></li>
+<li><a href='0025-mcp-as-a-product-strategy.html'>MCP as a product strategy</a></li>
+<li><a href='0026-voice-agent-product-metrics.html'>Voice agent product metrics</a></li>
+<li><a href='0027-multimodal-search-quality.html'>Multimodal search quality</a></li>
+<li><a href='0028-ai-feature-pricing-and-unit-economics.html'>AI feature pricing and unit economics</a></li>
+<li><a href='0029-fintech-fraud-copilot-pm.html'>Fintech fraud copilot (PM)</a></li>
+<li><a href='0030-evaluating-agent-trajectories.html'>Evaluating agent trajectories</a></li>
+<li><a href='0031-cloud-deployment-choice-pm-lens.html'>Cloud deployment choice (PM lens)</a></li>
+<li><a href='0032-ai-feature-cannibalises-the-core-metric.html'>AI feature cannibalises the core metric</a></li>
+<li><a href='0130-90-accurate-is-that-good-enough-to-launch.html'>90% accurate: is that good enough to launch?</a></li>
+<li><a href='0137-choosing-an-agent-workflow-pattern-for-a-real-product.html'>Choosing an agent workflow pattern for a real product</a></li>
+<li><a href='0146-defining-a-model-redline-you-will-not-cross.html'>Defining a model redline you will not cross</a></li>
+<li><a href='0151-first-token-takes-3-5-seconds-fix-ai-latency-as-a-pm.html'>First token takes 3.5 seconds: fix AI latency as a PM</a></li>
+<li><a href='0156-if-you-remove-the-ai-does-the-product-still-solve-a-problem.html'>If you remove the AI, does the product still solve a problem?</a></li>
+<li><a href='0167-precision-vs-recall-when-the-ai-flags-fraud.html'>Precision vs recall when the AI flags fraud</a></li>
+<li><a href='0168-prioritising-ai-investments-across-a-roadmap.html'>Prioritising AI investments across a roadmap</a></li>
+<li><a href='0178-right-document-retrieved-wrong-answer-debug-the-enterprise-search.html'>Right document retrieved, wrong answer: debug the enterprise search</a></li>
+<li><a href='0187-users-say-the-ai-feels-stupid-where-do-you-look-first.html'>Users say the AI feels stupid: where do you look first?</a></li>
+<li><a href='0188-using-ai-to-fix-slow-expense-review-and-missing-receipts.html'>Using AI to fix slow expense review and missing receipts</a></li>
+<li><a href='0193-what-percentage-of-your-prototype-s-summaries-were-wrong.html'>What percentage of your prototype's summaries were wrong?</a></li>
+<li><a href='0195-who-decides-the-next-step-rag-or-agentic-rag.html'>Who decides the next step: RAG or agentic RAG?</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed Engineering<span class='count'>42</span></summary><ul>
+<li><a href='0097-sync-employee-systems-into-one-product.html'>Sync employee systems into one product</a></li>
+<li><a href='0098-taxi-trip-data-product-for-drivers.html'>Taxi-trip data product for drivers</a></li>
+<li><a href='0099-improve-city-traffic-subway.html'>Improve city traffic / subway</a></li>
+<li><a href='0100-query-a-dataset-without-exposing-raw-data.html'>Query a dataset without exposing raw data</a></li>
+<li><a href='0101-sensor-data-predict-equipment-failure.html'>Sensor data: predict equipment failure</a></li>
+<li><a href='0102-infection-spread-grid-simulation.html'>Infection-spread grid simulation</a></li>
+<li><a href='0103-semantic-search-take-home.html'>Semantic search take-home</a></li>
+<li><a href='0104-when-is-rag-the-wrong-tool.html'>When is RAG the wrong tool?</a></li>
+<li><a href='0105-cost-and-latency-at-the-customer.html'>Cost and latency at the customer</a></li>
+<li><a href='0106-model-is-getting-worse-investigate.html'>Model is 'getting worse' — investigate</a></li>
+<li><a href='0107-duplicate-records-in-warehouse-pipeline.html'>Duplicate records in warehouse pipeline</a></li>
+<li><a href='0108-can-we-trust-the-llm-judge.html'>Can we trust the LLM judge?</a></li>
+<li><a href='0109-explain-ai-limits-to-a-customer-exec.html'>Explain AI limits to a customer exec</a></li>
+<li><a href='0110-ingesting-messy-sources.html'>Ingesting messy sources</a></li>
+<li><a href='0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html'>Prompting vs RAG vs fine-tuning vs agent</a></li>
+<li><a href='0112-insurer-with-30m-claims-regulated.html'>Insurer with 30M claims, regulated</a></li>
+<li><a href='0113-customer-eng-team-feels-threatened.html'>Customer eng team feels threatened</a></li>
+<li><a href='0114-why-fde-why-this-company.html'>Why FDE, why this company?</a></li>
+<li><a href='0115-requirements-are-unclear.html'>Requirements are unclear</a></li>
+<li><a href='0116-connect-people-with-shared-interests.html'>Connect people with shared interests</a></li>
+<li><a href='0117-track-disease-spread-via-contact-network.html'>Track disease spread via contact network</a></li>
+<li><a href='0118-supply-chain-tracker-source-changes-mid-interview.html'>Supply-chain tracker, source changes mid-interview</a></li>
+<li><a href='0119-hospital-patient-and-resource-tracker.html'>Hospital patient and resource tracker</a></li>
+<li><a href='0120-deploy-inside-customer-vpc.html'>Deploy inside customer VPC</a></li>
+<li><a href='0121-air-gapped-regulated-deployment.html'>Air-gapped / regulated deployment</a></li>
+<li><a href='0122-idempotent-pipelines-and-backfills.html'>Idempotent pipelines and backfills</a></li>
+<li><a href='0123-evals-inside-the-customer-environment.html'>Evals inside the customer environment</a></li>
+<li><a href='0124-mcp-integration-with-legacy-systems.html'>MCP integration with legacy systems</a></li>
+<li><a href='0125-bank-fde-compliance-first-build.html'>Bank FDE: compliance-first build</a></li>
+<li><a href='0126-two-week-poc-scoping.html'>Two-week POC scoping</a></li>
+<li><a href='0127-production-incident-at-customer-site.html'>Production incident at customer site</a></li>
+<li><a href='0128-handover-runbook-enablement.html'>Handover, runbook, enablement</a></li>
+<li><a href='0133-api-dies-halfway-across-three-systems-state-saga-and-safe-resume.html'>API dies halfway across three systems: state, saga and safe resume</a></li>
+<li><a href='0142-custom-package-installer-from-multiple-repos-multithreaded.html'>Custom package installer from multiple repos, multithreaded</a></li>
+<li><a href='0155-hr-policy-vs-new-requirements-agentic-rag-that-verifies-the-gap.html'>HR policy vs new requirements: agentic RAG that verifies the gap</a></li>
+<li><a href='0161-manufacturer-rework-decomposition-before-architecture.html'>Manufacturer rework: decomposition before architecture</a></li>
+<li><a href='0164-optimise-the-brute-force-live-and-explain-every-change.html'>Optimise the brute force live and explain every change</a></li>
+<li><a href='0170-prove-retrieval-quality-at-a-customer-with-no-labelled-data.html'>Prove retrieval quality at a customer with no labelled data</a></li>
+<li><a href='0176-requirement-flips-mid-build-adapt-the-solution-without-restarting.html'>Requirement flips mid-build: adapt the solution without restarting</a></li>
+<li><a href='0184-tool-returns-garbage-mid-workflow-recover-without-double-acting.html'>Tool returns garbage mid-workflow: recover without double-acting</a></li>
+<li><a href='0190-walk-through-an-agentic-system-you-actually-shipped.html'>Walk through an agentic system you actually shipped</a></li>
+<li><a href='0191-what-did-you-put-into-production-and-what-changed.html'>What did you put into production, and what changed?</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed PM<span class='count'>40</span></summary><ul>
+<li><a href='0065-adoption-diagnosis-at-a-strategic-account.html'>Adoption diagnosis at a strategic account</a></li>
+<li><a href='0066-competing-accounts-one-roadmap.html'>Competing accounts, one roadmap</a></li>
+<li><a href='0067-scope-pushback-before-go-live.html'>Scope pushback before go-live</a></li>
+<li><a href='0068-detecting-rag-quality-degradation-at-an-account.html'>Detecting RAG quality degradation at an account</a></li>
+<li><a href='0069-agent-guardrails-with-system-of-record.html'>Agent guardrails with system of record</a></li>
+<li><a href='0070-setting-a-hallucination-threshold.html'>Setting a hallucination threshold</a></li>
+<li><a href='0071-healthcare-intranet-search-deployment.html'>Healthcare intranet search deployment</a></li>
+<li><a href='0072-tell-me-about-saying-no-to-a-customer.html'>Tell me about saying no to a customer</a></li>
+<li><a href='0073-deployment-failed-rebuilding-trust.html'>Deployment failed — rebuilding trust</a></li>
+<li><a href='0074-customer-and-your-teams-want-different-things.html'>Customer and your teams want different things</a></li>
+<li><a href='0075-buyer-user-gap.html'>Buyer–user gap</a></li>
+<li><a href='0076-design-an-agent-for-health-insurance-billing.html'>Design an agent for health-insurance billing</a></li>
+<li><a href='0077-pilot-to-production-success-criteria.html'>Pilot-to-production success criteria</a></li>
+<li><a href='0078-exec-sponsor-vs-operators-discovery.html'>Exec sponsor vs operators discovery</a></li>
+<li><a href='0079-data-readiness-assessment.html'>Data readiness assessment</a></li>
+<li><a href='0080-sso-permissions-blocker.html'>SSO/permissions blocker</a></li>
+<li><a href='0081-change-management-and-champions.html'>Change management and champions</a></li>
+<li><a href='0082-roi-business-case-for-renewal.html'>ROI business case for renewal</a></li>
+<li><a href='0083-portfolio-capacity-across-accounts.html'>Portfolio capacity across accounts</a></li>
+<li><a href='0084-feedback-loop-to-core-product.html'>Feedback loop to core product</a></li>
+<li><a href='0085-go-live-incident-on-site.html'>Go-live incident on site</a></li>
+<li><a href='0086-per-account-golden-eval-set.html'>Per-account golden eval set</a></li>
+<li><a href='0087-mcp-connectors-into-customer-systems.html'>MCP connectors into customer systems</a></li>
+<li><a href='0088-vpc-on-prem-deployment-trade-offs.html'>VPC / on-prem deployment trade-offs</a></li>
+<li><a href='0089-bank-deployment-compliance-fdpm.html'>Bank deployment compliance (FDPM)</a></li>
+<li><a href='0090-contact-centre-voice-agent-deployment.html'>Contact-centre voice agent deployment</a></li>
+<li><a href='0091-adoption-dashboard-design.html'>Adoption dashboard design</a></li>
+<li><a href='0092-value-based-expansion-pricing.html'>Value-based expansion pricing</a></li>
+<li><a href='0093-churn-risk-signals.html'>Churn risk signals</a></li>
+<li><a href='0094-security-questionnaire-blocker.html'>Security questionnaire blocker</a></li>
+<li><a href='0095-training-and-enablement-plan.html'>Training and enablement plan</a></li>
+<li><a href='0096-handover-to-customer-success.html'>Handover to customer success</a></li>
+<li><a href='0132-agent-workforce-permissions-approval-gates-escalation.html'>Agent workforce: permissions, approval gates, escalation</a></li>
+<li><a href='0135-audit-eval-deploy-where-does-ai-belong-in-this-workflow.html'>Audit, eval, deploy: where does AI belong in this workflow?</a></li>
+<li><a href='0139-contract-signed-production-stalled-find-the-real-bottleneck.html'>Contract signed, production stalled: find the real bottleneck</a></li>
+<li><a href='0141-custom-build-for-one-account-or-productise-for-all.html'>Custom build for one account or productise for all?</a></li>
+<li><a href='0162-non-deterministic-agent-deterministic-acceptance-bar.html'>Non-deterministic agent, deterministic acceptance bar</a></li>
+<li><a href='0165-payments-onboarding-for-street-vendors-deployed-in-the-field.html'>Payments onboarding for street vendors, deployed in the field</a></li>
+<li><a href='0166-poc-expiry-kill-extend-or-take-to-production.html'>POC expiry: kill, extend, or take to production?</a></li>
+<li><a href='0194-what-to-build-next-and-what-good-looks-like.html'>What to build next, and what good looks like</a></li>
+</ul></details>
+<details class='nav-group'><summary>LinkedIn creators directory<span class='count'>1</span></summary><ul>
+<li><a href='creators-directory.html'>LinkedIn creators directory — interview &amp; study</a></li>
+</ul></details>
+<details class='nav-group'><summary>Product Manager<span class='count'>12</span></summary><ul>
+<li><a href='0129-30-of-new-users-never-make-a-first-transaction.html'>30% of new users never make a first transaction</a></li>
+<li><a href='0138-comments-are-down-15-what-happened.html'>Comments are down 15%: what happened?</a></li>
+<li><a href='0140-core-conversion-dropped-12-overnight.html'>Core conversion dropped 12% overnight</a></li>
+<li><a href='0143-define-success-for-a-food-delivery-marketplace.html'>Define success for a food-delivery marketplace</a></li>
+<li><a href='0144-define-success-metrics-for-a-checkout-redesign.html'>Define success metrics for a checkout redesign</a></li>
+<li><a href='0145-define-success-metrics-for-a-large-e-commerce-marketplace.html'>Define success metrics for a large e-commerce marketplace</a></li>
+<li><a href='0147-design-a-fitness-app-for-senior-citizens.html'>Design a fitness app for senior citizens</a></li>
+<li><a href='0148-design-a-payments-app-for-street-vendors.html'>Design a payments app for street vendors</a></li>
+<li><a href='0149-design-a-video-editing-app-for-blind-users.html'>Design a video-editing app for blind users</a></li>
+<li><a href='0157-improve-new-user-onboarding-for-a-professional-network.html'>Improve new-user onboarding for a professional network</a></li>
+<li><a href='0163-onboarding-a-first-time-internet-user.html'>Onboarding a first-time internet user</a></li>
+<li><a href='0192-what-is-your-favourite-product-and-why.html'>What is your favourite product, and why?</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group' open><summary>System Design<span class='count'>14</span></summary><ul>
+<li><a href='0131-ad-serving-with-sub-100ms-bidding-and-budget-pacing.html'>Ad serving with sub-100ms bidding and budget pacing</a></li>
+<li><a href='0152-flash-sale-inventory-1m-concurrent-users-10k-units-no-overselling.html'>Flash-sale inventory: 1M concurrent users, 10K units, no overselling</a></li>
+<li><a href='0153-food-delivery-order-assignment-in-real-time.html'>Food-delivery order assignment in real time</a></li>
+<li><a href='0154-frontend-autocomplete-that-never-shows-stale-results.html'>Frontend autocomplete that never shows stale results</a></li>
+<li><a href='0159-llm-inference-system-for-a-70b-model-within-a-2-second-target.html'>LLM inference system for a 70B model within a 2-second target</a></li>
+<li><a class='active' href='0171-push-notifications-50m-per-hour-across-fcm-apns-and-sms.html'>Push notifications: 50M per hour across FCM, APNS and SMS</a></li>
+<li><a href='0174-rag-for-10m-documents-with-near-zero-hallucinations.html'>RAG for 10M documents with near-zero hallucinations</a></li>
+<li><a href='0175-real-time-chat-with-ordering-receipts-and-offline-sync.html'>Real-time chat with ordering, receipts and offline sync</a></li>
+<li><a href='0177-ride-hailing-driver-matching-with-geospatial-indexing.html'>Ride-hailing driver matching with geospatial indexing</a></li>
+<li><a href='0179-scalable-counter-for-likes-views-under-high-traffic.html'>Scalable counter for likes/views under high traffic</a></li>
+<li><a href='0183-ticket-booking-that-prevents-double-booking-under-concurrency.html'>Ticket booking that prevents double-booking under concurrency</a></li>
+<li><a href='0185-upi-style-payment-flow-when-the-bank-times-out-but-the-debit-succeeded.html'>UPI-style payment flow when the bank times out but the debit succeeded</a></li>
+<li><a href='0186-url-shortener-at-100m-writes-day-with-p99-redirects-under-50ms.html'>URL shortener at 100M writes/day with p99 redirects under 50ms</a></li>
+<li><a href='0189-video-streaming-platform-with-transcoding-and-adaptive-bitrate.html'>Video streaming platform with transcoding and adaptive bitrate</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; System Design &rsaquo; <span>Push notifications: 50M per hour across FCM, APNS and SMS</span></nav><div class='page-meta'>System Design · 490 words · ~2 min read</div><article><h1 id="push-notifications-50m-per-hour-across-fcm-apns-and-sms">Push notifications: 50M per hour across FCM, APNS and SMS</h1>
+<blockquote>Category: Notifications / fanout · Difficulty: hard · Company: — · Status: practice-style</blockquote>
+<blockquote>Status tags distinguish reported questions from practice-style questions. Reported company attributions are the source author's claim, not independently verified; nothing here is leaked material.</blockquote>
+<h2 id="prompt">Prompt</h2>
+<p>Design a push notification system delivering 50M notifications/hour across FCM, APNS, and SMS: fanout, deduplication, priority tiers, user preferences, and retry-with-backoff on provider failures.</p>
+<h2 id="angle">Angle</h2>
+<p>Notification family in syllabus; quantified prompt from post.</p>
+<h2 id="model-solution-key-points">Model solution — key points</h2>
+<ul>
+<li>Diagram: Producers -&gt; notification API (validate, dedupe key, preferences/consent check) -&gt; priority queues -&gt; channel workers (FCM/APNS/SMS adapters) -&gt; providers; delivery receipts/webhooks -&gt; status store; template service + user/device registry; DLQ + retry scheduler.</li>
+<li>Dedupe on producer-supplied idempotency key + collapse keys per device so retries/updates replace rather than stack.</li>
+<li>Priority tiers with separate queues/worker pools: transactional (OTP) never waits behind marketing; rate-limit per provider/app.</li>
+<li>Preferences/consent/quiet hours checked at send time, not enqueue time; invalid tokens pruned from receipts.</li>
+<li>Retry with exponential backoff + jitter only on transient provider errors; permanent errors to DLQ/status, circuit breaker per provider.</li>
+<li>Scaling: 50M/hr ~14k/s avg, design 3–5x peak; shard queues by priority/channel, workers stateless and autoscaled; SMS is cost/latency bottleneck — fallback channel policy, not default.</li>
+<li>AWS/GCP/Azure: AWS: API Gateway + SQS (priority queues) + ECS/Lambda workers + DynamoDB (devices/status) + SNS/Pinpoint. GCP: Cloud Run + Pub/Sub + Firestore/Bigtable + Firebase Cloud Messaging. Azure: Container Apps + Service Bus + Cosmos DB + Notification Hubs.</li>
+</ul>
+<h2 id="worked-example">Worked example</h2>
+<p>OTP tier at 1% of volume = 140/s but p99 &lt;10s SLA; marketing 10M/hr can lag minutes — separate pools make both true.</p>
+<h2 id="alternates-when-each-wins">Alternates — when each wins</h2>
+<ul>
+<li><strong>Managed push service (SNS/Notification Hubs/FCM direct)</strong> — When volume/team size favours buy; still own dedupe/preferences/priorities.</li>
+<li><strong>Pull/inbox model</strong> — When delivery guarantee/audit matters more than immediacy; push becomes a wake-up signal.</li>
+</ul>
+<h2 id="common-traps">Common traps</h2>
+<ul>
+<li>One queue for OTP and marketing blasts.</li>
+<li>Retrying permanent failures (bad token) and hammering providers.</li>
+<li>No dedupe — producer retry = user gets five pushes.</li>
+<li>Ignoring provider quotas/feedback (APNS/FCM throttling signals).</li>
+</ul>
+<h2 id="follow-ups">Follow-ups</h2>
+<ul>
+<li><strong>Provider outage?</strong> — Circuit break, queue with TTL per priority, fail over SMS for critical only, status page/comms.</li>
+<li><strong>Exactly-once delivery?</strong> — Not possible to device; at-least-once + collapse/dedupe + client dedupe by notification ID.</li>
+<li><strong>Personalisation at fanout?</strong> — Template + variables resolved in worker; precompute segments, avoid per-user DB reads in hot path.</li>
+<li><strong>Measure delivery/open?</strong> — Receipt ingestion async, aggregate by campaign/channel, privacy-aware retention.</li>
+<li><strong>Timezone/quiet hours global?</strong> — Store user tz/preferences, schedule with delay queues per region.</li>
+<li><strong>Abuse/spam producers?</strong> — Per-producer quotas, approval for marketing, complaint feedback loops.</li>
+</ul>
+<h2 id="closing-60-90-seconds">Closing (60–90 seconds)</h2>
+<p>Priorities, dedupe and provider feedback loops are the design; raw fanout throughput is the easy part.</p>
+<h2 id="source">Source</h2>
+<p>Paraphrased from: Anurag Rana (LinkedIn post) — <a href="https://www.linkedin.com/posts/anuragrana3_systemdesign-interviewprep-softwareengineering-activity-7495026412551221249-UvWE">source post</a></p></article><nav class='pager'><a href='0159-llm-inference-system-for-a-70b-model-within-a-2-second-target.html'>&larr; LLM inference system for a 70B model within a 2-second target</a><a class='next' href='0174-rag-for-10m-documents-with-near-zero-hallucinations.html'>RAG for 10M documents with near-zero hallucinations &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#model-solution-key-points'>Model solution — key points</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#alternates-when-each-wins'>Alternates — when each wins</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#follow-ups'>Follow-ups</a><a class='toc-2' href='#closing-60-90-seconds'>Closing (60–90 seconds)</a><a class='toc-2' href='#source'>Source</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>
