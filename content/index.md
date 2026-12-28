@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**246 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**254 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 52 pages
-- **AI Engineering** — 62 pages
+- **AI Product Manager** — 55 pages
+- **AI Engineering** — 66 pages
 - **Forward Deployed PM** — 45 pages
 - **Forward Deployed Engineering** — 48 pages
 - **Product Manager** — 15 pages
-- **System Design** — 23 pages
+- **System Design** — 24 pages
 
 ## How to use this
 
@@ -34,3 +34,17 @@ AI PM, AI engineering, forward-deployed PM and forward-deployed engineering inte
 ## LinkedIn creators directory
 
 Creators worth following for interview prep and study, with profile and representative-post links: [LinkedIn creators directory](creators-directory.html)
+
+## New — harness anatomy + AI-engineering videos (Dec 2026)
+
+- [Where does this capability belong: memory, skill, protocol, harness rule, or governed tool?](0246-where-does-this-capability-belong-memory-skill-protocol-harness-rule-or-governed-tool.html)
+- [Vendor A beats Vendor B on agent benchmarks — how much of that is the model, and how much is the harness?](0247-vendor-a-beats-vendor-b-on-agent-benchmarks-how-much-of-that-is-the-model-and-how-much-is.html)
+- [Your coding agent keeps breaking the same rules: design guides, sensors and the steering loop](0248-your-coding-agent-keeps-breaking-the-same-rules-design-guides-sensors-and-the-steering-loo.html)
+- [Design the control tower: governing a fleet of agents you cannot watch one by one](0249-design-the-control-tower-governing-a-fleet-of-agents-you-cannot-watch-one-by-one.html)
+- [Design a production agent the 12-factor way: what do you own, what does the framework own?](0250-design-a-production-agent-the-12-factor-way-what-do-you-own-what-does-the-framework-own.html)
+- [Your AI software factory ships faster every month and quality is quietly rotting — design the anti-slop system](0251-your-ai-software-factory-ships-faster-every-month-and-quality-is-quietly-rotting-design-th.html)
+- [LLM judge vs $1 fine-tuned encoder guardrails: design injection defence for a production agent](0252-llm-judge-vs-1-fine-tuned-encoder-guardrails-design-injection-defence-for-a-production-age.html)
+- [A vendor claims reflective optimization took their agent from 32% to 89% — do you bet the roadmap on it?](0253-a-vendor-claims-reflective-optimization-took-their-agent-from-32-to-89-do-you-bet-the-road.html)
+
+Creators from these sweeps are in the [creators directory](creators-directory.html).
+<!-- seed10-11-bumped -->
