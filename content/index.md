@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**254 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**258 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 55 pages
-- **AI Engineering** — 66 pages
+- **AI Product Manager** — 56 pages
+- **AI Engineering** — 68 pages
 - **Forward Deployed PM** — 45 pages
 - **Forward Deployed Engineering** — 48 pages
 - **Product Manager** — 15 pages
-- **System Design** — 24 pages
+- **System Design** — 25 pages
 
 ## How to use this
 
@@ -48,3 +48,13 @@ Creators worth following for interview prep and study, with profile and represen
 
 Creators from these sweeps are in the [creators directory](creators-directory.html).
 <!-- seed10-11-bumped -->
+
+## New — agent harness components (Dec 2026)
+
+- [Your coding agent asks for approval before every shell command, yet still read a secrets file. Which harness layer failed — permissions, approval policy, or sandbox — and how do you redesign each?](0254-your-coding-agent-asks-for-approval-before-every-shell-command-yet-still-read-a-secrets-fi.html)
+- [A customer repo ships its own agent config. How do you guarantee that config cannot widen the sandbox, network, or tool permissions your platform enforces?](0255-a-customer-repo-ships-its-own-agent-config-how-do-you-guarantee-that-config-cannot-widen-t.html)
+- [Claude Code, Codex and OpenCode run the same loop. Where do they actually differ — context, permissions, isolation — and what would you standardise vs keep proprietary if building a competitor?](0256-claude-code-codex-and-opencode-run-the-same-loop-where-do-they-actually-differ-context-per.html)
+- [Walk one request — 'fix the failing login test' — through context assembly, permission gate, tool execution and verification. Where does each failure mode get caught?](0257-walk-one-request-fix-the-failing-login-test-through-context-assembly-permission-gate-tool.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- harness-components-bumped -->
