@@ -4,6 +4,9 @@
 <title>Training and enablement plan · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="training-and-enablement-plan">Training and enablement plan</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Training and enablement plan</span></nav><div class='page-meta'>Forward Deployed PM · 1,559 words · ~8 min read</div><article><h1 id="training-and-enablement-plan">Training and enablement plan</h1>
 <blockquote>Category: Enablement · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>2,000 operators, multiple shifts and languages
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">2,000 operators, multiple shifts and languages</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Role-based micro-training on real cases</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">in-product guidance + champion-led sessions per shift/site</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">localised materials; accessibility checked</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Managers: coaching dashboards (not just completion %)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Measure task success + adoption by cohort, pre vs post</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Retrain lagging slices; repeated confusion = UX bug fix</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>2,000 operators, multiple shifts and languages
                         |
                         v
 Role-based micro-training on real cases
@@ -193,7 +219,20 @@ Managers: coaching dashboards (not just completion %)
 Measure task success + adoption by cohort, pre vs post
                         |
                         v
-Retrain lagging slices; repeated confusion = UX bug fix</code></pre>
+Retrain lagging slices; repeated confusion = UX bug fix</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Attendance is not competence, and competence decays.</strong> Training design for 2,000 operators across shifts and languages has two enemies: forgetting and case-mix. Retention after a single session roughly follows \(R(t) = e^{-t/S}\), where \(S\) is memory stability; spaced retrieval practice increases \(S\), which is why three 12-minute case drills across two weeks beat one 36-minute lecture even at equal total time. The second enemy is measurement. If the night shift handles harder cases, raw post-training success will rank it last regardless of teaching quality. The honest estimator is difference-in-differences across staggered cohorts:</p>
+<div class="math-display">\[\hat{\tau} = (\bar{Y}_{\mathrm{trained,post}} - \bar{Y}_{\mathrm{trained,pre}}) - (\bar{Y}_{\mathrm{waiting,post}} - \bar{Y}_{\mathrm{waiting,pre}})\]</div>
+<p>Staggering rollout by site or shift — which logistics forces anyway — creates the waiting cohort for free, provided the stagger is not itself correlated with difficulty. Measure \(\hat{\tau}\) on task success and error rate in the live workflow, with completion percentage demoted to an operations metric. Localisation is part of the same rigour: translated slides with untranslated product screenshots, or examples using names and scenarios alien to a region, quietly tax the learners who can least afford it. Accessibility — captions, screen-reader-friendly materials, keyboard-only paths — belongs in the definition of done, not a later remediation ticket.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Imagine each operator gets 38 minutes of training, loaded operator cost is ₹420 an hour, and champion plus materials cost adds ₹1.90 lakh. Operator time alone is \(2{,}000 \times (38/60) \times 420 \approx ₹5.32\) lakh, so total programme cost is about ₹7.22 lakh. The operation runs 96,000 tasks a month and each avoidable error costs ₹260 in rework, so break-even requires preventing \(722{,}000 / 260 \approx 2{,}777\) errors monthly, about 2.9 percentage points of task volume. If baseline error is 11%, training must bring it under roughly 8.1% and hold it there; if forgetting erodes half the gain within six weeks without spaced refreshers, the programme slips below break-even, which is the quantitative case for funding the refresher drills rather than a bigger launch event.</p>
+<p><strong>Probes interviewers add.</strong> <em>Completion is 98% but errors are unchanged?</em> The training taught recognition, not performance; replace content exposure with supervised practice on real, anonymised cases and in-product guidance at the moment of need. <em>One language cohort lags by 9 points?</em> Check translation quality, trainer fluency, and case-mix before blaming learners; often the examples, not the people, failed to localise. <em>Managers demand individual scores for appraisal?</em> Share coaching dashboards at team level and keep practice errors safe, or operators will hide mistakes and the feedback channel dies. <em>Product changes monthly — does training expire?</em> Version the micro-modules to releases, retire stale drills, and push a five-minute delta module instead of retraining everything.</p>
+<p><strong>Decision rules.</strong> If a cohort's adjusted task success trails the best cohort by more than 6 percentage points two weeks after training, then run targeted retraining and inspect case-mix before scaling further. If completion exceeds 95% while \(\hat{\tau}\) is under 2 percentage points, then redesign the module around practice rather than pushing more reminders. If refresher drills are skipped for two cycles, then expect decay and re-baseline the error forecast. If the same confusion appears in training questions from three or more sites, then file it as a product UX defect with an owner, not a training note.</p>
+<p>Plan for joiners and attrition from the start: in a 2,000-operator estate, even modest monthly churn means a permanent onboarding stream, so the micro-modules, champion roster, and language coverage must work as a standing system rather than a launch project. Budget the champion network as infrastructure, with named deputies per shift, or quality will decay first on nights and weekends.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.w3.org/TR/WCAG22/">W3C, Web Content Accessibility Guidelines (WCAG) 2.2</a></li>
+<li><a href="https://doi.org/10.1037/0033-2909.132.3.354">Cepeda et al., Distributed practice in verbal recall tasks: A review and quantitative synthesis</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -233,7 +272,7 @@ Retrain lagging slices; repeated confusion = UX bug fix</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is competence in workflow, not attendance. I would start by role-based micro-training on real cases, in-product guidance, champion-led sessions per shift/site. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0094-security-questionnaire-blocker.html'>&larr; Security questionnaire blocker</a><a class='next' href='0096-handover-to-customer-success.html'>Handover to customer success &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

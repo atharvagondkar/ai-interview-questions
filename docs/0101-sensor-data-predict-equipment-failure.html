@@ -4,6 +4,9 @@
 <title>Sensor data: predict equipment failure · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sensor-data-predict-equipment-failure">Sensor data: predict equipment failure</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Sensor data: predict equipment failure</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,653 words · ~8 min read</div><article><h1 id="sensor-data-predict-equipment-failure">Sensor data: predict equipment failure</h1>
 <blockquote>Category: Decomposition / data · Difficulty: hard · Company: Palantir · Status: unverified claim · Sourcename: Open-FDE — FDE interview question bank</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Industrial sensors (terabytes) --&gt; streaming ingestion
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Industrial sensors (terabytes)</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">streaming ingestion</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">batch backfill</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Time alignment; dropout/calibration handling; downsampling</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Features from windows/FFT over labelled failure history</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Model: anomaly detection + supervised failure prediction</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">evaluated as precision at a fixed alert budget</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Alert triage UI with evidence</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">technician feedback labels</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">thresholds tuned per asset class; horizon + costs explicit</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Industrial sensors (terabytes) --&gt; streaming ingestion
                                    + batch backfill
                         |
                         v
@@ -194,7 +229,19 @@ evaluated as precision at a fixed alert budget
                         |
                         v
 Alert triage UI with evidence --&gt; technician feedback labels
-thresholds tuned per asset class; horizon + costs explicit</code></pre>
+thresholds tuned per asset class; horizon + costs explicit</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The governing derivation is Bayes' rule applied to a rare event, because it explains why a model that sounds excellent produces alerts technicians ignore. Let the base rate of failure within the warning horizon be \(\pi\), sensitivity (recall) be \(Se\), and false-positive rate be \(FPR\). The probability an alert is real — precision, or positive predictive value — is:</p>
+<div class="math-display">\[\text{PPV} = \frac{Se\,\pi}{Se\,\pi + FPR\,(1-\pi)}\]</div>
+<p>With \(\pi=0.002\) per asset-week, \(Se=0.9\) and \(FPR=0.01\), precision is \(0.0018/(0.0018+0.00998)\approx15\%\): five of six alerts are false, even though the model catches \(90\%\) of failures and is "99% specific." This is why evaluation must be precision at a fixed alert budget (alerts per technician per week), not AUC, and why threshold choice is an economic decision: alert when predicted failure probability \(p\) satisfies \(p \times C_{\text{missed}} &gt; (1-p) \times C_{\text{false alarm}}\), giving break-even \(p^* = C_{\text{FA}}/(C_{\text{FA}}+C_{\text{missed}})\) after netting out planned-repair cost. Feature design follows physics, not fashion. Vibration spectra need sampling at least twice the highest fault frequency of interest (Nyquist), so downsampling for storage must happen after spectral features — band energies, harmonics of shaft speed, envelope peaks at bearing fault frequencies — are extracted at the edge; storing only hourly means destroys the signal that distinguishes a bearing defect from imbalance. Labels are the scarcest asset: failures are rare, maintenance logs record interventions rather than failure onsets, and assets repaired after an alert never reveal whether they would have failed (censoring). Treat "alert followed by confirmed defect on inspection" as the label, and keep a silent shadow period where alerts are logged but not shown, to estimate what would have happened.</p>
+<p><strong>Hypothetical worked example (invented figures).</strong> A plant has \(2{,}000\) rotating assets; unplanned failure costs $$48{,}000$ in downtime and secondary damage, a planned repair triggered by a true alert costs $$9{,}000$, and a false-alarm inspection costs $$650$ in labour and lost production. Net saving per true alert is $$39{,}000$. Break-even alert probability: $p^<em> = 650/(650+39{,}000) \approx 1.6\%$ — economically, alerting is cheap relative to missing, so the threshold should be low. But the binding constraint is human: two technicians can action at most $30$ alerts per week. Suppose the model at $p&gt;1.6\%\(fires\)140$ alerts/week with precision $11\%$ (about $15$ true). Expected weekly value $=15\times39{,}000 - 125\times650 = 585{,}000-81{,}250=$503{,}750$, yet the queue overflows and true alerts wait behind false ones. Raising the threshold to the top $30$ alerts/week, where precision is hypothetically $38\%$ (about $11\(true,\)19\(false), yields\)11\times39{,}000-19\times650=$416{,}650$ per week and is actually operable. The sensitivity that matters: if inspection cost rises to $$3{,}000\((shutdown required), break-even\)p^</em>$ rises to $7.1\%$ and the $140$-alert policy's value falls to $585{,}000-375{,}000=$210{,}000$, below the capped policy — so the right threshold flips with inspection cost, not with model quality.</p>
+<p>Probes: "Accuracy is 99.8%, ship it?" A never-alert model is \(99.8\%\) accurate at this base rate; demand precision/recall at the operating threshold. "A sensor drifts and starts alerting constantly." Separate sensor-health monitoring (flatline, drift, dropout detectors) from asset-health alerts, and quarantine a channel rather than letting it poison features. "We replaced the fleet; performance collapsed." New asset classes need their own baselines and thresholds; pooled models hide per-class failure. "Can you predict remaining useful life in days?" Only with run-to-failure trajectories; otherwise give a risk score over a stated horizon and refuse false precision.</p>
+<p>Decision rules: if alert volume exceeds technician capacity for two consecutive weeks, then raise the threshold to fit the budget even at lower recall, because an ignored queue has zero effective recall; if precision at the operating point falls below \(10\%\) on confirmed-inspection labels, then pause alerting to that asset class and retrain or re-instrument; if a channel's dropout exceeds \(5\%\) of samples in a day, then exclude it from features and flag data quality rather than imputing silently; if warning lead time is shorter than the time needed to schedule a planned repair, then the alert is operationally worthless — reframe the horizon or do not sell it as prevention.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NASA Ames Prognostics Center of Excellence, PCoE Datasets: https://www.nasa.gov/ames/intelligent-systems/pcoe/datasets/</li>
+<li>ISO 13374-1:2003, Condition monitoring and diagnostics of machines: https://www.ISO.org/standard/21832.html?browse=ics</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +281,7 @@ thresholds tuned per asset class; horizon + costs explicit</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is labels are scarce; alert precision decides adoption. I would start by clarify: which failures, warning horizon, cost of false alarm vs missed failure, who acts on alerts. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0100-query-a-dataset-without-exposing-raw-data.html'>&larr; Query a dataset without exposing raw data</a><a class='next' href='0102-infection-spread-grid-simulation.html'>Infection-spread grid simulation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

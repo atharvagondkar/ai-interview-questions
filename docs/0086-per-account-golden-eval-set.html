@@ -4,6 +4,9 @@
 <title>Per-account golden eval set · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="per-account-golden-eval-set">Per-account golden eval set</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Per-account golden eval set</span></nav><div class='page-meta'>Forward Deployed PM · 1,594 words · ~8 min read</div><article><h1 id="per-account-golden-eval-set">Per-account golden eval set</h1>
 <blockquote>Category: Evals · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Real operator questions + past failures
+<figure class="diagram"><svg viewBox="0 0 860 824" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Real operator questions + past failures</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">adversarial / permission-negative cases</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Golden set: 200-500 items, stratified by slice</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">labels = expected answer/citation or rubric</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">customer SME reviews sample; inter-rater agreement</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Run before every release touching this account</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Slice drop &gt; tolerance?</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">yes / \ no</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">Block release Ship + share report</text>
+<line class="dg-arrow" x1="430" y1="730" x2="430" y2="764" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="770" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="794" text-anchor="middle">Refresh quarterly from production failures</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Real operator questions + past failures
 + adversarial / permission-negative cases
                         |
                         v
@@ -194,7 +229,20 @@ Run before every release touching this account
                    yes /          \ no
                       v            v
                  Block release   Ship + share report
-Refresh quarterly from production failures</code></pre>
+Refresh quarterly from production failures</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A golden set is a measurement instrument, so size it from the regression you must detect. For a pass-rate near \(p\), the standard error of an observed rate on \(n\) independent items is \(\sqrt{p(1-p)/n}\). If the account's bar is \(p=0.90\) and you must notice a drop to \(0.85\) before release, the noise must be well under five points. With \(n=200\), standard error is \(\sqrt{0.9 \times 0.1/200} \approx 2.1\) points, so a five-point drop is only about \(2.4\) standard errors — borderline. With \(n=500\) it is \(\approx 1.3\) points and the same drop is clearly visible. Stratification complicates this: a 500-item set split into ten slices leaves 50 per slice, where standard error near \(p=0.90\) is \(4.2\) points, so slice gates need wider tolerances or larger slice allocations for high-risk categories such as permission-negative cases, where a single failure may matter more than the rate. Use paired comparison — same items, old versus new version — because item difficulty cancels and far fewer items detect a real change.</p>
+<div class="math-display">\[\mathrm{SE} = \sqrt{\frac{p(1-p)}{n}}, \qquad n \approx \frac{z^{2} p (1-p)}{\delta^{2}}\]</div>
+<p>For \(\delta=0.03\) at \(p=0.90\) with \(z \approx 2\), \(n \approx 4 \times 0.09/0.0009 = 400\) items for the headline rate alone.</p>
+<p><strong>Hypothetical sensitivity (invented numbers, distinct from the example above).</strong> Suppose labelling costs ₹900 per item including SME review, and each release evaluation run costs ₹18,000 in inference and grading. A 400-item set costs ₹3.6 lakh to build. If it catches one bad release per year that would have caused ₹25 lakh in rework and credits, it pays back roughly sevenfold. Break-even: the set must prevent \(3.6/25 \approx 14\%\) of one such incident annually, or equivalently the annual probability of a caught regression must exceed about \(14\%\) if labelling is refreshed yearly. Sensitivity: doubling to 800 items halves variance but only cuts standard error by \(1/\sqrt{2} \approx 29\%\), while labelling cost doubles to ₹7.2 lakh — so beyond roughly 400 items, spend on slice coverage and label quality before raw count, unless a regulated slice demands tighter bounds.</p>
+<p>Edge cases: labels drift as policies and documents change, so version items with source-document dates and retire stale ones visibly; inter-rater disagreement often signals an ambiguous rubric rather than careless labellers, so adjudicate and rewrite criteria where agreement is low; an LLM judge can share the generator's blind spots, so calibrate it against human labels and never let it grade permission-negative cases alone; production failures added to the set create a biased, harder distribution, so keep a frozen representative core separate from a growing regression pack; near-duplicate items inflate \(n\) without adding information, so deduplicate by intent and document source.</p>
+<p>Protect the set from contamination and quiet overfitting: keep a held-out slice that prompt engineers never inspect item-by-item, rotate it when it leaks into tuning discussions, and log every change to items or labels with a reason. Calibrate any model judge monthly against fifty human-graded items, reporting agreement by slice; a judge that agrees overall but fails on refusal cases is worse than no judge, because it manufactures confidence precisely where risk concentrates. Share the release report with the account proactively, including failures, since a customer who sees your misses trusts your passes.</p>
+<p>Decision rules: if a slice has under 30 items, then report counts, not percentages, and do not gate releases on it; if headline pass rate drops more than two standard errors on paired items, then block the release pending failure review; if any permission-negative item fails, then block regardless of aggregate score; if inter-rater agreement falls below \(80\%\) on a sampled audit, then fix the rubric before trusting trend lines; if over \(15\%\) of items reference superseded documents, then refresh the set before the next release gate.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests">Anthropic: Define success criteria and build evaluations</a></li>
+<li><a href="https://developers.openai.com/cookbook/examples/evaluation/getting_started_with_openai_evals">OpenAI Cookbook: Getting Started with OpenAI Evals</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +282,7 @@ Refresh quarterly from production failures</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is their questions, their documents, their bar. I would start by source: real operator questions + failure cases + adversarial/permission-negative cases; 200–500 items, stratified. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0085-go-live-incident-on-site.html'>&larr; Go-live incident on site</a><a class='next' href='0087-mcp-connectors-into-customer-systems.html'>MCP connectors into customer systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

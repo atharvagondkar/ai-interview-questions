@@ -4,6 +4,9 @@
 <title>GPU deployment across AWS/GCP/Azure · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="gpu-deployment-across-aws-gcp-azure">GPU deployment across AWS/GCP/Azure</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>GPU deployment across AWS/GCP/Azure</span></nav><div class='page-meta'>AI Engineering · 1,717 words · ~9 min read</div><article><h1 id="gpu-deployment-across-aws-gcp-azure">GPU deployment across AWS/GCP/Azure</h1>
 <blockquote>Category: Cloud deployment · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Core: containers, standard ingress, IaC modules]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Core: containers, standard ingress, IaC modules]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">AWS (EKS) GCP (GKE) Azure (AKS)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Object storage abstraction; native edges behind</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">interfaces: vector DB, secrets, observability</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">GPU quotas/availability differ: reserve capacity,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">plan fallback regions</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Same eval/smoke suite + cost dashboard per cloud</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Core: containers, standard ingress, IaC modules]
      |              |              |
      v              v              v
   AWS (EKS)      GCP (GKE)     Azure (AKS)
@@ -190,7 +216,18 @@ Object storage abstraction; native edges behind
 interfaces: vector DB, secrets, observability
 GPU quotas/availability differ: reserve capacity,
 plan fallback regions
-Same eval/smoke suite + cost dashboard per cloud</code></pre>
+Same eval/smoke suite + cost dashboard per cloud</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Portability is an economic decision disguised as an architecture one. The portable core — containerised inference server (vLLM/TGI-class), OpenAI-compatible API surface, object storage for weights, a vector store behind an interface, OpenTelemetry traces — can run on EKS, GKE, and AKS with per-cloud IaC modules. What cannot be abstracted away is GPU reality: instance families, quotas, and regional availability differ (H100/H200-class capacity is rationed everywhere), interconnect and driver/CUDA versions differ, and managed services (identity, secrets, load balancing, spot/preemptible semantics) have non-identical behaviours. Capacity maths drives the design. If one GPU serves \(q\) requests/s at your latency SLO and peak demand is \(Q\), you need \(\lceil Q/q \rceil\) GPUs plus headroom for zone failure and rolling upgrades — typically \(+30\)–\(50\%\) — and that fleet must be <em>obtainable</em>: on-demand GPU capacity is not guaranteed, so production deployments reserve capacity (AWS Capacity Blocks/Reservations, GCP reservations/committed use, Azure reserved capacity) for the baseline and burst on on-demand/spot where interruption is tolerable. Cost comparison must be per served token at SLO, not per GPU-hour: <span class="math-display">\[\text{cost/token} = \text{GPU-hour price} / (\text{tokens/s at SLO} \times 3600 \times \text{utilisation})\]</span></p>
+<p>where utilisation is where multi-cloud usually loses — three half-empty fleets cost more than one well-packed fleet, because each cloud/region needs its own headroom and minimum replica count for availability. Egress and data-residency constraints can dominate: serving EU enterprise customers from EU regions in their chosen cloud is often the actual requirement, making "multi-cloud" really "deploy into the customer's cloud", a different architecture (single-tenant cells, customer-managed keys, no cross-cloud data flow).</p>
+<p><strong>Hypothetical worked example.</strong> Baseline demand needs 8 GPUs at peak, 3 at trough (diurnal ratio ~2.7×). Single cloud: reserve 4 (covering median load), burst 4 on-demand at peak; at hypothetical reserved USD 2.20/GPU-hour and on-demand USD 3.50, daily cost \(\approx 4 \times 24 \times 2.20 + 4 \times 8 \times 3.50 = 211 + 112 =\) USD 323/day. Naive three-cloud active-active splitting the same demand: each cloud needs minimum 2 replicas for zone redundancy plus headroom, so reserved baseline becomes \(3 \times 3 = 9\) GPUs before bursting — cost roughly doubles for the same traffic, buying resilience against a full-cloud outage whose probability may not justify it. Sensitivity: if one enterprise customer contractually requires Azure EU and pays a premium covering a dedicated 2-GPU cell, that cell is profitable in isolation; the crossover rule is per-cell P&amp;L, not global elegance. Spot/preemptible for batch/offline inference at 60–70% discount wins when jobs checkpoint and tolerate interruption; for online serving, spot only for overflow capacity above the reserved baseline, with graceful drain on preemption notice (often 30 s–2 min depending on cloud). Quantisation or a smaller model that fits a cheaper GPU tier (e.g. L4/A10-class instead of H100) can cut cost/token more than any cloud arbitrage — evaluate hardware-model fit per cloud, since the cheapest GPU differs by provider.</p>
+<p><strong>Edge cases and probes.</strong> Quota is the silent launch blocker: new accounts often have zero GPU quota in target regions; request increases weeks ahead and verify by actually launching. Driver/CUDA/container compatibility must be pinned and smoke-tested per cloud — the same image can fail on one cloud's node image. Weight distribution: pulling 100+ GB of weights per node scale-up is slow; use regional object storage, node-local caching, or snapshot-based images, and measure cold-start to first token. Observability parity: identical dashboards and alerts per deployment, with cost dashboards per cloud/tenant, or the third cloud becomes the unmonitored one. Upgrade cadence: canary per cloud with the same eval/smoke suite; never upgrade all clouds simultaneously. Lock-in audit: list every native service in the core path (identity, queue, vector DB) and price the exit; keep native edges at the periphery. Compliance: data residency, customer-managed encryption keys, and audit log export differ per cloud and per customer contract — these are requirements inputs, not afterthoughts.</p>
+<p><strong>Decision rules.</strong> Default to one primary cloud with reserved baseline + burst; add a cloud only when a customer contract, residency rule, or capacity shortage pays for its cell, evaluated per-cell. Reserve capacity for baseline load you are confident about for 3+ months; keep burst on on-demand/spot with interruption-tolerant design. Compare clouds on cost per million tokens at SLO including utilisation and egress, refreshed quarterly, not on headline GPU-hour prices. Require the same eval/smoke suite green in every cloud before traffic shifts; treat quota verification (real launch test) as a launch gate. Keep the inference core portable (containers, standard APIs) and confine native services behind interfaces with a written exit cost.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>AWS Labs, Capacity Blocks for ML Practical Guide: https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/capacity-blocks-guide/</li>
+<li>Kubernetes documentation, Schedule GPUs: https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -230,7 +267,7 @@ Same eval/smoke suite + cost dashboard per cloud</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is portable core, native edges, per-cloud reality. I would start by core: containers (EKS/GKE/AKS), standard ingress, object storage abstraction, IaC modules per cloud. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0059-multimodal-rag.html'>&larr; Multimodal RAG</a><a class='next' href='0061-fintech-fraud-model-serving.html'>Fintech fraud model serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

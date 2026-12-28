@@ -4,6 +4,9 @@
 <title>Infection-spread grid simulation · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="infection-spread-grid-simulation">Infection-spread grid simulation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Infection-spread grid simulation</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,675 words · ~8 min read</div><article><h1 id="infection-spread-grid-simulation">Infection-spread grid simulation</h1>
 <blockquote>Category: Decomposition · Difficulty: hard · Company: OpenAI (FDE) · Status: single report · Sourcename: OpenAI FDE reports (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Decision first: testing | vaccination | closures
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Decision first: testing | vaccination | closures</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">objective: peak load vs total cases vs equity</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Grid cells: population density + mobility between cells</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Model: SEIR compartments per cell, or agent-based</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">parameters carried as uncertainty ranges</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Calibrate on case reports (lag + undercount corrected)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">validate on held-out periods</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Scenario comparison with uncertainty bands, never one number</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Decision first: testing | vaccination | closures
 objective: peak load vs total cases vs equity
                         |
                         v
@@ -194,7 +223,19 @@ Calibrate on case reports (lag + undercount corrected)
 validate on held-out periods
                         |
                         v
-Scenario comparison with uncertainty bands, never one number</code></pre>
+Scenario comparison with uncertainty bands, never one number</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Start from the compartmental core before adding grid complexity. In an SEIR model with population \(N\), transmission rate \(\beta\), latent rate \(\sigma\) (inverse incubation period) and recovery rate \(\gamma\) (inverse infectious period):</p>
+<div class="math-display">\[\frac{dS}{dt}=-\beta\frac{SI}{N},\quad \frac{dE}{dt}=\beta\frac{SI}{N}-\sigma E,\quad \frac{dI}{dt}=\sigma E-\gamma I,\quad \frac{dR}{dt}=\gamma I\]</div>
+<p>The basic reproduction number is \(R_0=\beta/\gamma\) under homogeneous mixing: each infectious person generates \(\beta\) effective contacts per unit time for an average of \(1/\gamma\) time units. Two consequences interviewers expect you to derive rather than recite. First, the herd-immunity threshold: transmission cannot grow once the susceptible fraction falls below \(1/R_0\), so the immune fraction needed is \(1-1/R_0\) — and with vaccine efficacy \(e\) against infection, required coverage is \((1-1/R_0)/e\), which can exceed \(100\%\) for high \(R_0\) and imperfect vaccines, a result worth stating plainly. Second, the final-size relation: the epidemic ends with susceptibles remaining, not exhausted, because growth stops when \(S/N\) crosses \(1/R_0\). On a grid, each cell \(i\) has its own compartments and mobility coupling \(M_{ij}\), the fraction of cell \(i\) residents' contacts occurring in cell \(j\); the force of infection in cell \(i\) becomes \(\beta\sum_j M_{ij} I_j/N_j\), and the system-wide threshold is governed by the dominant eigenvalue (spectral radius) of the next-generation matrix built from \(\beta\), \(\gamma\) and \(M\). That is the rigorous version of "intervene in the hub cell": cells whose removal most reduces the spectral radius — high population, high outbound mobility — buy disproportionate control. Calibration must confront undercounting and lag: reported cases are a delayed, thinned sample of infections, so fitting \(\beta\) directly to report dates biases timing; nowcasting the delay distribution and fitting to hospitalisations as a second, less-thinned signal are standard defences. Agent-based models earn their cost only when heterogeneity (households, schools, superspreading venues) changes the decision, not as a default.</p>
+<p><strong>Hypothetical worked example (invented figures).</strong> A city of \(900{,}000\) in \(9\) cells faces a pathogen with \(R_0=2.6\) and a vaccine with efficacy \(e=0.75\) against infection. Herd threshold: \(1-1/2.6=61.5\%\) immune; required coverage \(=0.615/0.75=82.1\%\), i.e. about \(739{,}000\) people. Suppose supply covers only \(450{,}000\) doses (\(50\%\)). Uniform allocation gives effective immune fraction \(0.5\times0.75=37.5\%\), leaving \(R_{\text{eff}}=2.6\times0.625=1.625\) — still growing. Concentrating doses in the three highest-mobility cells (hypothetically \(40\%\) of population, \(70\%\) of inter-cell contacts) cannot be scored by the scalar formula; the simulation's job is to compare spectral-radius reduction per dose. Break-even framing for a testing intervention instead: assume a test-and-isolate programme costing $$1.8$M per month removes infectious person-days enough to cut $\beta\(by\)18\%\(, taking\)R_{\text{eff}}$ from $1.625$ to $1.33$. If each averted infection saves $$950$ in treatment and lost output (hypothetical) and the programme averts $2{,}400$ infections over the month, benefit is $$2.28\(M against\)$1.8$M cost. Break-even infections averted $=1.8\text{M}/950\approx1{,}895$; if sensitivity analysis with $R_0$ at the low end of its range ($2.2\() averts only\)1{,}500$, the programme fails break-even and the honest recommendation flips to targeted vaccination. Presenting that flip point is worth more than a point forecast.</p>
+<p>Probes: "Your model predicted \(10{,}000\) cases; we saw \(6{,}000\). Were you wrong?" Distinguish scenario projections conditional on behaviour from forecasts; behaviour changed partly because of the projection. "Why not just fit a curve to cases?" Because the decision is about interventions that change \(\beta\) and \(M\); a curve fit has no lever to pull. "One cell reports zero cases." Zero reports with weak testing is missing data, not absence; model ascertainment per cell or the map rewards not looking. "Can you tell us the peak date?" Give a distribution over peak timing across parameter samples, and say which decisions are robust across it.</p>
+<p>Decision rules: if \(R_{\text{eff}}\) under an intervention stays above \(1\) across the plausible parameter range, then sell it as peak-delaying and load-reducing, never as suppression; if required coverage \((1-1/R_0)/e\) exceeds achievable uptake, then combine vaccination with transmission reduction rather than promising elimination; if mobility data are older than the current behaviour regime (school holidays, restrictions), then re-estimate \(M\) or widen uncertainty bands until they cover the discrepancy; if two interventions rank differently on peak hospital load versus total cases, then present both rankings and make the decision owner choose the objective explicitly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Kermack and McKendrick (1927), A Contribution to the Mathematical Theory of Epidemics: https://www.stat.cmu.edu/~kass/covid/KermackMcKendrick1927.pdf</li>
+<li>Delamater et al., Complexity of the Basic Reproduction Number (R0), Emerging Infectious Diseases (CDC): https://wwwnc.cdc.gov/eid/article/25/1/17-1901_article?ref=arandomvariable.com</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +275,7 @@ Scenario comparison with uncertainty bands, never one number</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is simulation assumptions stated, sensitivity over precision. I would start by clarify decision: intervention placement (testing, vaccination, closures) and objective (peak load vs total cases vs equity). I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0101-sensor-data-predict-equipment-failure.html'>&larr; Sensor data: predict equipment failure</a><a class='next' href='0103-semantic-search-take-home.html'>Semantic search take-home &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

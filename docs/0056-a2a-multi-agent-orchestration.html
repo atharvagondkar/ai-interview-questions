@@ -4,6 +4,9 @@
 <title>A2A multi-agent orchestration · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a2a-multi-agent-orchestration">A2A multi-agent orchestration</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>A2A multi-agent orchestration</span></nav><div class='page-meta'>AI Engineering · 1,742 words · ~9 min read</div><article><h1 id="a2a-multi-agent-orchestration">A2A multi-agent orchestration</h1>
 <blockquote>Category: Agents / A2A · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Research task -&gt; [Planner: task spec, budgets]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Research task</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Planner: task spec, budgets]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Worker Worker Worker (parallel, separate contexts)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Shared state store: result schemas]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">[Critic/verifier: rejection power]</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">final answer</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Failure: partials, disagreement, loop/cost ceilings</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Must beat single-agent baseline on success + cost</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Research task -&gt; [Planner: task spec, budgets]
         |
    +----+----+----+
    v    v    v    v
@@ -192,7 +221,19 @@
         v
 [Critic/verifier: rejection power] -&gt; final answer
 Failure: partials, disagreement, loop/cost ceilings
-Must beat single-agent baseline on success + cost</code></pre>
+Must beat single-agent baseline on success + cost</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A2A standardises the agent-to-agent boundary where MCP standardises agent-to-tool: each agent publishes an Agent Card (identity, endpoint, skills, auth schemes, streaming/push capabilities) discoverable at a well-known URL, and work is modelled as a stateful Task with a lifecycle (submitted, working, input-required, completed, failed, canceled), exchanging Messages and producing Artifacts, over JSON-RPC/HTTP with SSE streaming or push notifications for long tasks. The remote agent is deliberately opaque — you see its contract, not its prompts or tools — which is what makes cross-team and cross-vendor delegation possible, and also what makes debugging and trust harder. The decision of whether multi-agent is worth it reduces to an inequality. Let a single agent take time \(T_1\) and cost \(C_1\). Splitting into \(k\) parallel workers each taking \(T_w\) plus planner and critic overhead \(T_o\) gives wall time \(\approx T_o + \max_i T_{w,i}\) only if subtasks are truly independent; cost becomes \(C_o + \sum_i C_{w,i}\), almost always higher than \(C_1\) because each worker re-reads context and the critic re-reads outputs. Multi-agent wins when (a) parallelism cuts wall time enough to matter, (b) context isolation improves quality (each worker's context stays clean and specialised), or (c) different trust/tool boundaries require separation. It loses when subtasks share evolving state, because then coordination messages, merge conflicts, and duplicated context eat the gains — Amdahl's law with a serial fraction that grows with coupling. Error compounding cuts both ways: if each of \(k\) workers succeeds with probability \(p\) and all outputs are needed, joint success is</p>
+<div class="math-display">\[p^k\]</div>
+<p>(worse than single agent at same \(p\)), but a critic with rejection power converts this into retry-until-accepted, trading cost for reliability — worthwhile only if the critic's judgement is better than chance at catching the workers' actual failure modes, which must be measured, not assumed.</p>
+<p><strong>Hypothetical worked example.</strong> Research task: single agent, 20 sequential search-read-summarise steps at 15 s each \(= 300\) s, cost a hypothetical USD 0.80. Multi-agent: planner 20 s, 5 workers in parallel each covering one subtopic in 60 s, critic 30 s, synthesis 40 s: wall time \(= 20 + 60 + 30 + 40 = 150\) s, half the latency. Cost: planner USD 0.10 + workers \(5 \times 0.25 = 1.25\) + critic 0.20 + synthesis 0.15 \(=\) USD 1.70, over double. If the product values latency (interactive research) that trade may win; for overnight batch reports it clearly loses. Reliability sensitivity: worker success \(p = 0.9\) each, all five needed: \(0.9^5 \approx 0.59\) without critic. Critic catches 80% of bad outputs and triggers one retry: per-worker effective success \(\approx 0.9 + 0.1 \times 0.8 \times 0.9 \approx 0.972\), joint \(\approx 0.87\) — but expected cost rises by retry spend, and if critic catch rate is really 30%, joint success is only ~0.72 while cost still climbs. The crossover: fund the critic only after measuring its catch rate on seeded bad outputs; below ~50% catch rate, spend the same money on a stronger single agent or best-of-\(n\) sampling with a verifier.</p>
+<p><strong>Edge cases and probes.</strong> Disagreement between workers: resolve by evidence (citations, source quality) and critic adjudication, not majority vote among correlated models sharing biases. Partial failure: one worker times out — return synthesis over completed artifacts labelled partial, with per-agent budgets and deadlines enforced by the orchestrator, since a hung remote agent otherwise hangs the task; A2A task states and cancellation exist precisely for this. Loop risk: agents delegating in a cycle or critic rejecting forever — cap rounds (e.g. 2 critic iterations), total steps, and total cost per task, with graceful degradation to best-so-far artifact. Trust: an Agent Card is a claim, not a proof — authenticate callers, verify card provenance for cross-org use, and treat artifacts from remote agents as untrusted input (injection can ride in a worker's report into the synthesiser). "Why not one agent with sub-agents as tools?" — often the right answer internally; A2A earns its keep across organisational/framework boundaries where opacity and standard discovery matter.</p>
+<p><strong>Decision rules.</strong> Require multi-agent to beat the single-agent baseline on the same eval suite on end-task success per dollar, not just success — if it cannot, ship single agent. Adopt parallel workers only when subtasks are independent enough that serial fraction stays under ~30% and wall-time saving exceeds ~2×. Cap per-task cost at a pre-set multiple (e.g. 3× single-agent median) with hard abort and partial-result return. Measure critic catch rate on seeded failures before giving it rejection power; below 50%, demote it to advisory. Enforce per-agent deadlines, max critic rounds of 2, and schema-validated artifacts at every boundary.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>A2A Protocol, Key Concepts (Agent Card, Task, Artifact): https://a2a-protocol.org/latest/topics/key-concepts/</li>
+<li>A2A Protocol, Agent Discovery: https://a2a-protocol.org/latest/topics/agent-discovery/</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -232,7 +273,7 @@ Must beat single-agent baseline on success + cost</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is coordination cost vs parallelism gains. I would start by worth it when subtasks parallelise and contexts must stay separate; single agent with good tools wins otherwise — say so. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0055-mcp-tool-server-design.html'>&larr; MCP tool server design</a><a class='next' href='0057-eval-harness-in-ci.html'>Eval harness in CI &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

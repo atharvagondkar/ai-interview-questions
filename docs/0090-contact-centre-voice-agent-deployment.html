@@ -4,6 +4,9 @@
 <title>Contact-centre voice agent deployment · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="contact-centre-voice-agent-deployment">Contact-centre voice agent deployment</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Contact-centre voice agent deployment</span></nav><div class='page-meta'>Forward Deployed PM · 1,612 words · ~8 min read</div><article><h1 id="contact-centre-voice-agent-deployment">Contact-centre voice agent deployment</h1>
 <blockquote>Category: Voice / deployment · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>500-seat contact centre
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">500-seat contact centre</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Phase 1: agent-assist (live transcription, suggested answers)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">builds trust + training data</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Phase 2: autonomous voice agent, narrow intents only</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Quality: call QA sampling | latency | accent/language slices</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">disclosure to caller | warm handoff with context</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Agents move to complex cases; incentives not vs the bot</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Metrics: containment with CSAT held, repeat calls, attrition</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>500-seat contact centre
         |
         v
 Phase 1: agent-assist (live transcription, suggested answers)
@@ -194,7 +223,20 @@ Quality: call QA sampling | latency | accent/language slices
         |
         v
 Agents move to complex cases; incentives not vs the bot
-Metrics: containment with CSAT held, repeat calls, attrition</code></pre>
+Metrics: containment with CSAT held, repeat calls, attrition</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Voice is a latency and trust budget before it is a language problem.</strong> A caller experiences one number: the pause after they stop speaking. That pause decomposes as \(T = T_{\mathrm{endpoint}} + T_{\mathrm{ASR}} + T_{\mathrm{LLM}} + T_{\mathrm{TTS}} + T_{\mathrm{network}}\), and each term has a tail, so design to the 95th percentile rather than the mean. Endpointing is the subtle term: cut too early and you interrupt slow speakers, older callers, and anyone thinking aloud; wait too long and the agent feels deaf, so callers repeat themselves and barge-in rates climb. Containment economics need the same care. Define cost per genuinely resolved contact as</p>
+<div class="math-display">\[C_{\mathrm{resolved}} = \frac{C_{\mathrm{bot}} + h\,C_{\mathrm{handoff}} + r\,C_{\mathrm{repeat}}}{q}\]</div>
+<p>where \(h\) is handoff probability, \(r\) the probability of a repeat contact within seven days, and \(q\) the probability the original need was actually met. A bot can raise nominal containment while worsening \(C_{\mathrm{resolved}}\) if it traps callers, produces confident wrong answers, or hands off without context so the human restarts the call. Agent-assist first is therefore not timidity; it generates labelled transcripts, exposes accent and code-switching slices, and lets agents veto suggestions, which measures where autonomy is safe intent by intent.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Imagine 180,000 calls a month, average handle time 6.4 minutes, and loaded agent cost ₹7 per minute, so a fully handled call costs ₹44.80 in agent time. The voice agent costs ₹18 per contained call, saving ₹26.80 each, while platform, telephony integration, QA, and tuning cost ₹11.50 lakh monthly. Break-even containment is \(1{,}150{,}000 / (180{,}000 \times 26.80) \approx 23.8\%\) of all calls. At 32% containment the programme clears its fixed costs, but if 12% of contained callers ring back within a week and each repeat costs the full ₹44.80, effective saving per contained call falls by ₹5.38 to ₹21.42 and break-even containment rises to about 29.8%. The sensitivity to repeats, not headline containment, is the number to defend in the room.</p>
+<p><strong>Probes interviewers add.</strong> <em>Word-error rate is fine overall but poor for one regional accent — ship?</em> No: slice QA by accent, language, age proxy where lawful, and noise condition, and keep those slices on agent-assist until parity is demonstrated. <em>Callers do not realise it is AI?</em> Disclose at the start, in plain language, and remember outbound artificial-voice calls can trigger consent rules that inbound service calls do not. <em>Agents sabotage suggestions because containment threatens their jobs?</em> Change the incentive: measure agents on complex-case resolution and QA, publish the role-evolution plan, and involve agent champions in intent selection. <em>A caller in distress or mentioning self-harm reaches the bot?</em> Immediate warm transfer with context, no containment credit, and a scripted holding response while the human joins.</p>
+<p><strong>Decision rules.</strong> If p95 response latency exceeds 1.2 seconds on production telephony, then keep the intent in agent-assist regardless of offline accuracy. If seven-day repeat rate for bot-contained calls is more than 3 percentage points above the human baseline, then remove that intent from autonomy and diagnose before re-launching. If CSAT for any language slice drops more than 4 points against its own baseline over two weeks, then freeze expansion into that slice. If handoff summaries are missing account context in more than 2% of sampled transfers, then treat containment gains as invalid until the integration is fixed.</p>
+<p>Staffing arithmetic should be shown, not assumed: containment does not delete work uniformly, it deletes easy calls and leaves a harder residual queue, so average handle time for human agents will rise even as total minutes fall. Forecast rosters on residual case-mix, protect agent breaks during the transition, and report handle time separately for bot-escalated and direct human calls or the workforce plan will quietly break.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.fcc.gov/enforcement/bureau-priorities/unlawful-communications">FCC, Unlawful Communications — AI-generated voices under the TCPA</a></li>
+<li><a href="http://eur-lex.europa.eu/legal-content/EN/TXT/?uri=legissum:4762484">EUR-Lex, Rules for trustworthy artificial intelligence in the EU</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +276,7 @@ Metrics: containment with CSAT held, repeat calls, attrition</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is agents must trust it before customers hear it. I would start by start agent-assist (live transcription, suggested answers) to build trust and data; then autonomous for narrow intents. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0089-bank-deployment-compliance-fdpm.html'>&larr; Bank deployment compliance (FDPM)</a><a class='next' href='0091-adoption-dashboard-design.html'>Adoption dashboard design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

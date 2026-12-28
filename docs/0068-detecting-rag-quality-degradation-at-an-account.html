@@ -4,6 +4,9 @@
 <title>Detecting RAG quality degradation at an account · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="detecting-rag-quality-degradation-at-an-account">Detecting RAG quality degradation at an account</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Detecting RAG quality degradation at an account</span></nav><div class='page-meta'>Forward Deployed PM · 1,618 words · ~8 min read</div><article><h1 id="detecting-rag-quality-degradation-at-an-account">Detecting RAG quality degradation at an account</h1>
 <blockquote>Category: Evals / RAG · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,45 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Signals: acceptance | regeneration | escalation
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Signals: acceptance | regeneration | escalation</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">citation clicks | weekly sampled human grades</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Golden set (real questions, sliced by dept/doc type)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">run on every index/model/prompt change</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">Degradation confirmed? --no</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">query-mix / perception check</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">yes</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Cause: stale or duplicate docs | permission change</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">embedding/index migration | model drift | mix shift</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="710" text-anchor="middle">Fix</text>
+<line class="dg-arrow" x1="258" y1="706" x2="306" y2="706" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="686" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">before/after eval report</text>
+<line class="dg-arrow" x1="554" y1="706" x2="602" y2="706" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="686" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="710" text-anchor="middle">regression gate</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Signals: acceptance | regeneration | escalation
          citation clicks | weekly sampled human grades
                         |
                         v
@@ -194,7 +235,35 @@ Cause: stale or duplicate docs | permission change
        embedding/index migration | model drift | mix shift
                         |
                         v
-Fix --&gt; before/after eval report --&gt; regression gate</code></pre>
+Fix --&gt; before/after eval report --&gt; regression gate</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="localise-the-failure-inside-the-retrieval-chain">Localise the failure inside the retrieval chain</h3>
+<p>A grounded answer requires several events to all occur: the right document is indexed and current (\(p_i\)), retrieval ranks it into context (\(p_r\)), the model uses it rather than its prior (\(p_g\)), and citations point at the supporting passage (\(p_c\)). End-to-end correctness is approximately</p>
+<div class="math-display">\[P(\text{correct}) \approx p_i \cdot p_r \cdot p_g \cdot p_c\]</div>
+<p>which is why "feels worse" is undiagnosable until each factor is measured separately on the account's golden set: recall at \(k\) for retrieval, faithfulness grading for grounding, citation precision for \(p_c\), and index freshness lag for \(p_i\). Mix shift is the classic confounder — if users start asking harder questions, average quality falls with no system change — so stratify by department, document type and question class, and compare like-for-like slices across months. Sampling discipline matters too: to detect a drop from 84% to 76% correct with conventional power you need roughly</p>
+<div class="math-display">\[n \approx \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \, [p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2} \approx 390\]</div>
+<p>graded answers per period, far more than the thirty anecdotes a frustrated sponsor will bring. Automated graders can scale this, but calibrate them against human labels on this account's data and report agreement, or you replace one unverifiable claim with another.</p>
+<h3 id="hypothetical-sensitivity-is-the-dip-real-and-is-the-fix-worth-it">Hypothetical sensitivity: is the dip real, and is the fix worth it?</h3>
+<p>Hypothetical example, invented numbers: the account runs 4,200 questions per week. A graded sample of 450 answers shows correctness falling from 84% to 76%; the standard error of the difference is about \(\sqrt{0.84 \cdot 0.16/450 + 0.76 \cdot 0.24/450} \approx 2.7\) points, so an 8-point drop is roughly three standard errors — real, not noise. Slice analysis shows recall at \(k\) fell only in HR-policy questions after a document migration duplicated stale versions, cutting \(p_i\) for that slice. Each incorrect answer generates an escalation costing $18 in support time, and 22% of incorrect answers escalate, so weekly excess cost is $4{,}200 \times 0.08 \times 0.22 \times $18 \approx $1{,}331$. A deduplication and re-indexing fix quoted at $6,500 breaks even in about five weeks; sensitivity: if escalation cost were $6, break-even stretches to roughly fifteen weeks, which changes whether you fix now or bundle with the next index rebuild. That framing — detection statistics plus remediation payback — is what converts an argument about feelings into a funded work order.</p>
+<h3 id="probes-interviewers-use-here">Probes interviewers use here</h3>
+<ul>
+<li>"The customer insists it degraded; your metrics say flat." Check mix shift and the slices they inhabit; a flat average can hide a collapsed department, and their perception may be locally correct.</li>
+<li>"A model upgrade shipped mid-month." Demand version pinning per account and pre/post golden-set runs; silent provider drift must be detectable from your own logs, not the customer's complaints.</li>
+<li>"Citations look right but answers are wrong." Citation presence is not faithfulness; grade whether the cited passage entails the claim, since decorative citations destroy trust fastest.</li>
+<li>"Permissions changed and answers got vaguer." Correct behaviour may look like degradation; verify the assistant refuses or omits restricted content rather than leaking it, and explain that trade to the sponsor explicitly.</li>
+</ul>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a slice drops more than 5 points on at least 200 graded answers, then treat it as an incident with an owner and a customer-facing timeline, not a backlog item.</li>
+<li>If recall at \(k\) is stable but faithfulness fell, then suspect prompt or model change before touching the index.</li>
+<li>If index freshness lag exceeds the customer's document-update cadence, then fix ingestion before any model tuning.</li>
+<li>If no regression gate exists, then no index, embedding or model change ships to this account until the golden set runs automatically on every change.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2005.11401">Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+<li><a href="https://arxiv.org/abs/2309.15217">Es et al., RAGAS: Automated Evaluation of Retrieval Augmented Generation</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +303,7 @@ Fix --&gt; before/after eval report --&gt; regression gate</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is account-level evals on their golden set, drift detection. I would start by instrument: answer acceptance, regeneration, escalation, citation click-through, sampled human grading weekly. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0067-scope-pushback-before-go-live.html'>&larr; Scope pushback before go-live</a><a class='next' href='0069-agent-guardrails-with-system-of-record.html'>Agent guardrails with system of record &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#localise-the-failure-inside-the-retrieval-chain'>Localise the failure inside the retrieval chain</a><a class='toc-3' href='#hypothetical-sensitivity-is-the-dip-real-and-is-the-fix-worth-it'>Hypothetical sensitivity: is the dip real, and is the fix worth it?</a><a class='toc-3' href='#probes-interviewers-use-here'>Probes interviewers use here</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Requirements are unclear · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="requirements-are-unclear">Requirements are unclear</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Requirements are unclear</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,545 words · ~8 min read</div><article><h1 id="requirements-are-unclear">Requirements are unclear</h1>
 <blockquote>Category: Discovery · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>'We need an AI dashboard' (no requirements)
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">'We need an AI dashboard' (no requirements)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Shadow users; inventory decisions + current workarounds</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">find the expensive recurring decision</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Prototype on real data fast; iterate in days</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Scope wedge + success metric + data-readiness check</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">stakeholder map + risks</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">One-pager signed by sponsor: problem, wedge,</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">out-of-scope, pilot criteria</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>'We need an AI dashboard' (no requirements)
                         |
                         v
 Shadow users; inventory decisions + current workarounds
@@ -194,7 +223,20 @@ stakeholder map + risks
                         |
                         v
 One-pager signed by sponsor: problem, wedge,
-out-of-scope, pilot criteria</code></pre>
+out-of-scope, pilot criteria</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>“AI dashboard” is a solution-shaped request hiding an unknown decision. Your first job is to inventory recurring decisions and price their errors, because a dashboard only earns its keep when it changes an action earlier or more accurately than the current workaround. For each candidate decision \(i\), estimate frequency \(f_i\), cost of a wrong or late call \(c_i\), current error rate \(e_i\), and the fraction of error a feasible system could remove \(r_i\). Rank by expected recoverable value, then penalise data unreadiness:</p>
+<div class="math-display">\[\text{Score}_i=\frac{f_i\,c_i\,e_i\,r_i}{1+\lambda D_i}\]</div>
+<p>where \(D_i\) counts missing owners, unjoined keys, stale feeds, or unlabelled outcomes, and \(\lambda\) reflects how much integration pain you will tolerate in a two-week discovery. This derivation prevents two classic failures: building the most requested chart rather than the most expensive decision, and choosing a glamorous model whose labels do not exist. Shadow users to observe workarounds — spreadsheets, chat messages, phone calls — because those artefacts reveal the real fields, thresholds, and exceptions. Prototype on real, permissioned data within days, even as a static table with three filters, so stakeholders react to concrete rows instead of adjectives.</p>
+<p>Value of information guides how long discovery should run. If a one-week prototype can distinguish between two wedges whose annual values differ by \(\Delta V\), and the prototype costs \(K\) in delayed delivery, it is worth building when the probability of changing the decision times \(\Delta V\) exceeds \(K\). That is the rigorous version of “iterate fast”: you are buying decision quality, not demonstrating speed.</p>
+<p><strong>Second worked example (hypothetical).</strong> Suppose, hypothetically, shadowing finds 240 stock-out decisions weekly. Each late decision costs ₹1,800 in expedited freight, the current error rate is 18%, and a simple risk ranking could remove one-third of those errors. Gross weekly value is \(240\times1800\times0.18\times(1/3)=₹25{,}920\). A two-person discovery and prototype sprint costs ₹90,000 hypothetically. Break-even is \(90{,}000/25{,}920\approx3.5\) weeks of operation after launch. Sensitivity: if the true error rate is only 6%, weekly value falls to ₹8,640 and break-even stretches to about 10.4 weeks; if frequency is 80 rather than 240, the wedge should be rejected unless another decision shares the same data pipeline. Presenting that sensitivity tells the sponsor exactly which assumption to validate first.</p>
+<p><strong>Edge cases and probes.</strong> If executives want a board-level view while operators need exception queues, build the operator wedge and derive the executive aggregate from it, not the reverse. If data owners cannot grant access in two weeks, prototype with synthetic or sampled data but label every conclusion provisional and make access the pilot gate. If users disagree on the definition of a metric, surface both definitions with row-level examples and force a named owner to choose. Interviewers may ask what you do on day one: answer with calendar-shaped specifics — stakeholder map, five shadowing sessions, decision inventory, data-readiness checks, and a day-10 readout. If the sponsor refuses to sign a one-pager, treat unsigned scope as a risk to price, not a detail to ignore.</p>
+<p><strong>Decision rules.</strong> If a candidate decision occurs less than weekly and costs little when wrong, then deprioritise it regardless of executive curiosity. If no labelled outcome or proxy exists for the top decision, then choose the next decision whose success can be measured within one pilot cycle. If the prototype does not change any user action in observed sessions, then stop polishing visuals and revisit the decision. If data freshness is slower than the decision window, then redesign around batch planning or fix the feed before modelling. If two wedges score within 20% of each other, then pick the one with the named owner and accessible data.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide</a></li>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html">AWS Well-Architected Framework</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +276,7 @@ out-of-scope, pilot criteria</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is discovery sprint ending in a scoped wedge. I would start by shadow users, inventory decisions and current workarounds; find the expensive recurring decision. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0114-why-fde-why-this-company.html'>&larr; Why FDE, why this company?</a><a class='next' href='0116-connect-people-with-shared-interests.html'>Connect people with shared interests &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

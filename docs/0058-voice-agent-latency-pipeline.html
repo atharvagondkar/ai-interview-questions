@@ -4,6 +4,9 @@
 <title>Voice agent latency pipeline · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="voice-agent-latency-pipeline">Voice agent latency pipeline</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Voice agent latency pipeline</span></nav><div class='page-meta'>AI Engineering · 1,462 words · ~7 min read</div><article><h1 id="voice-agent-latency-pipeline">Voice agent latency pipeline</h1>
 <blockquote>Category: Voice / realtime · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,45 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>User speech -&gt; streaming ASR (partials)
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">User speech</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">streaming ASR (partials)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">endpointing ~200ms; speculative LLM start</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">on partial transcript where safe</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">LLM first token</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">streaming TTS</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">First audio; gap target &lt;800ms</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Barge-in: user speech cancels TTS + generation at once</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Fallbacks: low ASR confidence</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">clarify;</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="626" text-anchor="middle">LLM timeout</text>
+<line class="dg-arrow" x1="406" y1="622" x2="454" y2="622" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="602" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="626" text-anchor="middle">filler + retry; human handoff</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>User speech -&gt; streaming ASR (partials)
                     |
         endpointing ~200ms; speculative LLM start
         on partial transcript where safe
@@ -190,7 +231,17 @@
               First audio; gap target &lt;800ms
 Barge-in: user speech cancels TTS + generation at once
 Fallbacks: low ASR confidence -&gt; clarify;
-  LLM timeout -&gt; filler + retry; human handoff</code></pre>
+  LLM timeout -&gt; filler + retry; human handoff</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Conversational turn gaps in human speech run ~200 ms; users tolerate somewhat more from a machine, but perceived responsiveness degrades sharply past ~800 ms–1 s, so the budget is a sum of stage latencies that must be engineered, not hoped for: <span class="math-display">\[T_{\text{gap}} = T_{\text{endpoint}} + T_{\text{ASR final}} + T_{\text{LLM TTFT}} + T_{\text{TTS first audio}} + T_{\text{network/jitter}}\]</span> Endpointing is the hidden tax: voice-activity detection must wait for silence to declare end-of-turn, and shortening the hangover from 700 ms to 250 ms saves 450 ms but raises false cutoffs when users pause mid-thought — a precision/latency trade tuned per use case (command-and-control tolerates aggressive endpointing; dictation and elderly users do not). Streaming collapses the sum: ASR emits partial hypotheses while the user speaks, so at endpoint only the finalisation delta remains; the LLM can start on a stable partial prefix speculatively; TTS synthesises sentence-by-sentence, so first audio needs only the first clause, not the full reply. Speculative LLM start is a bet: if the partial transcript changes materially with probability \(q\), expected saving is \((1-q) \times T_{\text{saved}} - q \times T_{\text{restart}}\), positive only when partials are stable — measure prefix stability of your ASR before enabling. Barge-in is a state-machine problem: user speech during TTS playback must cancel synthesis and generation within ~100–200 ms, flush buffered audio, and record exactly what the user heard (played prefix, not generated text) into conversation state, or the agent will reference sentences never spoken. Echo cancellation is load-bearing: without it, the agent's own TTS triggers its VAD and it barges in on itself.</p>
+<p><strong>Hypothetical latency budget.</strong> Target gap ≤800 ms at p50. Allocate: endpointing hangover 250 ms, ASR finalisation after endpoint 80 ms (streaming partials already computed), network and jitter buffer 60 ms, LLM TTFT 250 ms (small/fast model or cached prefix), TTS first audio 120 ms (streaming synthesis of first clause), total \(250+80+60+250+120 = 760\) ms — inside budget with 40 ms slack, which p95 variance will eat, so p95 needs its own budget, perhaps 1.2 s, with filler behaviour ("Let me check that…") triggered when predicted gap exceeds ~1 s. Sensitivity: swapping the LLM for a frontier model with 900 ms TTFT blows the budget alone; options are a fast model for first response with frontier model for substance, pre-generated fillers, or accepting a slower, deliberate persona. Conversely, cutting endpointing to 150 ms buys 100 ms but if false-cutoff rate rises from 2% to 6% of turns, users repeat themselves and total task time worsens — the crossover is where marginal latency saved equals marginal repetition cost, measurable in an A/B on task completion, not gap alone. ASR word error rate interacts too: at high WER, clarification turns dominate latency, so a slightly slower, better ASR can reduce end-to-end task time.</p>
+<p><strong>Edge cases and probes.</strong> Numbers, names, and addresses need confirmation strategies (read-back for high-stakes fields) because ASR errors concentrate exactly there; confidence scores per span should trigger targeted clarification, not whole-turn repeats. Background noise and far-field microphones degrade VAD and ASR together — test with recorded noisy audio, not quiet-office demos. Language switching mid-call and code-switching break monolingual ASR/TTS pairing; detect per-turn. LLM timeout mid-response: play a filler, retry once with a smaller model, then offer human handoff with transcript and state — never leave silence, which users read as a dropped call. TTS pronunciation of domain terms needs a lexicon/SSML layer; mispronounced drug or company names destroy trust faster than latency. Recording consent, retention, and PII in transcripts are compliance requirements that shape logging from day one. "Why not a single speech-to-speech model?" — it can win on latency and prosody but loses inspectability, tool-use control, and per-stage fallbacks; choose based on whether you need auditable intermediate text.</p>
+<p><strong>Decision rules.</strong> Budget per stage with p50 and p95 numbers summing to ≤800 ms / ≤1.2 s respectively; instrument each stage separately or you cannot attribute regressions. Enable speculative LLM start only if measured partial-prefix stability exceeds ~85% at your chosen trigger point. Barge-in must cancel audio within 200 ms and log the heard prefix; test it with echo conditions, not headphones only. Trigger filler audio when predicted gap exceeds 1 s; escalate to human after two consecutive low-confidence ASR turns or any high-stakes field failing confirmation twice. Gate model/ASR/TTS swaps on a recorded-audio eval suite measuring gap, false-cutoff rate, WER on domain terms, and task completion — not transcript quality alone.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper): https://arxiv.org/abs/2212.04356</li>
+<li>Kim et al., Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech (VITS): https://arxiv.org/abs/2106.06103</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -230,7 +281,7 @@ Fallbacks: low ASR confidence -&gt; clarify;
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is streaming everything, budget per stage. I would start by budget: endpointing ~200ms, ASR partials streaming, LLM first token, TTS first audio — target &lt;800ms response gap. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0057-eval-harness-in-ci.html'>&larr; Eval harness in CI</a><a class='next' href='0059-multimodal-rag.html'>Multimodal RAG &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

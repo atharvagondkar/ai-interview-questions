@@ -4,6 +4,9 @@
 <title>Prompting vs RAG vs fine-tuning vs agent · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompting-vs-rag-vs-fine-tuning-vs-agent">Prompting vs RAG vs fine-tuning vs agent</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Prompting vs RAG vs fine-tuning vs agent</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,574 words · ~8 min read</div><article><h1 id="prompting-vs-rag-vs-fine-tuning-vs-agent">Prompting vs RAG vs fine-tuning vs agent</h1>
 <blockquote>Category: Applied AI judgement · Difficulty: medium · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,48 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>What is actually failing?
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">What is actually failing?</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">behaviour/format, knowledge OK</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">prompting</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">private or fresh knowledge</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">&gt; RAG + citations</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">consistent style, volume cost</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">fine-tuning</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">(or small-model distillation)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">multi-step tool use with state</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">agent</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Start simplest; eval; escalate only on measured failure</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Compare total cost: labelling, pipeline upkeep, eval burden</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">not API price alone</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>What is actually failing?
         |
         +-- behaviour/format, knowledge OK --&gt; prompting
         +-- private or fresh knowledge -----&gt; RAG + citations
@@ -192,7 +236,19 @@ Start simplest; eval; escalate only on measured failure
                         |
                         v
 Compare total cost: labelling, pipeline upkeep, eval burden
--- not API price alone</code></pre>
+-- not API price alone</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Choose by failure class, not by fashion. Diagnose what is actually failing on an eval set: missing or stale <em>knowledge</em> points to retrieval, wrong <em>behaviour</em> (format, tone, policy) with adequate knowledge points to prompting or fine-tuning, and tasks needing <em>action</em> across systems point to agents. The economics then separate the options cleanly. Total cost per option is fixed cost plus volume times unit cost, \(C(N) = F + N \cdot u\), where fine-tuning carries high \(F\) (data curation, training, eval, re-training on drift) and low \(u\), prompting the reverse, and RAG sits between with an index to maintain. Agents have a different failure mathematics: if each of \(k\) steps succeeds with probability \(p\), end-to-end success is roughly</p>
+<div class="math-display">\[P_{agent} \approx p^{k}\]</div>
+<p>so eight steps at 97% each give \(0.97^8 \approx 78\%\) task success before counting tool outages — agents must earn their complexity by doing something a single call cannot, and every added step is a tax. Fine-tuning, meanwhile, teaches behaviour and format reliably but is a poor database: facts baked into weights are hard to update, cite, or delete per-customer, which is why "fine-tune on our documents so it knows them" is the classic category error this question is hunting for. RAG's symmetric weakness is retrieval recall: generation quality is capped by whether the right chunk was fetched, so eval must score retrieval and generation separately or you will tune the prompt for a search bug.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Suppose fine-tuning a small model costs a hypothetical ₹14 lakh all-in (labelling, training, evaluation, deployment) and then saves ₹0.85/request versus prompting a large model, at equal measured quality. Break-even volume is \(14{,}00{,}000 / 0.85 \approx 16.5\) lakh requests; at 90,000 requests/month that is ~18 months — longer than a typical model-refresh cycle, so prompting wins despite the higher unit price. Sensitivity: at 400,000 requests/month break-even arrives in ~4 months and fine-tuning wins; if the saving is only ₹0.30/request, break-even stretches past 46 lakh requests and probably never lands. Now compare an agent for the same workflow: if it replaces a 6-step manual process but succeeds end-to-end 78% of the time with failures needing ₹900 of human rescue, expected rescue cost is \(0.22 \times 900 = ₹198\) per task — the agent only wins if the manual process it replaces costs more than its inference plus that ₹198, a bar many demos never check.</p>
+<p>Edge cases interviewers probe: "Knowledge changes daily" — RAG with incremental indexing, or fine-tuning will be stale on arrival. "Output must match a strict schema 99.9% of the time" — constrained decoding or fine-tuning, not hopeful prompting. "Per-customer data isolation" — retrieval with ACLs, since fine-tuned weights cannot unlearn one tenant. "Agent wants to send the email itself" — irreversible actions need approval gates and idempotency keys, whatever the demo showed. "Latency budget is 800ms" — that eliminates multi-step agents and large-context RAG alike; small fine-tuned or distilled models enter. "We have 50 labelled examples" — prompting with few-shot examples, because fine-tuning on 50 examples mostly memorises noise.</p>
+<p>Decision rules: if failures are predominantly missing facts, fund retrieval before any training. If volume is below the fine-tuning break-even over the model's expected lifetime, stay with prompting. If \(p^k\) for the proposed agent is under the current human success rate, add verification steps or cut steps before shipping. If data must be deletable per customer or citable per answer, RAG is mandatory and fine-tuning is disqualified for that content. If a simpler option is within 2 points of the complex one on the eval set, ship the simpler one and revisit only when the failure class changes.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Lewis et al., Retrieval-Augmented Generation (arXiv:2005.11401): https://arxiv.org/abs/2005.11401</li>
+<li>Hu et al., LoRA (arXiv:2106.09685): https://arxiv.org/abs/2106.09685</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -232,7 +288,7 @@ Compare total cost: labelling, pipeline upkeep, eval burden
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is problem shape decides; escalate complexity on evidence. I would start by prompting: behaviour/format with model knowledge sufficient. RAG: private/fresh knowledge + citations. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0110-ingesting-messy-sources.html'>&larr; Ingesting messy sources</a><a class='next' href='0112-insurer-with-30m-claims-regulated.html'>Insurer with 30M claims, regulated &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

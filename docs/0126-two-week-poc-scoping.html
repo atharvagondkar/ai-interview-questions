@@ -4,6 +4,9 @@
 <title>Two-week POC scoping · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="two-week-poc-scoping">Two-week POC scoping</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Two-week POC scoping</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,568 words · ~8 min read</div><article><h1 id="two-week-poc-scoping">Two-week POC scoping</h1>
 <blockquote>Category: Pilot design · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Two-week POC: one workflow, real sampled data, real users
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Two-week POC: one workflow, real sampled data, real users</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">success metric agreed before building starts</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Production-shaped architecture at small scale</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">fake only what does not affect the proof</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Daily demos + failure log</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">eval on customer cases from day three</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Exit pack: production plan, gaps list,</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">phase-two scope and pricing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Two-week POC: one workflow, real sampled data, real users
 success metric agreed before building starts
                         |
                         v
@@ -192,7 +221,20 @@ eval on customer cases from day three
                         |
                         v
 Exit pack: production plan, gaps list,
-phase-two scope and pricing</code></pre>
+phase-two scope and pricing</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>A two-week POC is an experiment with a sample-size budget.</strong> The scarcest resource is not engineering days but observed real cases: if the workflow sees \(v\) cases per day and data access lands on day \(d\), the evaluation sample is at most \(v \times (10-d)\) weekday cases, and the detectable effect shrinks only with \(\sqrt{n}\). For a handling-time improvement with standard deviation \(\sigma\), the standard error of the mean is \(\sigma/\sqrt{n}\), so a POC that starts measuring on day eight cannot statistically resolve small wins no matter how good the demo looks. Scope follows from the riskiest assumption: list the assumptions that would kill phase two — data quality, user trust, integration access, unit economics — and spend the fortnight retiring the cheapest-to-test fatal one first, in the spirit of alpha prototyping. Capacity arithmetic disciplines the feature list too: two engineers for ten days is twenty engineer-days, minus demos, access delays and evaluation, leaving perhaps twelve build days; anything not on the critical path to the agreed metric is explicitly parked. Faking is legitimate only where it does not touch the assumption under test — a stubbed SSO is fine, stubbed data quality is fraud against your own experiment.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Suppose a claims-triage POC sees 260 real cases per day, data access arrives day three, and evaluation runs for the remaining seven weekdays: \(n \approx 1{,}820\) cases. Baseline handling is 14 minutes per case; the POC measures 10.5 minutes, saving 3.5 minutes at a loaded ₹800 per hour, worth about ₹47 per case or \(260 \times 47 \approx ₹12{,}200\) per day at full volume. Suppose phase two costs ₹2.6 million to productionise. Break-even is \(2{,}600{,}000/12{,}200 \approx 213\) working days of full-volume saving — under a year, a defensible case. Sensitivity: if the true saving is only 1.5 minutes, daily value falls to roughly ₹5,200 and break-even stretches to about 500 working days, which should flip the recommendation to renegotiate scope or price. The POC report must therefore present the confidence interval on minutes saved, not just the point estimate, because the investment decision flips inside that interval.</p>
+<p><strong>Probes interviewers add.</strong> "The customer cherry-picked clean cases for you?" Answer: sample from the live queue by rule, log exclusions, and report performance on the excluded slice separately. "Data access slips to day seven?" Answer: pre-agree the fallback — synthetic or historical sampled data with a written caveat — and shrink claims accordingly rather than pretending the proof held. "Executives love the demo and want it in production Monday?" Answer: the exit pack already lists the gaps — auth, audit, error handling, support — with effort, so enthusiasm converts into a funded phase two instead of an unsupported launch. "POC users are your friendliest team?" Answer: include at least one sceptical or high-volume team, or adoption evidence is worthless.</p>
+<p>Put the capacity constraint in the same units as the plan:</p>
+<div class="math-display">\[\text{build days} \approx 20 - \text{demo, access and evaluation days} \approx 12\]</div>
+<p>so any feature estimated beyond that envelope is not descoped later, it is rejected on day one with the arithmetic shown to the sponsor.</p>
+<p><strong>Decision rules.</strong> If the success metric and its measurement method are not signed by day two, then stop building and escalate — an unmeasured POC is theatre. If by day five the riskiest assumption is still untested, then cut features until it is. If the lower confidence bound on value implies break-even beyond 18 months, then recommend against phase two at the quoted price. If any faked component touches the assumption under test, then the POC result is declared invalid and rerun or rescoped.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works">GOV.UK Service Manual — How the alpha phase works</a></li>
+<li><a href="https://www.gov.uk/service-manual/design/making-prototypes">GOV.UK Service Manual — Making prototypes</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -232,7 +274,7 @@ phase-two scope and pricing</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is thin end-to-end slice on real data. I would start by one workflow, real (sampled) data, real users; success metric agreed before building. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0125-bank-fde-compliance-first-build.html'>&larr; Bank FDE: compliance-first build</a><a class='next' href='0127-production-incident-at-customer-site.html'>Production incident at customer site &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

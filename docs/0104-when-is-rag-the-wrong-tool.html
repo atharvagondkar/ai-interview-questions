@@ -4,6 +4,9 @@
 <title>When is RAG the wrong tool? · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-is-rag-the-wrong-tool">When is RAG the wrong tool?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>When is RAG the wrong tool?</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,657 words · ~8 min read</div><article><h1 id="when-is-rag-the-wrong-tool">When is RAG the wrong tool?</h1>
 <blockquote>Category: Applied AI judgement · Difficulty: medium · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,51 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Customer insists on RAG --&gt; diagnose failure class first
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Customer insists on RAG</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">diagnose failure class first</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">structured data</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">&gt; SQL / analytics</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">tiny corpus</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">&gt; long context</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">behaviour/format</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">&gt; prompt or fine-tune</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">exact-match lookup</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">&gt; deterministic search</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">private/fresh facts</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">RAG (citations needed)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Eval each candidate on the customer's own cases</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">State RAG's forever cost: indexing pipeline + maintenance</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Customer insists on RAG --&gt; diagnose failure class first
         |
         +-- structured data ------&gt; SQL / analytics
         +-- tiny corpus ----------&gt; long context
@@ -191,7 +238,19 @@
 Eval each candidate on the customer's own cases
                         |
                         v
-State RAG's forever cost: indexing pipeline + maintenance</code></pre>
+State RAG's forever cost: indexing pipeline + maintenance</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Decompose end-to-end correctness before arguing about architecture. For a retrieval-augmented answer to be right, retrieval must surface the needed evidence and the generator must use it faithfully, so approximately:</p>
+<div class="math-display">\[P(\text{correct}) \approx P(\text{evidence retrieved})\times P(\text{faithful use}\mid\text{retrieved}) + P(\text{correct from parametric knowledge})\]</div>
+<p>Each factor has a different fix, and RAG only moves the first. If evaluation shows retrieval recall@k is \(0.95\) but answers are still wrong, the bottleneck is generation, prompting or reasoning, and a bigger index buys nothing. Conversely, if the knowledge is already in the model's weights and the failures are format, tone or refusal behaviour, fine-tuning or prompt work is the lever and retrieval adds latency and a maintenance surface for zero gain. Data shape decides other cases. Structured questions ("total refunds by region last quarter") need aggregation over all rows; retrieval returns a sample of similar-looking rows and the model hallucinates a total, whereas text-to-SQL over a governed schema computes the exact answer. Exact-match compliance lookups (a policy clause, a dosage table) need deterministic search with versioning, because a near-miss chunk is a wrong answer with high confidence. Tiny, stable corpora invert the usual logic: if the whole corpus fits in context, long-context prompting removes the retrieval failure mode entirely, at per-query token cost. Freshness cuts the other way — knowledge that changes daily and must be cited is precisely where RAG earns its keep, because fine-tuning bakes in a snapshot and long context still needs the documents fetched from somewhere. Permissions are a hard constraint, not a feature: if document-level ACLs cannot be enforced at retrieval time, RAG over a mixed-permission corpus is a data-leak design, whatever its accuracy.</p>
+<p><strong>Hypothetical worked example (invented figures).</strong> A customer has \(400\) policy documents totalling about \(1.6\)M tokens and \(300\) questions/day. Option A, long context: assume a curated \(120{,}000\)-token pack per query at a hypothetical blended input price of $$3$ per million tokens, costing $$0.36$/query or $$108$/day. Option B, RAG: indexing pipeline and vector store cost a hypothetical $$900$/month amortised, plus retrieval and a $4{,}000$-token context per query costing about $$0.012\(/query, i.e.\)$3.60\(/day plus\)$30\(/day fixed\)=$33.60$/day. RAG is cheaper at this volume. Break-even query volume: long-context cost is $0.36Q$ per day; RAG is $30+0.012Q\(. Setting equal,\)Q=30/0.348\approx86$ queries/day. Below roughly $86$ queries/day, long context wins on cost and simplicity; above it, RAG's fixed cost amortises. Sensitivity: halving input prices raises break-even to about $172\(queries/day; a\)40{,}000$-document daily-updated corpus collapses the curated-pack assumption entirely. Accuracy break-even matters too: if long-context answers score $4$ points higher on the customer's eval set and each wrong answer costs $$25\(in rework, at\)300\(queries/day that is\)0.04\times300\times25=$300$/day of error cost, dwarfing the $$74.40$/day serving saving — so the cheaper architecture is the expensive one until retrieval quality closes the gap.</p>
+<p>Probes: "Our board already bought a vector database." Acknowledge the sunk cost, then propose a two-week bake-off on their own labelled cases with pre-agreed metrics; evidence depoliticises the argument. "Fine-tune on our documents so it just knows." Explain that fine-tuning teaches behaviour and style far more reliably than facts, and facts learned that way cannot be cited, updated or deleted on demand. "RAG worked in the vendor demo." Ask for recall@k on adversarial, permissioned, multi-hop cases from real tickets, not demo questions. "What if we do both?" Hybrid is often right: SQL for aggregates, deterministic lookup for clauses, RAG for unstructured explanation — routing by question class, with the router itself evaluated.</p>
+<p>Decision rules: if the corpus fits in context and query volume is below your computed break-even \(Q^*\), then start with long context and skip the index; if questions require aggregation, joins or exact totals, then route to SQL/analytics and never let retrieval approximate arithmetic; if failures persist when gold evidence is placed directly in the prompt, then fix generation or fine-tune — retrieval investment cannot help; if documents change faster than you can re-index and verify, or ACLs cannot be enforced per chunk, then do not ship RAG until those are solved, regardless of demo quality.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401</li>
+<li>Thakur et al., BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models: https://arxiv.org/abs/2104.08663</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -231,7 +290,7 @@ State RAG's forever cost: indexing pipeline + maintenance</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is matching technique to problem shape. I would start by wrong when: data is structured (use SQL/analytics), corpus tiny (long context), behaviour/format issue (fine-tune/prompt), exact-match/compliance lookup (deterministic search). I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0103-semantic-search-take-home.html'>&larr; Semantic search take-home</a><a class='next' href='0105-cost-and-latency-at-the-customer.html'>Cost and latency at the customer &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

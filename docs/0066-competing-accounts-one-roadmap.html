@@ -4,6 +4,9 @@
 <title>Competing accounts, one roadmap · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="competing-accounts-one-roadmap">Competing accounts, one roadmap</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Competing accounts, one roadmap</span></nav><div class='page-meta'>Forward Deployed PM · 1,642 words · ~8 min read</div><article><h1 id="competing-accounts-one-roadmap">Competing accounts, one roadmap</h1>
 <blockquote>Category: Roadmap / stakeholders · Difficulty: very hard · Company: Sierra (take-home pattern) · Status: single report · Sourcename: ProductInterview — Sierra Agent PM loop</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,48 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Account A feature ----+
+<figure class="diagram"><svg viewBox="0 0 860 908" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Account A feature</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">Account B feature</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">&gt; Score each request</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">Account C feature</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">revenue at risk | segment value</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">other-account benefit | build+maintain</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">workaround quality</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Generalises as platform/config?</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">yes / \ no</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Build this quarter Lighthouse case only?</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">yes: justify / no: defer</text>
+<line class="dg-arrow" x1="430" y1="730" x2="430" y2="764" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="770" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="794" text-anchor="middle">Losing accounts told early: workaround + honest timeline</text>
+<line class="dg-arrow" x1="430" y1="814" x2="430" y2="848" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="854" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="878" text-anchor="middle">Cap account-driven roadmap %; escalate pattern</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Account A feature ----+
 Account B feature ----+--&gt; Score each request
 Account C feature ----+    revenue at risk | segment value
                            other-account benefit | build+maintain
@@ -195,7 +239,33 @@ Account C feature ----+    revenue at risk | segment value
         Losing accounts told early: workaround + honest timeline
                           |
                           v
-              Cap account-driven roadmap %; escalate pattern</code></pre>
+              Cap account-driven roadmap %; escalate pattern</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="price-each-demand-as-expected-value-per-scarce-week">Price each demand as expected value per scarce week</h3>
+<p>Three strategic accounts each argue urgency; your job is to convert advocacy into comparable economics. For feature \(i\), define \(\Delta p_i\) as the change in renewal probability if it ships this quarter, \(A_i\) as annual recurring revenue genuinely at risk (not total contract value), \(S_i\) as spillover value from other accounts reusing it, \(M_i\) as the present value of maintenance and support the feature creates, and \(D_i\) as build duration in team-weeks. A defensible ranking statistic is</p>
+<div class="math-display">\[V_i = \frac{\Delta p_i A_i + S_i - M_i}{D_i}\]</div>
+<p>This is the logic behind cost-of-delay sequencing: value destroyed per week of delay, divided by job size. Two corrections separate a strong answer from a spreadsheet recital. First, \(\Delta p_i\) must be elicited as a counterfactual — "what happens at renewal if this slips one quarter, given the workaround we will fund?" — because account teams systematically overstate churn risk for their own feature. Second, \(S_i\) should be discounted by evidence: count only accounts that have asked for the same capability in writing or share the same workflow shape, multiplied by their own adoption probability, not the whole customer base. Bespoke work also carries a precedent cost: every one-off branch raises the price of every future upgrade, which belongs inside \(M_i\) even when engineering cannot estimate it precisely.</p>
+<h3 id="hypothetical-sensitivity-when-does-the-loudest-account-lose">Hypothetical sensitivity: when does the loudest account lose?</h3>
+<p>Hypothetical example, invented numbers: Account A wants a bespoke export, $A_A = $900{,}000\(at risk,\)\Delta p_A = 0.10\(, no spillover,\)M_A = $60{,}000\(,\)D_A = 6\(weeks, giving\)V_A = (90{,}000 - 60{,}000)/6 = $5{,}000$ per week. Account B wants configurable approval rules, $A_B = $400{,}000\(,\)\Delta p_B = 0.15$, spillover from five similar accounts valued at $150,000, $M_B = $20{,}000\(,\)D_B = 5\(weeks, giving\)V_B = (60{,}000 + 150{,}000 - 20{,}000)/5 = $38{,}000$ per week. Account C's integration yields $V_C = $12{,}000$ per week on the same basis. B wins decisively despite the smaller logo. Break-even check: A would need $\Delta p_A\(above\)(38{,}000 \times 6 + 60{,}000)/900{,}000 \approx 0.32$ — a 32-point renewal swing from one export — before it beats B, which forces the conversation onto evidence for that claim rather than seniority of the requester. If B's spillover were zero, $V_B$ falls to $8,000 per week and C wins, showing exactly which assumption to validate with the other five accounts before committing.</p>
+<h3 id="probes-interviewers-use-here">Probes interviewers use here</h3>
+<ul>
+<li>"The biggest account threatens to churn tomorrow." Separate deadline theatre from contractual reality: check renewal date, termination clauses and who signed the threat; offer a dated workaround and executive session, not an instant roadmap rewrite.</li>
+<li>"All three features are 'must-haves'." Force ranking inside each account — ask each sponsor what they would trade away — because unranked must-haves carry no information.</li>
+<li>"Sales already promised two of them." Name the governance failure, honour or renegotiate explicitly with the customers, and install a promise-approval gate; quietly absorbing both promises destroys the quarter.</li>
+<li>"What about building a thin version of each?" Viable only if each thin slice independently unblocks renewal; three half-features that satisfy nobody is the worst cell in the matrix.</li>
+</ul>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a feature's spillover is claimed but fewer than three other accounts confirm the need in writing, then score \(S_i = 0\) until they do.</li>
+<li>If account-driven work would exceed roughly 30% of quarterly capacity, then escalate to product leadership with the \(V_i\) table rather than deciding inside the account team.</li>
+<li>If \(\Delta p_i\) cannot be evidenced beyond one stakeholder's assertion, then cap it at 0.10 for ranking purposes.</li>
+<li>If you decline an account, then deliver the no within one week, paired with a funded workaround and a named re-evaluation date; a slow no costs more trust than a fast one.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://framework.scaledagile.com/wsjf/">Scaled Agile Framework, Weighted Shortest Job First</a></li>
+<li><a href="https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers">Intercom, RICE prioritization framework for product managers</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -235,7 +305,7 @@ Account C feature ----+    revenue at risk | segment value
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is account value × generalisability × strategic fit. I would start by score: revenue/renewal at risk, logo/segment value, % of other accounts who benefit, build+maintain cost, workaround quality. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0065-adoption-diagnosis-at-a-strategic-account.html'>&larr; Adoption diagnosis at a strategic account</a><a class='next' href='0067-scope-pushback-before-go-live.html'>Scope pushback before go-live &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#price-each-demand-as-expected-value-per-scarce-week'>Price each demand as expected value per scarce week</a><a class='toc-3' href='#hypothetical-sensitivity-when-does-the-loudest-account-lose'>Hypothetical sensitivity: when does the loudest account lose?</a><a class='toc-3' href='#probes-interviewers-use-here'>Probes interviewers use here</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

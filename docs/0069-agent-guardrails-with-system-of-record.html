@@ -4,6 +4,9 @@
 <title>Agent guardrails with system of record · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-guardrails-with-system-of-record">Agent guardrails with system of record</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Agent guardrails with system of record</span></nav><div class='page-meta'>Forward Deployed PM · 1,636 words · ~8 min read</div><article><h1 id="agent-guardrails-with-system-of-record">Agent guardrails with system of record</h1>
 <blockquote>Category: Agents / guardrails · Difficulty: very hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Operator request --&gt; Agent proposes write + source evidence
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Operator request</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">Agent proposes write + source evidence</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Classify the write</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Additive note Status/owner change Delete/merge</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">auto-write human confirms never autonomous</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">CRM/ticketing system of record (operator's permissions only)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">Audit log: agent + approver + evidence</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">one-click revert</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="542" text-anchor="middle">Rollout: shadow</text>
+<line class="dg-arrow" x1="258" y1="538" x2="306" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="518" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">approve-to-write</text>
+<line class="dg-arrow" x1="554" y1="538" x2="602" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="518" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="542" text-anchor="middle">auto low-risk only</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Operator request --&gt; Agent proposes write + source evidence
                               |
                               v
                      Classify the write
@@ -193,7 +231,33 @@ CRM/ticketing system of record (operator's permissions only)
                               |
                               v
 Audit log: agent + approver + evidence --&gt; one-click revert
-Rollout: shadow --&gt; approve-to-write --&gt; auto low-risk only</code></pre>
+Rollout: shadow --&gt; approve-to-write --&gt; auto low-risk only</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="set-autonomy-by-expected-loss-not-by-confidence-theatre">Set autonomy by expected loss, not by confidence theatre</h3>
+<p>For each write class, compare the saving from autonomy against the expected cost of an undetected error. Let \(s\) be human review time saved per write, \(p_e\) the agent's error probability for that class measured in shadow mode, \(L\) the loss when a wrong write lands (rework, customer impact, compliance exposure), and \(d\) the probability downstream checks catch it before harm. Autonomous writing is justified only when</p>
+<div class="math-display">\[s &gt; p_e \cdot L \cdot (1 - d), \qquad\text{equivalently}\qquad p_e &lt; \frac{s}{L(1-d)}\]</div>
+<p>This single inequality explains the whole tiering design: additive notes have small \(L\) and high \(d\) (a human reads them), so they clear the bar at modest accuracy; status or owner changes misroute work, so \(L\) grows and confirmation is required; deletes and merges have near-irreversible \(L\) and low \(d\), so no plausible \(p_e\) qualifies them for autonomy. Two mechanisms keep the inequality honest over time. Idempotency keys and compare-and-swap checks on record version prevent a retried or stale-context agent from double-writing or overwriting a human's newer edit — concurrency, not model quality, causes many real corruption incidents. And the audit record must capture the evidence snapshot the agent saw, because "the model decided" is not an accountable actor when a customer disputes a changed record three months later.</p>
+<h3 id="hypothetical-sensitivity-where-the-approval-line-sits">Hypothetical sensitivity: where the approval line sits</h3>
+<p>Hypothetical example, invented numbers: the agent proposes 9,000 CRM writes per week. Human confirmation takes 90 seconds at a loaded $40 per hour, so $s = $1.00$ per write. For status changes, shadow mode measures $p_e = 0.03$, a wrong status costs $L = $120$ in misrouted follow-up, and downstream detection $d = 0.5$; expected loss per autonomous write is $0.03 \times 120 \times 0.5 = $1.80$, exceeding the $1.00 saving, so confirmation stays. Break-even error rate is \(1.00/(120 \times 0.5) \approx 1.7\%\): only when measured \(p_e\) falls below that, sustained over several thousand shadow proposals, does auto-write pay. Sensitivity: if review is redesigned to a 20-second diff view, \(s\) falls to about $0.22 and break-even tightens to 0.37% — cheaper review paradoxically argues for keeping humans in the loop longer, a point worth making when a customer demands full autonomy to save labour. For additive notes with $L = $8$ and $d = 0.8\(, break-even is\)1.00/(8 \times 0.2) = 62\%$, so autonomy there is safe almost immediately.</p>
+<h3 id="probes-interviewers-use-here">Probes interviewers use here</h3>
+<ul>
+<li>"The agent was manipulated by text inside a ticket." Treat record content as untrusted input: instructions come only from the operator and system policy, tool calls are allow-listed per write class, and injected instructions in retrieved text must never widen permissions.</li>
+<li>"Approvers rubber-stamp everything." Measure approval latency and overturn rate; if median review is under three seconds, your confirmation tier is fictional — sample audits and rotate approvers, or admit the class is autonomous and price the risk.</li>
+<li>"A wrong write already reached the customer." Rollback must be one click and rehearsed, with a blast-radius query listing every record the agent touched in the window; untested revert paths fail under pressure.</li>
+<li>"Whose permissions does the agent use at 2 a.m.?" If it acts unattended, it needs its own scoped service identity with narrower rights than any human, never a borrowed admin token.</li>
+</ul>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a write is irreversible or merges identities, then it is never autonomous, at any measured accuracy.</li>
+<li>If shadow-mode \(p_e\) for a class exceeds its break-even rate \(s/[L(1-d)]\), then the class stays in confirm mode and the gap is reported weekly.</li>
+<li>If approver overturn rate falls below 0.5% while review time collapses, then audit the approvers before expanding autonomy.</li>
+<li>If any write lacks attached source evidence and a revert path, then it does not ship, however accurate the demo looked.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP, Top 10 for Large Language Model Applications</a></li>
+<li><a href="https://openai.github.io/openai-agents-python/guardrails/">OpenAI Agents SDK, Guardrails documentation</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -233,7 +297,7 @@ Rollout: shadow --&gt; approve-to-write --&gt; auto low-risk only</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is writes to system of record need approval, audit, undo. I would start by classify writes: additive notes auto; status/owner changes confirm; deletes/merges never autonomous. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0068-detecting-rag-quality-degradation-at-an-account.html'>&larr; Detecting RAG quality degradation at an account</a><a class='next' href='0070-setting-a-hallucination-threshold.html'>Setting a hallucination threshold &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#set-autonomy-by-expected-loss-not-by-confidence-theatre'>Set autonomy by expected loss, not by confidence theatre</a><a class='toc-3' href='#hypothetical-sensitivity-where-the-approval-line-sits'>Hypothetical sensitivity: where the approval line sits</a><a class='toc-3' href='#probes-interviewers-use-here'>Probes interviewers use here</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

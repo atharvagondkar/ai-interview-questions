@@ -4,6 +4,9 @@
 <title>Explain AI limits to a customer exec · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="explain-ai-limits-to-a-customer-exec">Explain AI limits to a customer exec</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Explain AI limits to a customer exec</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,617 words · ~8 min read</div><article><h1 id="explain-ai-limits-to-a-customer-exec">Explain AI limits to a customer exec</h1>
 <blockquote>Category: Customer communication · Difficulty: medium · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Customer exec (non-technical)
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Customer exec (non-technical)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Their workflow examples: 3 things done reliably,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">3 things it must not do alone, each with measured accuracy</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Error rate in operational terms:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">'of 1,000 cases, ~30 need human review' + review design</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Commitments: monitoring, thresholds, escalation,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">improvement plan with dates</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">One-pager leave-behind the exec can forward undistorted</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Customer exec (non-technical)
                         |
                         v
 Their workflow examples: 3 things done reliably,
@@ -194,7 +223,19 @@ Commitments: monitoring, thresholds, escalation,
 improvement plan with dates
                         |
                         v
-One-pager leave-behind the exec can forward undistorted</code></pre>
+One-pager leave-behind the exec can forward undistorted</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An executive does not need a lecture on transformers; they need three numbers they can repeat in a board meeting without distortion: how often it is right, what a mistake costs, and what happens then. The honest unit is the error budget. If measured accuracy is \(\hat{p}\) on \(n\) representative cases, the uncertainty is roughly \(\pm 1.96\sqrt{\hat{p}(1-\hat{p})/n}\), so "94% accurate" from 800 cases really means 94% ± 1.6 points — say the range out loud before the exec discovers it in production. Then convert accuracy into operations with selective prediction: the system auto-handles a coverage fraction \(c\) of cases at high accuracy and routes the rest to humans, trading coverage against residual risk. The routing threshold itself comes from expected loss, not from a vendor default: send a case to a human whenever</p>
+<div class="math-display">\[P(\text{error} \mid \text{case}) \times C_{error} &gt; C_{review}\]</div>
+<p>This one inequality reframes the whole conversation. The question stops being "is the AI good enough?" (unanswerable in the abstract) and becomes "for which cases is a mistake cheaper than a review?" — a business judgement the executive owns, with engineering supplying the probabilities. It also explains why the same system can be obviously deployable for drafting internal summaries and obviously undeployable for denying customer claims: \(C_{error}\) differs by orders of magnitude while the model is identical.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Suppose the system processes 12,000 supplier invoices a week, human review costs a hypothetical ₹120 per invoice, and a wrong auto-approval costs ₹6,000 on average in overpayment recovery and audit time. The break-even error probability is \(120/6{,}000 = 2\%\): auto-approve only cases the system is at least 98% likely to have right. If calibration shows the top 70% of cases by confidence are 99.2% accurate and the remainder 88%, you auto-handle 8,400 invoices with ~67 expected errors costing ~₹4.0 lakh, versus reviewing all 12,000 for ₹14.4 lakh — while reviewing only the risky 3,600 costs ₹4.32 lakh and removes most of the error tail. Sensitivity: if error cost were only ₹600 (easily reversible), the threshold relaxes to 20% error probability and near-full automation wins; if a regulator fines each error ₹60,000, the threshold tightens to 0.2% and almost nothing should auto-approve. Same model, three different correct answers — that is the sentence that earns executive trust.</p>
+<p>Edge cases interviewers probe: "The exec asks for a guarantee it will never hallucinate" — decline the guarantee, offer the measured rate, the containment design, and the monitoring that catches drift; a vendor who guarantees is the risk. "A competitor claims 99.9%" — ask: on whose cases, measured how, with what review rate hidden underneath? "One embarrassing failure reaches the CEO" — pre-agree the incident path and show the failure was inside the stated error budget or trigger the improvement plan; surprise, not error, destroys confidence. "Legal wants every output reviewed" — price that choice with the inequality so the cost of caution is explicit. "Can it replace the team?" — show coverage honestly: it absorbs the routine 70%, which changes the team's work toward exceptions rather than eliminating judgement.</p>
+<p>Decision rules: if you cannot state accuracy with a sample size and a date, do not quote it to an executive. If \(C_{error}/C_{review}\) exceeds ~50, lead with the review design, not the model. If the exec's use case is irreversible or regulated, present human-in-command as the product and automation as assistance. If measured accuracy on their cases trails the demo by more than 5 points, say so in the first meeting and present the data-fix plan. If the one-pager cannot survive being forwarded without you in the room, rewrite it until the caveats travel with the claims.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Google PAIR, People + AI Guidebook: https://pair.withgoogle.com/guidebook/</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +275,7 @@ One-pager leave-behind the exec can forward undistorted</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is concrete examples and error rates, not hype or hedging. I would start by use their workflow examples: three things it does reliably, three it must not do alone, with measured accuracy. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0108-can-we-trust-the-llm-judge.html'>&larr; Can we trust the LLM judge?</a><a class='next' href='0110-ingesting-messy-sources.html'>Ingesting messy sources &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

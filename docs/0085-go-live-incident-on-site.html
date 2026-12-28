@@ -4,6 +4,9 @@
 <title>Go-live incident on site · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="go-live-incident-on-site">Go-live incident on site</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Go-live incident on site</span></nav><div class='page-meta'>Forward Deployed PM · 1,643 words · ~8 min read</div><article><h1 id="go-live-incident-on-site">Go-live incident on site</h1>
 <blockquote>Category: Incident / trust · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Go-live: agent gives wrong answers to executives
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Go-live: agent gives wrong answers to executives</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">FIRST HOUR FIRST DAY FIRST WEEK</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">pause/rollback root cause: fix verified on</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">faulty path; data/prompt/ golden set;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">honest status; model/perms; staged re-enable;</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">preserve traces blast radius joint postmortem</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">New eval case added so this failure cannot recur silently</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Go-live: agent gives wrong answers to executives
                         |
         +---------------+---------------+
         v               v               v
@@ -191,7 +217,20 @@
         +---------------+---------------+
                         |
                         v
-New eval case added so this failure cannot recur silently</code></pre>
+New eval case added so this failure cannot recur silently</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Trust after a public failure is a Bayesian update, and executives weight vivid, witnessed errors far above base rates. Before go-live they hold a prior that the system is competent, say \(P(\text{reliable})=0.85\) based on demos and evals. A wrong answer in the room is evidence \(E\); if a reliable system would produce that scene with probability \(0.05\) and an unreliable one with probability \(0.60\), the posterior collapses. The practical derivation: you cannot argue the posterior back up with statistics in the first hour, because the likelihood ratio is doing the damage. You change the evidence stream instead — containment first (pause the faulty path so no new vivid errors accumulate), then a credible causal account, then verified performance on the customer's own cases under observation. Each staged re-enable with clean results is new evidence with a favourable likelihood ratio; that is why a monitored pilot rebuilds trust faster than a longer apology or a bigger eval deck sent by email.</p>
+<div class="math-display">\[P(R \mid E) = \frac{P(E \mid R)\,P(R)}{P(E \mid R)\,P(R) + P(E \mid \neg R)\,P(\neg R)} = \frac{0.05 \times 0.85}{0.05 \times 0.85 + 0.60 \times 0.15} \approx 0.32\]</div>
+<p>One witnessed failure can plausibly cut perceived reliability from \(85\%\) to near \(32\%\); plan communications for that magnitude, not for mild disappointment.</p>
+<p><strong>Hypothetical sensitivity (invented numbers, distinct from the example above).</strong> Suppose the agent would serve 3,000 executive and manager queries in week one, wrong-answer rate on the faulty slice is 8%, and each visible error costs an estimated ₹40,000 in rework, escalation, and credibility. Uncontained expected harm is \(3{,}000 \times 0.08 \times 40{,}000 =\) ₹96 lakh. Pausing that slice and routing to human review costs ₹6 lakh in overtime and delay. Break-even: pausing pays if it prevents just \(6{,}00{,}000/40{,}000=15\) visible errors, i.e. if the true error rate exceeds \(15/3{,}000=0.5\%\) on that slice. Sensitivity: even at a 1% error rate, expected harm is ₹12 lakh, double the pause cost — so under any plausible rate above half a percent, containment dominates hoping the room was unlucky. State that arithmetic to the sponsor when they pressure you to keep it live.</p>
+<p>Edge cases: the wrong answer may expose another customer's or department's data, which converts a quality incident into a security incident with notification duties — check permissions before anything else; executives may have acted on the answer already, so blast-radius work includes decisions taken, not just queries logged; logs may be incomplete because the failure sits in retrieval, so preserve prompts, retrieved chunks, model version, and tool calls immediately; the root cause may be the customer's stale document, which you surface privately with evidence and a joint fix, never as blame in the room; a rollback may break a workflow already dependent on the new path, so keep a degraded read-only mode ready.</p>
+<p>Rehearse the executive replay before re-enabling: run the exact questions that failed, plus their nearest neighbours, in a sandbox with the sponsor watching, and show citations and refusal behaviour rather than only correct answers. Agree the re-enable criteria in that session — cohort size, observation window, error threshold, and who can halt again — so the decision is procedural rather than emotional. Afterwards, the joint postmortem should name systemic causes such as missing pre-launch adversarial testing with executive-style questions, assign owners and dates, and be shared with the operators who will live with the fixes.</p>
+<p>Decision rules: if wrong answers touch permissions, money movement, or regulated advice, then pause the whole agent, not just the slice; if the faulty slice cannot be isolated within one hour, then default to human-in-the-loop for all executive-facing queries; if root cause is not identified within one day, then keep restrictions and publish daily updates rather than speculating; if the golden set cannot reproduce the failure, then do not re-enable until a failing case is added and passes; if two clean staged cohorts pass agreed thresholds, then expand, and only then discuss the original go-live date again.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://sre.google/sre-book/managing-incidents/">Google SRE Book: Managing Incidents</a></li>
+<li><a href="https://sre.google/workbook/incident-response/">Google SRE Workbook: Incident Response</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -231,7 +270,7 @@ New eval case added so this failure cannot recur silently</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is contain, communicate, root-cause — in that order. I would start by first hour: pause/rollback the faulty path, honest status to sponsor, preserve logs/traces for analysis. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0084-feedback-loop-to-core-product.html'>&larr; Feedback loop to core product</a><a class='next' href='0086-per-account-golden-eval-set.html'>Per-account golden eval set &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

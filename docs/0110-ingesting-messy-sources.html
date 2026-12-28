@@ -4,6 +4,9 @@
 <title>Ingesting messy sources · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ingesting-messy-sources">Ingesting messy sources</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Ingesting messy sources</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,582 words · ~8 min read</div><article><h1 id="ingesting-messy-sources">Ingesting messy sources</h1>
 <blockquote>Category: Data engineering · Difficulty: hard · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>PDFs -----+  Spreadsheets --+  Legacy DB --+  Email --+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">PDFs</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">Spreadsheets --+ Legacy DB --+ Email</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Extraction (OCR/tables) + normalisation + dedupe</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">metadata/ACL capture + provenance per chunk</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Incremental sync + deletion propagation</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">data-quality dashboard; bad records quarantined, not dropped</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Start with 2 sources covering ~80% of questions</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">eval retrieval per source; failure slices set cleanup order</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>PDFs -----+  Spreadsheets --+  Legacy DB --+  Email --+
           |                 |              |          |
           v                 v              v          v
    Extraction (OCR/tables) + normalisation + dedupe
@@ -191,7 +220,19 @@ data-quality dashboard; bad records quarantined, not dropped
                         |
                         v
 Start with 2 sources covering ~80% of questions
-eval retrieval per source; failure slices set cleanup order</code></pre>
+eval retrieval per source; failure slices set cleanup order</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Ingestion quality multiplies, it does not average. If extraction, normalisation, deduplication, and permission-tagging each preserve a fraction of records correctly, the usable fraction of the corpus is their product:</p>
+<div class="math-display">\[Y = y_{extract} \times y_{normalise} \times y_{dedupe} \times y_{acl}\]</div>
+<p>Four stages at a respectable 95% each yield \(0.95^4 \approx 81\%\) usable data, and retrieval recall can never exceed that ceiling no matter how good the embedding model is — which is why ingestion deserves the same eval rigour as generation. Each source type fails in its own dialect: PDFs lose table structure and reading order, spreadsheets hide meaning in merged cells, colour, and the second tab nobody mentions, legacy databases encode business rules in status codes and nulls, and email duplicates the same thread with diverging attachments. The architecture that survives this is boring on purpose: land raw bytes immutably with provenance (source, owner, timestamp, ACL) before any parsing, parse into a common chunk schema that carries that provenance through, quarantine failures with reasons instead of dropping them, and sync incrementally with deletion propagation — a deleted or re-permissioned document that remains retrievable is a security incident, not a data-quality footnote. Entity resolution across sources (is this spreadsheet row the same customer as that DB record?) should be precision-first: a false merge leaks one customer's data into another's answer, while a false split merely duplicates a chunk.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Suppose 180,000 PDFs totalling 900,000 pages, where premium OCR costs a hypothetical ₹2.10/page more than the basic extractor — ₹18.9 lakh extra — but lifts extraction yield from 88% to 96%. With downstream yields of 0.96, 0.98, and 0.99, overall usable corpus rises from \(0.88 \times 0.932 \approx 82.0\%\) to \(0.96 \times 0.932 \approx 89.5\%\), recovering ~13,500 documents. If each recovered document avoids a manual fix costing ₹450 in analyst time, value is ~₹60.8 lakh against ₹18.9 lakh cost. Break-even: the premium pays if it recovers at least \(18{,}90{,}000/450 = 4{,}200\) documents, i.e. a yield lift of only ~2.5 points instead of 8 — so even a pessimistic OCR improvement clears the bar, whereas spending the same money on a better embedding model cannot raise recall above the 82% ceiling at all. Sensitivity flips for born-digital PDFs, where basic extraction already yields 98% and the premium buys almost nothing; route by document type, not by blanket policy.</p>
+<p>Edge cases interviewers probe: "Spreadsheets are the real system of record" — version chaos means you need file-level lineage and a named owner per workbook, or answers cite last quarter's numbers. "Email contains the approvals" — thread reconstruction and attachment-to-message binding matter more than OCR quality. "Permissions differ per folder and change monthly" — capture ACLs at chunk level and re-sync them on the same cadence as content; test with a revoked-access account. "Legacy DB has no change feed" — snapshot diffing on hashes works, but budget for full-table scans and negotiate a read replica. "Customer wants everything ingested before launch" — show the yield product and question-coverage curve; two sources answering 80% of questions beat five sources at 60% yield each.</p>
+<p>Decision rules: if a source's end-to-end yield is under 85%, fix extraction before tuning retrieval on top of it. If deletion or ACL changes cannot propagate within the customer's security window (say 24 hours), do not ingest that source into a shared index. If quarantine exceeds 5% of a source's records, pause and fix the parser rather than letting silent gaps bias answers. If a source answers under 5% of sampled questions but costs over 20% of ingestion effort, defer it past launch. If provenance cannot be attached to every chunk, the chunk does not enter the index — un-citable content is a liability in an enterprise answer.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Unstructured, documentation: https://docs.unstructured.io/</li>
+<li>Apache Tika, project documentation: https://tika.apache.org/</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -231,7 +272,7 @@ eval retrieval per source; failure slices set cleanup order</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is connectors, normalisation, provenance, incremental sync. I would start by inventory + prioritise by value/effort; start with the two sources covering 80% of questions. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0109-explain-ai-limits-to-a-customer-exec.html'>&larr; Explain AI limits to a customer exec</a><a class='next' href='0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html'>Prompting vs RAG vs fine-tuning vs agent &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

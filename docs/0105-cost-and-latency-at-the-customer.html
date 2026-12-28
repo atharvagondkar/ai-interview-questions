@@ -4,6 +4,9 @@
 <title>Cost and latency at the customer · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cost-and-latency-at-the-customer">Cost and latency at the customer</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Cost and latency at the customer</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,597 words · ~8 min read</div><article><h1 id="cost-and-latency-at-the-customer">Cost and latency at the customer</h1>
 <blockquote>Category: Inference / cost · Difficulty: medium · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Measure first: tokens in/out | model mix | retry rate
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Measure first: tokens in/out | model mix | retry rate</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">cache hits | p95 latency broken down by stage</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Levers, applied one at a time:</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">context trimming | prefix caching | small-model routing</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">output caps | batching | quantisation/self-host break-even</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Golden set from customer cases gates every change</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Report cost per successful task; quality/cost tiers priced</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Measure first: tokens in/out | model mix | retry rate
 cache hits | p95 latency broken down by stage
                         |
                         v
@@ -191,7 +217,19 @@ output caps | batching | quantisation/self-host break-even
 Golden set from customer cases gates every change
                         |
                         v
-Report cost per successful task; quality/cost tiers priced</code></pre>
+Report cost per successful task; quality/cost tiers priced</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Split the bill before touching the model. For one request, let \(n_{in}\) and \(n_{out}\) be input and output tokens, \(p_{in}\) and \(p_{out}\) their unit prices, \(h\) the cached fraction of the prefix, \(d\) the cached-token discount, and \(r\) the retry multiplier (1 plus the retry rate, roughly, if retries repeat the whole call). Cost per <em>successful</em> task, the only denominator a customer should accept, divides by the task success rate \(s\):</p>
+<div class="math-display">\[C_{success} = \frac{r\,[\,n_{in}p_{in}(1-hd) + n_{out}p_{out}\,] + C_{tools} + C_{review}}{s}\]</div>
+<p>This exposes three non-obvious facts. First, a cheaper model that drops \(s\) from 0.90 to 0.80 can raise \(C_{success}\) even while the token bill falls, because retries and human review re-enter the numerator. Second, prefix caching only discounts the <em>shared, byte-identical</em> prefix: putting a timestamp, user name, or retrieved chunk before the static instructions destroys the hit, so prompt layout is a billing decision. Third, latency decomposes differently from cost: \(T = T_{queue} + T_{prefill}(n_{in}) + n_{out}/v_{decode} + T_{tools}\), where prefill is parallel and fast per token while decode is serial, so output length usually dominates tail latency even though input tokens dominate many invoices. Amdahl's law then caps each lever: halving a stage that is 20% of p95 latency buys at most 10% end-to-end.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Suppose 50,000 requests/day, a large model at ₹1.80/request and a small model at ₹0.30, with 65% of traffic routable to the small model and 8% of routed requests escalating back to the large one after a failed quality check. Saving per routed request is \(1.50 - 0.08 \times 1.80 = ₹1.356\), i.e. about ₹44,070/day. If building and evaluating the router costs a hypothetical ₹9,00,000 all-in, break-even is \(9{,}00{,}000 / 44{,}070 \approx 20.4\) days. Pure arithmetic says escalation could rise to \(1.50/1.80 = 83\%\) before savings vanish, but quality binds far earlier: if escalation signals small-model failure, \(s\) in the denominator is already degrading. On latency, if p95 is 9.0s (queue 1.2s, prefill 2.8s, decode 4.6s at ~150 tokens/s, tools 0.4s), trimming output from 700 to 450 tokens saves \(250/150 \approx 1.7\)s, whereas trimming 2,000 input tokens might save under 0.5s of prefill — so cap output first when users complain about speed, trim context first when finance complains about spend.</p>
+<p>Edge cases interviewers probe: "What if the customer is on a fixed-price contract, so savings accrue to you, not them?" — answer with shared-savings or tiered pricing, and note the incentive to over-trim. "Cache hit rate is 90% but cost barely moved?" — check whether the cached prefix is short relative to uncached retrieved context, and whether retries bypass the cache. "p50 is fine, p95 is terrible?" — look for queueing at peak concurrency, one slow tool, or a long-output slice; report latency by segment, not one percentile. "Self-host to cut cost?" — demand utilisation: an idle GPU at 15% utilisation is usually dearer per token than an API, and you inherit on-call.</p>
+<p>Decision rules: if cached prefix is under 30% of input tokens, restructure prompt order before negotiating prices. If output tokens exceed 40% of request cost, impose output caps and stop sequences before switching models. If a lever moves golden-set success by more than 1 percentage point downward, reject it regardless of saving, unless the customer explicitly buys the cheaper tier. If sustained utilisation would exceed ~60% for at least six months, model self-hosting; below that, stay on API. If p95 latency breaches the workflow's decision window (say 10s for a chat surface), fund decode-side fixes before prefill-side ones. Finally, re-baseline monthly: provider price cuts and model refreshes move every break-even above, so a routing table tuned in January can quietly become the expensive option by June if nobody re-runs the arithmetic.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, prompt caching guide: https://platform.openai.com/docs/guides/prompt-caching</li>
+<li>Kwon et al., PagedAttention / vLLM (arXiv:2305.04869): https://arxiv.org/abs/2305.04869</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -231,7 +269,7 @@ Report cost per successful task; quality/cost tiers priced</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is profile first: tokens, model, retries, idle capacity. I would start by measure: token counts in/out, model mix, retry rate, cache hits, p95 latency breakdown by stage. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0104-when-is-rag-the-wrong-tool.html'>&larr; When is RAG the wrong tool?</a><a class='next' href='0106-model-is-getting-worse-investigate.html'>Model is 'getting worse' — investigate &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

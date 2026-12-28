@@ -4,6 +4,9 @@
 <title>Deploy inside customer VPC · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="deploy-inside-customer-vpc">Deploy inside customer VPC</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Deploy inside customer VPC</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,571 words · ~8 min read</div><article><h1 id="deploy-inside-customer-vpc">Deploy inside customer VPC</h1>
 <blockquote>Category: Cloud deployment · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,24 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Customer VPC, no internet egress
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Container images + model weights (approved transfer)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">pinned versions; offline licence/activation</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Internal endpoints only; customer IdP;</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">customer-managed keys; logs stay inside</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Eval suite runs in-boundary before promotion</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Customer VPC, no internet egress
 +------------------------------------------------------+
 | Container images + model weights (approved transfer) |
 | pinned versions; offline licence/activation          |
@@ -188,7 +208,20 @@
 | Eval suite runs in-boundary before promotion         |
 +------------------------------------------------------+
 Updates: staged releases with rollback
-Support: customer-reviewed diagnostic bundles + runbooks</code></pre>
+Support: customer-reviewed diagnostic bundles + runbooks</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>No-egress deployment inverts the usual SaaS assumptions: identity, keys, logs, model artefacts, licence checks, and even error reporting must all resolve inside the customer's boundary. Start by enumerating every outbound call a normal build makes — package registries, model downloads, telemetry, crash reporting, time synchronisation, certificate revocation — because each one needs an internal substitute or an explicit removal. Artefacts arrive through an approved transfer channel as signed, pinned bundles: container images, model weights, configuration schemas, and an eval suite that runs in-boundary before promotion. Verify signatures and hashes on import, since the transfer path is now part of your supply chain.</p>
+<p>Update risk can be modelled like any release. If a release has defect probability \(q\) and blast radius \(B\) measured in affected requests before detection, expected harm is \(qB\), and staged rollout shrinks \(B\) by exposing a small cohort first. Detection time inside an air gap depends on customer-visible dashboards and agreed diagnostic bundles, not your telemetry pipeline, so mean time to detect is a negotiated operational property:</p>
+<div class="math-display">\[E[\text{harm}]=q \times r_{\text{traffic}} \times T_{\text{detect}} \times f_{\text{exposed}}\]</div>
+<p>where \(f_{\text{exposed}}\) is the canary fraction. Halving the canary or halving detection time halves expected harm; that derivation justifies investing in in-boundary evals and customer-run health checks before arguing about release frequency. Rollback must be a first-class, rehearsed operation with the previous bundle retained locally, because you cannot re-download it during an incident. Capacity planning also changes: GPU or CPU quotas are the customer's, so load testing and graceful degradation under quota exhaustion belong in acceptance criteria.</p>
+<p><strong>Second worked example (hypothetical).</strong> Imagine, hypothetically, a model bundle of 38 GB transferred through a customer-approved channel throttled to 50 Mbps. Transfer time is \(38\times8/0.05=6{,}080\) seconds, about 101 minutes, before verification and staging. If releases are weekly, that is manageable; if a security patch must land within 4 hours, transfer plus eval plus canary must fit the window with margin. Suppose delta updates shrink the bundle to 6 GB, cutting transfer to about 16 minutes, but building delta tooling costs 4 engineer-weeks hypothetically. Break-even: if each emergency release without deltas risks missing the patch window and incurring a ₹5,00,000 service credit, and emergencies occur twice yearly with 40% miss probability, expected yearly saving is \(2\times0.4\times500{,}000=₹4{,}00{,}000\). Against a ₹6,00,000 build cost, payback is about 1.5 years — worthwhile only if the contract term and patch obligations actually span that long.</p>
+<p><strong>Edge cases and probes.</strong> Licence expiry inside an air gap must degrade gracefully with advance warnings, never brick a production clinical or financial workflow at midnight. Clock skew breaks token validation; specify the customer's time source and tolerance. If the customer forbids vendor access entirely, support runs on runbooks, reproducible diagnostic bundles they review before sending, and joint screen-share sessions they initiate. Interviewers may probe model quality drift without telemetry: scheduled in-boundary evals on customer-held golden sets, with aggregate scores exported only by customer action. If a dependency has a critical CVE, your patch path is a new signed bundle, so vulnerability scanning must happen before transfer, not after.</p>
+<p><strong>Decision rules.</strong> If any component attempts an unapproved outbound connection in testing, then block release until that call is removed or given an internal endpoint. If canary error rate exceeds the pre-agreed threshold for 15 minutes, then roll back automatically to the retained bundle without waiting for vendor approval. If bundle transfer plus verification exceeds half the patch window, then require delta updates or pre-staged artefacts. If eval scores inside the boundary fall below the ship bar on any critical slice, then do not promote, even if the same build passed in your cloud. If diagnostic data cannot leave, then agree the exact bundle contents and review owner before go-live, not during the first incident.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-vpc.html">AWS Documentation — Virtual private clouds for your EC2 instances</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/security/">Kubernetes Documentation — Security</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -228,7 +261,7 @@ Support: customer-reviewed diagnostic bundles + runbooks</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is air-gap discipline: models, updates, telemetry. I would start by packaging: container images + model weights via approved transfer, pinned versions, offline licence/activation. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0119-hospital-patient-and-resource-tracker.html'>&larr; Hospital patient and resource tracker</a><a class='next' href='0121-air-gapped-regulated-deployment.html'>Air-gapped / regulated deployment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Supply-chain tracker, source changes mid-interview · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="supply-chain-tracker-source-changes-mid-interview">Supply-chain tracker, source changes mid-interview</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Supply-chain tracker, source changes mid-interview</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,541 words · ~8 min read</div><article><h1 id="supply-chain-tracker-source-changes-mid-interview">Supply-chain tracker, source changes mid-interview</h1>
 <blockquote>Category: Decomposition · Difficulty: medium · Company: Palantir · Status: single report · Sourcename: TechPrep — Palantir decomposition round guide</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Live API ----+                    Daily batch file ----+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Live API</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">Daily batch file</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Source adapter (swap changes adapter, not core)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Idempotent event ingestion: shipment | leg | location | ETA</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">late/duplicate/out-of-order events reconciled; backfill</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">Tracker core</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">ops view | customer view | exceptions</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Batch reality in UI: freshness labels, wider ETA uncertainty,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">exception detection on stale data</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Live API ----+                    Daily batch file ----+
              v                                          v
         Source adapter (swap changes adapter, not core)
                         |
@@ -192,7 +224,20 @@ Tracker core --&gt; ops view | customer view | exceptions
                         |
                         v
 Batch reality in UI: freshness labels, wider ETA uncertainty,
-exception detection on stale data</code></pre>
+exception detection on stale data</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The source swap is really a change in the information process, and the design must make that visible rather than pretending the tracker is unchanged. Separate three clocks for every shipment: event time when something physically happened, ingestion time when you learned it, and display time when a user acts. A live API keeps ingestion lag near minutes; a daily batch makes data age \(A\) roughly uniform between the batch cut-off and 24 hours later, so expected staleness is about 12 hours plus processing delay. ETA uncertainty must widen accordingly. If transit-time variance is \(\sigma_{\text{transit}}^2\) and staleness adds independent variance \(\sigma_{\text{stale}}^2\), then:</p>
+<div class="math-display">\[\sigma_{\text{ETA}}^2=\sigma_{\text{transit}}^2+\sigma_{\text{stale}}^2,\qquad E[A]\approx\frac{\Delta_{\text{batch}}}{2}+T_{\text{process}}\]</div>
+<p>Showing a point ETA computed from day-old positions without that widened interval is a correctness bug, not a cosmetic issue. The adapter pattern protects the core: both sources emit the same canonical events — shipment, leg, location, status, event time, source sequence — into an idempotent store keyed by a deterministic event identity. Replaying a batch file, receiving duplicates, or backfilling a missed day must converge to the same state. Order events by event time with source sequence as tie-breaker, keep superseded records for audit, and never let a late-arriving older event overwrite a newer status without a reconciliation rule.</p>
+<p>Exception detection also changes character. With live data you alert on movement anomalies; with batch data you alert on absence — a shipment that should have produced a scan in yesterday's file but did not — and every alert must carry its data-as-of timestamp.</p>
+<p><strong>Second worked example (hypothetical).</strong> Imagine, hypothetically, 38,000 active shipments and a batch arriving at 02:00 covering the prior day. Average staleness at the 10:00 operations review is about 20 hours for events just after cut-off, versus 15 minutes under the old API. Suppose each stale-driven false exception costs 6 minutes of operator time and the batch creates 900 false exceptions daily, costing \(900\times6/60=90\) operator-hours. Adding freshness labels, absence-based rules, and widened ETA bands costs 5 engineer-weeks hypothetically and cuts false exceptions by 70%, saving 63 hours daily. Break-even against a loaded operator cost of ₹600 per hour: daily saving is \(63\times600=₹37{,}800\), so a ₹6,00,000 build pays back in about \(600{,}000/37{,}800\approx15.9\) days. Sensitivity: if false exceptions are only 200 daily, payback stretches beyond 70 days and a cheaper labelling-only fix wins.</p>
+<p><strong>Edge cases and probes.</strong> If the batch file silently drops a carrier, row-count and checksum reconciliation against a manifest must fail loudly before users trust the board. Time zones and daylight-saving transitions corrupt naive timestamps; store UTC with the source's local offset preserved. A shipment splitting into multiple legs, or merging into a consolidated load, breaks one-row-per-shipment models — model legs and parent-child relationships from the start. Interviewers may ask how customers see the change: freshness badges, “last updated” per shipment, and ETA ranges instead of false minute-level promises. If the API returns later, the same canonical events let you run both sources and reconcile discrepancies during cutover.</p>
+<p><strong>Decision rules.</strong> If data age exceeds the decision window for an exception type, then suppress that alert or relabel it as a data-quality alert. If duplicate or out-of-order events exceed 1% of a batch, then quarantine the file and notify the provider before publishing. If ETA interval width exceeds the customer's planning tolerance, then show the range and the reason, never a single time. If a source cannot supply event time distinct from file time, then treat all its statuses as lower confidence in ranking and display. If backfill changes a status a customer already acted on, then emit a correction event with an audit trail rather than silently rewriting history.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.gs1.org/standards/epcis">GS1 — EPCIS and CBV standards</a></li>
+<li><a href="https://kafka.apache.org/documentation/">Apache Kafka Documentation</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -232,7 +277,7 @@ exception detection on stale data</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is design for source volatility. I would start by entities: shipment, leg, location events, ETA; users: ops, customers, exception handlers. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0117-track-disease-spread-via-contact-network.html'>&larr; Track disease spread via contact network</a><a class='next' href='0119-hospital-patient-and-resource-tracker.html'>Hospital patient and resource tracker &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

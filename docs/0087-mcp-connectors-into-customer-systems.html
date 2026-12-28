@@ -4,6 +4,9 @@
 <title>MCP connectors into customer systems · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-connectors-into-customer-systems">MCP connectors into customer systems</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>MCP connectors into customer systems</span></nav><div class='page-meta'>Forward Deployed PM · 1,638 words · ~8 min read</div><article><h1 id="mcp-connectors-into-customer-systems">MCP connectors into customer systems</h1>
 <blockquote>Category: Agents / integration · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Customer internal tools (inventory by read/write + sensitivity)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Customer internal tools (inventory by read/write + sensitivity)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">MCP connectors: start read-only; writes behind approval</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Agent acts as the user: delegated auth, scoped tokens</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">per-tool allowlist | rate limits | full audit log</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Sandbox tenant tests + negative permission tests</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">tool outputs = untrusted data (injection risk)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Roll out per team; dashboards; kill switch per connector</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Customer internal tools (inventory by read/write + sensitivity)
                         |
                         v
 MCP connectors: start read-only; writes behind approval
@@ -193,7 +219,20 @@ Sandbox tenant tests + negative permission tests
 tool outputs = untrusted data (injection risk)
                         |
                         v
-Roll out per team; dashboards; kill switch per connector</code></pre>
+Roll out per team; dashboards; kill switch per connector</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An MCP connector converts model output into privileged action, so risk scales with the tool's blast radius, not with how friendly the demo feels. Score each tool by expected loss: \(L = q \cdot s \cdot v\), where \(q\) is the probability per period that the agent invokes it wrongly or is manipulated into invoking it, \(s\) the scope of records or systems reachable with the granted credential, and \(v\) the value or harm per affected record. Read-only tools still carry exfiltration risk through \(s\): a search tool over all tickets can leak salary or legal data into a summary even though it never writes. Delegated identity shrinks \(s\) to what the requesting user could already see, which is the single strongest control; a shared service account maximises \(s\) and destroys per-user audit. Prompt injection via tool outputs raises \(q\), because retrieved tickets, documents, and web pages are untrusted input that can contain instructions; treat tool results as data, enforce allowlists outside the model, and require human approval where \(v\) is irreversible — payments, deletions, external messages, permission changes.</p>
+<div class="math-display">\[L_{\text{tool}} = q \cdot s \cdot v, \qquad L_{\text{portfolio}} = \sum_{\text{tools}} L_{\text{tool}} \;\; \text{only if failures are independent}\]</div>
+<p>That independence caveat matters: one compromised credential or one injection that chains tools correlates losses, so portfolio risk is worse than the sum suggests.</p>
+<p><strong>Hypothetical sensitivity (invented numbers, distinct from the example above).</strong> Suppose a ticket-update tool is called 20,000 times monthly, wrong-write probability \(q=0.002\) per call, and each wrong write costs ₹3,500 in correction and customer impact. Expected monthly loss is \(20{,}000 \times 0.002 \times 3{,}500 =\) ₹1.4 lakh. Adding approval for status changes to closed adds 40 seconds of human time at ₹12/second on 15% of calls: \(20{,}000 \times 0.15 \times 40 \times 12 =\) ₹14.4 lakh monthly — far more than the loss it prevents unless approval cuts \(q\) dramatically. Break-even: approval pays only if it prevents ₹14.4 lakh of harm, requiring per-incident cost above \(14{,}40{,}000/(20{,}000 \times 0.002)=\) ₹36,000. So approve selectively: irreversible or high-value writes get human gates; routine reversible writes get validation, idempotency keys, and undo. Sensitivity flips for a payments tool where \(v\) is ₹2 lakh per error — there, approval is obviously cheap.</p>
+<p>Edge cases interviewers probe: tool descriptions themselves can be poisoned by a malicious or compromised MCP server, so pin server versions and review description changes like code; OAuth tokens must be audience-scoped per server, never forwarded downstream; rate limits protect the customer's system from agent loops, and circuit breakers stop retry storms; audit logs need user, tool, arguments hash, and result, retained per the customer's policy; a connector that works in sandbox may hit different permission models in production, so negative tests — user without access must get nothing — are release gates, not nice-to-haves.</p>
+<p>Design tool schemas as a safety surface: narrow parameters with enums instead of free text where possible, server-side validation that rejects out-of-range amounts or record counts regardless of what the model requests, and dry-run modes that return a preview diff before any write commits. Scope OAuth grants per tool rather than per server, so revoking one dangerous capability does not break harmless reads. During rollout, review a daily sample of tool calls with the customer's security contact for the first fortnight; that shared scrutiny catches misuse patterns and builds the trust needed to expand scope later.</p>
+<p>Decision rules: if a tool writes externally or moves money, then require approval and idempotency before any pilot; if delegated user identity is unavailable, then restrict the connector to read-only, low-sensitivity data or do not ship; if negative permission tests fail even once, then block rollout for that connector; if tool error rate exceeds \(5\%\) in a team pilot, then disable that connector via kill switch and debug offline; if a new tool's expected loss \(L\) exceeds the workflow's monthly value, then narrow its scope until the inequality reverses.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18">Model Context Protocol specification (2025-06-18)</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9700">RFC 9700: OAuth 2.0 Security Best Current Practice</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -233,7 +272,7 @@ Roll out per team; dashboards; kill switch per connector</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is tool access = privilege; scope it like an employee. I would start by inventory tools by read/write and data sensitivity; start read-only, writes behind approval. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0086-per-account-golden-eval-set.html'>&larr; Per-account golden eval set</a><a class='next' href='0088-vpc-on-prem-deployment-trade-offs.html'>VPC / on-prem deployment trade-offs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

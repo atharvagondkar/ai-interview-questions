@@ -4,6 +4,9 @@
 <title>MCP tool server design · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-tool-server-design">MCP tool server design</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>MCP tool server design</span></nav><div class='page-meta'>AI Engineering · 1,732 words · ~9 min read</div><article><h1 id="mcp-tool-server-design">MCP tool server design</h1>
 <blockquote>Category: Agents / MCP · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Agent -&gt; MCP client -&gt; [MCP server: narrow, typed,
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">Agent</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP client</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">[MCP server: narrow, typed,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">descriptive tool schemas]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Delegated user identity + per-tool scopes</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Server enforces permissions, never trusts</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">model claims; audit log every call</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Internal tools / systems</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Writes idempotent (keys); errors model can act on</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Versioning: compatible evolution, contract tests</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">Safety: rate limits, output caps, injection tests</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Agent -&gt; MCP client -&gt; [MCP server: narrow, typed,
                         descriptive tool schemas]
                               |
         Delegated user identity + per-tool scopes
@@ -190,7 +228,18 @@
                     Internal tools / systems
 Writes idempotent (keys); errors model can act on
 Versioning: compatible evolution, contract tests
-Safety: rate limits, output caps, injection tests</code></pre>
+Safety: rate limits, output caps, injection tests</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>MCP separates three roles — host (the application), client (one per server connection), and server (exposing tools, resources, prompts) — speaking JSON-RPC 2.0 over stdio for local servers or streamable HTTP for remote ones. The mechanics that matter for design: the client discovers tools via <code>tools/list</code>, each tool carrying a name, description, and JSON Schema <code>inputSchema</code> (plus optional <code>outputSchema</code> and annotations such as read-only/destructive hints); the model selects a tool, the host issues <code>tools/call</code>, and results return as content blocks, with tool-level errors flagged <code>isError</code> so the model can react, distinct from protocol errors. Two derivations follow. First, schema surface is attack and error surface: every tool description is prompt text the model reads on every request, so schema overhead per call is</p>
+<p><span class="math-display">\[N \times d\ \text{input tokens}\]</span> and dilute selection accuracy as similar tools compete. Keeping 40 tools of 150 tokens each burns 6,000 tokens per turn before the user speaks; tool selection errors rise measurably once overlapping tools exceed what descriptions can disambiguate. Hence narrow, few, verb-noun tools with enums instead of free strings — the schema is a constrained-decoding-like prior over arguments. Second, authorisation cannot ride on the model's say-so: the server must authenticate the <em>delegated user identity</em> (OAuth bearer token for remote servers, OS-level trust for local stdio) and enforce per-tool scopes server-side, because a prompt-injected model will happily claim any identity. Annotations like <code>readOnlyHint</code> are hints from the server, explicitly untrusted unless the server is; the host's consent policy and the server's scope check are the enforcement points. Tool output is untrusted input to the model — a tool returning web content or ticket text is an indirect-injection channel — so label provenance, cap output size, and strip instruction-like content where feasible.</p>
+<p><strong>Hypothetical worked example.</strong> Internal tools: search tickets, get ticket, update ticket, refund payment, export data. Suppose the agent makes 8 tool calls per task and the server exposes all 40 company tools at ~150 schema tokens each: schema overhead \(= 6{,}000\) tokens/turn \(\times\) 8 turns \(= 48{,}000\) input tokens per task, likely exceeding the actual work tokens. Scoping per task type to 6 relevant tools cuts this to \(900 \times 8 = 7{,}200\), an 85% reduction, and typically improves selection accuracy as a side effect — the crossover is stark enough that dynamic tool filtering (retrieve top-\(k\) tools by task embedding) pays for itself once the catalogue exceeds ~15 tools. Safety sizing: if refund is capped at USD 500 per call by server-side policy and rate-limited to 5/hour/user, worst-case injected-refund exposure is bounded at USD 2,500/hour/user regardless of model behaviour; without server caps, exposure is whatever the payment API allows. That bound — computed from server policy alone, assuming a fully compromised model — is the number to present to security reviewers.</p>
+<p><strong>Edge cases and probes.</strong> Versioning: adding optional fields is backward-compatible; renaming a tool or tightening an enum breaks recorded traces and fine-tuned behaviour, so version tools (<code>refund_payment_v2</code>), run contract tests replaying recorded agent traces against new schemas, and deprecate with overlap windows. Error design: "invalid status: use one of open/pending/closed" lets the model self-correct in one step; a bare 400 causes retry loops — errors are part of the API for a model consumer. Idempotency: write tools accept an idempotency key the host generates per intended action, so model retries and transport retries do not double-refund. Confused deputy: the server must not use its own broad service credentials to fetch data the delegating user cannot see; propagate user identity to downstream ACL checks. Local stdio servers run with the user's full OS privileges — installing an untrusted MCP server is running untrusted code, so allowlist and sandbox. Output caps: a <code>search</code> tool returning 200 full documents blows context and cost; return ranked snippets with ids and a <code>get</code> tool for detail, paginating by cursor.</p>
+<p><strong>Decision rules.</strong> Expose the smallest tool set per task; if catalogue exceeds ~15 tools, implement retrieval-based tool filtering and measure selection accuracy on a trace suite. Every write tool: server-side scope check, amount/rate caps, idempotency key, audit log with user, tool, args hash, and result — no exceptions for "internal only". Treat all tool output as untrusted: size-cap (e.g. 8k tokens), provenance-label, and include injection payloads in tool results in your eval suite. Gate schema changes on contract tests over recorded traces; any breaking change ships as a new tool version with a deprecation date. Require human consent in the host for destructive-annotated tools above a value threshold, with the threshold set by worst-case exposure maths, not vibes.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Model Context Protocol specification, Tools: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content</li>
+<li>OWASP, Top 10 for Large Language Model Applications: https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -230,7 +279,7 @@ Safety: rate limits, output caps, injection tests</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is tools as a product API for models. I would start by tool schemas: narrow, typed, descriptive; error messages the model can act on; idempotent writes with keys. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0054-vllm-serving-design.html'>&larr; vLLM serving design</a><a class='next' href='0056-a2a-multi-agent-orchestration.html'>A2A multi-agent orchestration &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

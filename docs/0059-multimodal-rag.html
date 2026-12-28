@@ -4,6 +4,9 @@
 <title>Multimodal RAG · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multimodal-rag">Multimodal RAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Multimodal RAG</span></nav><div class='page-meta'>AI Engineering · 1,736 words · ~9 min read</div><article><h1 id="multimodal-rag">Multimodal RAG</h1>
 <blockquote>Category: Multimodal / RAG · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>PDFs: text + tables + charts + scans
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">PDFs: text + tables + charts + scans</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Layout detection; table extraction to structured</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">form; OCR with confidence; page/region provenance]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Index: text chunks + table summaries + image embeddings</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">Hybrid retrieval</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">cross-encoder rerank</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Answer cites page/region; table numbers exact,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">chart values flagged as read-off estimates</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Eval slices: table/chart questions, by document type</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>PDFs: text + tables + charts + scans
         |
         v
 [Layout detection; table extraction to structured
@@ -194,7 +226,19 @@ Hybrid retrieval -&gt; cross-encoder rerank
         v
 Answer cites page/region; table numbers exact,
 chart values flagged as read-off estimates
-Eval slices: table/chart questions, by document type</code></pre>
+Eval slices: table/chart questions, by document type</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multimodal RAG fails at ingestion more than at retrieval: a table flattened into prose loses row/column structure, a chart reduced to alt-text loses values, and OCR errors silently corrupt numbers that answers then quote with confidence. The design response is to index multiple representations of the same region — extracted text, structured table (markdown/JSON with headers), a generated caption/summary, and a visual embedding of the page or region image — each carrying provenance (document, page, bounding box) so answers can cite and users can verify. Retrieval fuses signals: dense text embeddings, BM25 for exact terms/numbers, and visual embeddings for layout-heavy pages, combined by reciprocal rank fusion with \(k \approx 60\):</p>
+<div class="math-display">\[\text{score}(d) = \sum_i 1/(k + \text{rank}_i(d))\]</div>
+<p>which is robust because it uses ranks rather than incomparable raw scores. A cross-encoder reranker over the fused top-50 then optimises precision at the top, where the generator actually reads. Chunking must respect layout: split on headings and table boundaries, keep table headers attached to row chunks (a row without headers is meaningless), and overlap sparingly. The grounding rule differs by modality: numbers from extracted tables can be quoted exactly with citation; values read off chart axes are estimates and must be flagged as such, with axis scale noted; scanned-page OCR below a confidence threshold should route to a vision model reading the region image rather than trusting corrupted text. Late-interaction visual retrievers (ColPali-style) embed page images directly and score by MaxSim over patch embeddings, \(\sum_i \max_j \text{sim}(q_i, d_j)\), skipping OCR entirely — strong on layout, but storage-heavy since each page keeps hundreds of patch vectors instead of one.</p>
+<p><strong>Hypothetical worked example.</strong> Corpus: 50,000 PDFs averaging 10 pages = 500,000 pages. Text-only index: ~5 chunks/page = 2.5M vectors at 1,536 dims FP16 \(\approx 2.5\text{M} \times 3\ \text{KB} = 7.5\) GB — trivial. ColPali-style multi-vector: ~1,000 patch vectors/page at 128 dims \(\approx 256\) KB/page, totalling ~128 GB before index overhead — 17× the storage, plus heavier scoring. Sensitivity: if only 15% of pages contain tables/charts/scans that text extraction mangles, a hybrid — text index for all, visual index only for flagged pages — costs \(7.5 + 0.15 \times 128 \approx 27\) GB and captures most of the quality gain; the crossover to full visual indexing comes when layout-heavy pages dominate or OCR quality is uniformly poor. Retrieval quality sizing: if recall@10 on table questions is 70% text-only vs 88% hybrid on your eval slice, and table questions are 25% of traffic, overall answerable-question rate rises by \(0.25 \times 18 = 4.5\) points — worth it if those questions carry revenue/compliance weight, not if they are rare. Ingestion cost matters too: vision-model captioning of 500k pages at a hypothetical USD 0.01/page is USD 5,000 one-off, cheap against serving, but re-ingestion on every parser upgrade must be budgeted.</p>
+<p><strong>Edge cases and probes.</strong> Merged cells, multi-page tables, and footnotes carrying units ("figures in USD millions") are where table extraction silently lies; keep the region image linked so the generator or a verifier can check the structured extraction against pixels for high-stakes numbers. Charts with dual axes, log scales, or truncated axes mislead both humans and vision models — flag chart-derived numbers as estimates with the axis noted. Scanned pages: OCR confidence per region, language detection, and handwriting each need routing rules. Permissioning: provenance must carry ACLs so retrieval filters by viewer before ranking, never after generation. Freshness: document versions must supersede chunks atomically, or answers cite a mix of v1 and v2 figures. Evaluation slices by modality are non-negotiable — a single average hides that text questions score 92% while chart questions score 55%; build the golden set with explicit table/chart/scan quotas and failure taxonomy by document type. "Just send page images to a vision LLM" works for small corpora but cost and latency scale with pages per query; retrieval still decides which pages deserve that spend.</p>
+<p><strong>Decision rules.</strong> Index text + structured tables + captions for every document; add visual embeddings for pages flagged layout-heavy or low OCR confidence, expanding only if slice evals justify storage. Fuse with RRF and rerank top-50 with a cross-encoder; tune fusion weights on the modality-sliced golden set. Quote table numbers exactly with page/region citations; label chart read-offs as estimates; abstain or escalate when OCR confidence is low and no visual fallback exists. Ship only when each modality slice meets its own recall@10 and answer-accuracy bar — no averaging away a broken chart slice. Re-run ingestion evals on parser changes; a parser upgrade is a data migration, not a library bump.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Faysse et al., ColPali: Efficient Document Retrieval with Vision Language Models: https://arxiv.org/abs/2407.01449</li>
+<li>Khattab and Zaharia, ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT: https://arxiv.org/abs/2004.12832</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -234,7 +278,7 @@ Eval slices: table/chart questions, by document type</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is layout-aware parsing and visual grounding. I would start by parsing: layout detection, table extraction to structured form, OCR with confidence, keep page/region provenance. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0058-voice-agent-latency-pipeline.html'>&larr; Voice agent latency pipeline</a><a class='next' href='0060-gpu-deployment-across-aws-gcp-azure.html'>GPU deployment across AWS/GCP/Azure &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

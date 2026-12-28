@@ -4,6 +4,9 @@
 <title>Semantic search take-home · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="semantic-search-take-home">Semantic search take-home</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Semantic search take-home</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,614 words · ~8 min read</div><article><h1 id="semantic-search-take-home">Semantic search take-home</h1>
 <blockquote>Category: Take-home / RAG · Difficulty: medium · Company: OpenAI (FDE) · Status: single report · Sourcename: OpenAI FDE reports (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Document corpus
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Document corpus</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="122" text-anchor="middle">Ingestion</text>
+<line class="dg-arrow" x1="184" y1="118" x2="232" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="122" text-anchor="middle">chunking</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="122" text-anchor="middle">embeddings</text>
+<line class="dg-arrow" x1="628" y1="118" x2="676" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="122" text-anchor="middle">vector index</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">Query</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">hybrid search (semantic + keyword)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Ranked snippets with citations; empty-result behaviour</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Eval: 30-50 hand-labelled queries</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">recall@k / MRR vs BM25 baseline; failure cases analysed</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Present: demo + metrics + next week (rerank, feedback, ACLs)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Document corpus
       |
       v
 Ingestion --&gt; chunking --&gt; embeddings --&gt; vector index
@@ -194,7 +232,19 @@ Eval: 30-50 hand-labelled queries
 recall@k / MRR vs BM25 baseline; failure cases analysed
       |
       v
-Present: demo + metrics + next week (rerank, feedback, ACLs)</code></pre>
+Present: demo + metrics + next week (rerank, feedback, ACLs)</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A strong take-home shows you understand why each component exists. Embeddings place query and chunk in a shared vector space where cosine similarity, \(\cos\theta = (q\cdot d)/(\lVert q\rVert\lVert d\rVert)\), proxies semantic relatedness; with normalised vectors this reduces to a dot product, which is what makes approximate nearest-neighbour indexes fast. Lexical BM25 scores term matches with saturation and length normalisation:</p>
+<div class="math-display">\[\text{BM25}(q,d)=\sum_{t\in q} \text{IDF}(t)\,\frac{f(t,d)(k_1+1)}{f(t,d)+k_1\left(1-b+b\frac{|d|}{\text{avgdl}}\right)}\]</div>
+<p>The two fail differently: embeddings miss exact identifiers, rare names and negation; BM25 misses paraphrase. Hybrid retrieval with reciprocal rank fusion, \(\text{RRF}(d)=\sum_{\text{rankers}} 1/(60+\text{rank}(d))\), combines them without needing comparable score scales — a detail worth naming because naive score averaging is a common take-home bug. Chunking is a bias–variance trade: chunks that are too small lose the context that disambiguates them (a pronoun, a table header), chunks that are too large dilute the embedding across topics and waste the reader's attention; overlap and attaching document title/section metadata to each chunk are cheap mitigations. Evaluation needs the same rigour: recall@\(k\) asks whether the right chunk is retrieved at all, MRR rewards ranking it first, and nDCG handles graded relevance. With only \(40\) labelled queries, a recall@10 difference of \(0.80\) versus \(0.85\) is two queries — report a confidence interval or bootstrap, and slice failures by type (exact-match, paraphrase, multi-hop, no-answer) rather than quoting one average. Approximate indexes add their own recall ceiling: measure ANN recall against brute-force exact search on a sample, or you cannot tell index error from model error.</p>
+<p><strong>Hypothetical worked example (invented figures).</strong> Corpus: \(120{,}000\) support documents chunked into \(480{,}000\) chunks; traffic \(25{,}000\) queries/day. BM25 alone: recall@10 \(=0.71\) on your labelled set. Dense alone: \(0.78\). Hybrid RRF: \(0.84\). Adding a cross-encoder reranker over the top \(50\) lifts nDCG@10 from \(0.62\) to \(0.69\) but adds \(180\) ms p50 latency and, at a hypothetical $$0.0009$ per reranked query, costs $25{,}000\times0.0009=$22.50$/day, about $$8{,}200$/year. Is it worth it? Suppose each query that ends in a successful self-serve resolution saves $$4.10$ of support handling, and the reranker's ranking improvement converts an extra $1.1\%$ of queries to resolutions: $275\(extra resolutions/day\)\times$4.10=$1{,}127.50$/day of value against $$22.50$ cost — overwhelmingly worth it. Break-even conversion lift is tiny: $$22.50/(25{,}000\times4.10)=0.022\%$, i.e. about $6$ extra resolutions per day. The real constraint is latency, not money: if the product's p95 budget is $800$ ms and retrieval plus generation already consume $650$ ms, the reranker's $180\(ms p50 (say\)320$ ms p95) breaks the budget, so the decision becomes reranking top $20\(instead of\)50$, or a smaller reranker. Sensitivity: at $2{,}500\(queries/day instead of\)25{,}000$, annual reranker cost falls to about $$820$ and break-even is under one extra resolution per day — cost arguments against reranking rarely survive arithmetic; latency and operational complexity are the honest objections.</p>
+<p>Probes: "Your demo query worked; what breaks?" Show your failure slice table unprompted — interviewers trust candidates who bring their own bad examples. "Why not embed whole documents?" Dilution plus context-window cost at answer time; demonstrate with an ablation if time permits. "Documents update hourly." Incremental indexing, deletion handling and stale-chunk eviction; a take-home that only does batch ingestion should say so. "Some documents are permission-restricted." Filter by ACL at retrieval time, not after generation, or snippets leak. "No relevant document exists." A calibrated no-answer path beats returning the least-bad chunk with confidence.</p>
+<p>Decision rules: if hybrid recall@10 does not beat the better single ranker by at least \(3\) points on labelled queries, then simplify and debug fusion before adding components; if exact-identifier queries exceed roughly \(15\%\) of traffic, then BM25 (or a keyword boost) is mandatory regardless of embedding quality; if reranker p95 latency pushes total p95 over budget, then cut rerank depth before cutting the reranker entirely; if labelled queries number under \(30\), then present metrics as directional with intervals, and spend remaining time on failure analysis instead of chasing another point of recall.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Thakur et al., BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models: https://arxiv.org/abs/2104.08663</li>
+<li>BEIR benchmark code and datasets (UKP Lab): https://github.com/UKPLab/beir</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +284,7 @@ Present: demo + metrics + next week (rerank, feedback, ACLs)</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is working slice + honest eval beats feature sprawl. I would start by scope: ingestion, chunking, embeddings, hybrid search, simple UI/API; document choices and cuts. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0102-infection-spread-grid-simulation.html'>&larr; Infection-spread grid simulation</a><a class='next' href='0104-when-is-rag-the-wrong-tool.html'>When is RAG the wrong tool? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

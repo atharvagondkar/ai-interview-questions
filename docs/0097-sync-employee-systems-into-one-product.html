@@ -4,6 +4,9 @@
 <title>Sync employee systems into one product · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sync-employee-systems-into-one-product">Sync employee systems into one product</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Sync employee systems into one product</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,645 words · ~8 min read</div><article><h1 id="sync-employee-systems-into-one-product">Sync employee systems into one product</h1>
 <blockquote>Category: Decomposition · Difficulty: medium · Company: Palantir · Status: single report · Sourcename: Open-FDE — FDE interview question bank</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>HR system ----+   IT system ----+   Project system ----+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">HR system</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">IT system</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">Project system</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Source adapters: CDC or batch per source</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Identity resolution: employee ID mapping across systems</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">conflict rules + survivorship decided per field</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Schema-drift handling + data-quality checks + lineage</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">MVP: read-only unified profile + search (one dept pilot)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Write-back later, only with field ownership rules</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>HR system ----+   IT system ----+   Project system ----+
               |                 |                     |
               v                 v                     v
         Source adapters: CDC or batch per source
@@ -193,7 +225,19 @@ Schema-drift handling + data-quality checks + lineage
                         |
                         v
 MVP: read-only unified profile + search (one dept pilot)
-Write-back later, only with field ownership rules</code></pre>
+Write-back later, only with field ownership rules</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Identity resolution is a classification problem disguised as plumbing. For a candidate pair of records from, say, HR and IT, each compared field \(i\) (surname, date of birth, manager, location) either agrees or disagrees. In the Fellegi–Sunter formulation, let \(m_i\) be the probability field \(i\) agrees given the pair is truly the same person, and \(u_i\) the probability it agrees given two different people. Assuming fields are conditionally independent, the log-likelihood-ratio weight is additive:</p>
+<div class="math-display">\[W = \sum_i \left[ a_i \log_2\frac{m_i}{u_i} + (1-a_i)\log_2\frac{1-m_i}{1-u_i} \right]\]</div>
+<p>where \(a_i=1\) on agreement. This derivation explains intuitions candidates often assert without proof: agreement on date of birth is strong evidence because \(u_i\) is tiny (roughly \(1/15000\) across a working-age span), whereas agreement on office city is weak because \(u_i\) may be \(0.4\). It also shows why a shared corporate email prefix derived from a common name must not be double-counted with the name itself — the independence assumption fails, so correlated fields need joint weights or one must be dropped. Blocking (only comparing pairs sharing, e.g., a birth year or surname key) is what makes this tractable: \(50{,}000\) records imply about \(1.25\times10^9\) naive pairs, but blocks of average size \(20\) cut comparisons by roughly three orders of magnitude, at the price of missing any true pair whose blocking key itself contains a typo, which is why two overlapping blocking passes are standard. Survivorship is a separate, per-field decision: HR owns legal name and employment status, IT owns account state and last logon, the project system owns allocations. A single "most recent wins" rule silently lets a stale project roster resurrect a terminated employee, so freshness must be judged against each source's own change-data-capture lag, and deletions need tombstones that propagate faster than ordinary updates.</p>
+<p><strong>Hypothetical worked example (all figures invented for illustration).</strong> Suppose \(52{,}000\) HR records, \(41{,}000\) IT accounts and \(38{,}000\) project profiles. Deterministic matching on employee ID links \(88\%\); probabilistic matching above a high threshold links another \(9\%\); \(3\%\) (about \(1{,}560\) people) fall into a steward queue. At \(12\) minutes per review and a loaded cost of $$60$/hour, clearing that queue once costs $1{,}560 \times 0.2 \times 60 = $18{,}720$. Now the break-even for lowering the auto-match threshold: assume each false merge (two people fused into one profile, with access consequences) costs $$4{,}000$ in investigation and remediation, while each avoided manual review saves $$12$. Auto-matching a marginal pair with true-match probability $p$ is worthwhile only when $(1-p)\times 4000 &lt; 12\(, i.e.\)p &gt; 0.997$. That arithmetic, not a round-number similarity score, should set the threshold — and it implies the queue is a feature, not a failure. Sensitivity: if false-merge cost were only $$400$ (read-only directory, no access provisioning), the break-even drops to $p&gt;0.97$, and far more aggressive automation is rational.</p>
+<p>Edge cases interviewers probe: "What about rehires and contractors converting to employees?" — answer with a persistent person ID distinct from any employment-episode ID, so history survives status changes. "Two employees share a name and birthdate?" — that is exactly the \(u_i\) calculation; require a third discriminator before auto-merging. "HR is down for a week?" — serve last-known state with visible staleness timestamps, but never let the unified view claim someone is active based on a source older than its freshness SLA. "Who can see salary-adjacent fields?" — field-level authorisation enforced in the serving layer, because a unified profile concentrates exactly the data each source kept separate.</p>
+<p>Decision rules: if a field has a named owning system, then that system wins regardless of recency elsewhere; if match probability is below \(0.997\) for access-bearing merges (or below your derived break-even), then route to a human steward rather than guessing; if a source's CDC lag exceeds its SLA (say \(15\) minutes for terminations, \(24\) hours for org-chart fields), then mark affected profiles stale instead of silently serving them; if write-back is requested before field ownership is signed off by each system owner, then refuse and ship read-only, because write-back without ownership creates sync loops.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>IETF, RFC 7644, System for Cross-domain Identity Management (SCIM) Protocol: https://www.rfc-editor.org/info/rfc7644</li>
+<li>Microsoft Learn, Understand how Application Provisioning in Microsoft Entra ID works: https://learn.microsoft.com/nb-no/entra/identity/app-provisioning/how-provisioning-works</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -233,7 +277,7 @@ Write-back later, only with field ownership rules</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is identity resolution and source-of-truth decisions. I would start by clarify users/decisions: who looks up what, how often, what breaks today (onboarding, access, org charts). I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0032-ai-feature-cannibalises-the-core-metric.html'>&larr; AI feature cannibalises the core metric</a><a class='next' href='0098-taxi-trip-data-product-for-drivers.html'>Taxi-trip data product for drivers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

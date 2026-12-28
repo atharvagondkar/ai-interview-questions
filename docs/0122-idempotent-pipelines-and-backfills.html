@@ -4,6 +4,9 @@
 <title>Idempotent pipelines and backfills · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="idempotent-pipelines-and-backfills">Idempotent pipelines and backfills</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Idempotent pipelines and backfills</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,569 words · ~8 min read</div><article><h1 id="idempotent-pipelines-and-backfills">Idempotent pipelines and backfills</h1>
 <blockquote>Category: Data engineering · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Raw zone (replayable) --&gt; versioned transforms
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Raw zone (replayable)</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">versioned transforms</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Idempotency keys + upserts event-time vs processing-time</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">watermarks set the late-data policy</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Quality gates: schema contracts, row-count/duplicate checks</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">failures quarantined with alerting</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="458" text-anchor="middle">Shadow tables</text>
+<line class="dg-arrow" x1="258" y1="454" x2="306" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">atomic swap</text>
+<line class="dg-arrow" x1="554" y1="454" x2="602" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="458" text-anchor="middle">AI features</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">lineage records which data version produced which answer</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Raw zone (replayable) --&gt; versioned transforms
         |                          |
         v                          v
 Idempotency keys + upserts   event-time vs processing-time
@@ -191,7 +226,20 @@ failures quarantined with alerting
         |
         v
 Shadow tables --&gt; atomic swap --&gt; AI features
-lineage records which data version produced which answer</code></pre>
+lineage records which data version produced which answer</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Exactly-once is a property of effects, not deliveries.</strong> Networks deliver at-least-once once retries exist, so the pipeline must make re-applying an event harmless. Formally, if \(f(s,e)\) is the state transition for event \(e\), idempotence demands \(f(f(s,e),e)=f(s,e)\) for every reachable state \(s\). An upsert keyed by a stable idempotency key \(k(e)\) achieves this only if the key identifies the business event, not the delivery attempt — a UUID minted per retry defeats the entire design. Watermarks add the time dimension: with partition progress \(p_i\) and allowed lateness \(\ell\), the watermark is</p>
+<div class="math-display">\[W = \min_i p_i - \ell\]</div>
+<p>and any event with event-time below \(W\) is late by policy, routed to a side output or a correction stream rather than silently dropped or silently rewriting history. Dedupe state also has a cost derivation: retaining keys for \(D\) days at \(N\) events per day and \(m\) bytes per key costs \(N \cdot D \cdot m\) bytes, and \(D\) must exceed the maximum plausible retry-plus-backfill horizon or duplicates resurrect after expiry. Backfills are then just replays through the same \(f\), landing in a shadow table whose row counts, checksums and feature distributions are diffed before an atomic swap; downstream AI features record the snapshot id so any answer can be traced to the data version that produced it.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Suppose 2.4 million events per day, a measured duplicate rate of 0.8% under retry storms, and each corrupted feature row costing ₹35 in downstream rework, refunds or manual review. Expected daily damage without dedupe is \(2{,}400{,}000 \times 0.008 \times 35 = ₹672{,}000\). Suppose the dedupe store plus shadow-table backfill machinery costs ₹9,000 per day all-in. Break-even duplicate rate is \(9{,}000/(2{,}400{,}000\times35) \approx 0.011\%\) — roughly one duplicate in 9,300 events. Sensitivity: even if corruption cost is only ₹2 per row, break-even is \(9{,}000/4{,}800{,}000 \approx 0.19\%\), still below the observed 0.8%, so the machinery pays. It stops paying only when duplicates are rarer than about 0.01% <em>and</em> cheap, which is exactly the measurement to demand before descoping.</p>
+<p><strong>Probes interviewers add.</strong> "Same key, different payload — now what?" Answer: store a payload hash beside the key; a hash mismatch is a producer bug or key reuse, so quarantine and alert rather than last-write-wins. "A correction arrives three weeks late, past the watermark?" Answer: it enters the correction stream, restates affected partitions, and feature owners get a version bump — lateness policy governs automation, not truth. "Backfill overwrites a human's manual fix?" Answer: manual corrections live in an overlay table merged after replay, so replay can never clobber them. "A deletion request must erase a customer from features already computed?" Answer: tombstone events propagate through the same pipeline, shadow rebuild excludes the subject, and lineage proves which snapshots were restated.</p>
+<p>Feature-store consumers need the same discipline on the read side: point-in-time correctness means a training example may only join feature values whose event-time and ingestion-time both precede the label time, otherwise backfilled corrections leak future information into training and offline metrics flatter a model that will disappoint online. Versioned snapshots make this join reproducible, and the lineage record should name the snapshot, transform version and watermark policy together, because any one alone cannot recreate the feature row an auditor is asking about.</p>
+<p><strong>Decision rules.</strong> If the dedupe retention \(D\) is shorter than the longest backfill horizon, then extend retention or accept and document duplicate resurrection. If late events exceed 0.5% of daily volume, then revisit \(\ell\) and producer clocks before blaming consumers. If a shadow-table diff moves any headline feature mean by more than 2%, then block the swap pending owner sign-off. If schema contracts fail on more than 0.1% of rows, then quarantine the batch and page the producer; never coerce silently into AI features.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://kafka.apache.org/documentation/#semantics">Apache Kafka documentation — delivery semantics</a></li>
+<li><a href="https://iceberg.apache.org/docs/latest/">Apache Iceberg documentation</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -231,7 +279,7 @@ lineage records which data version produced which answer</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is exactly-once effects via keys and watermarks. I would start by idempotency keys + upserts; event-time vs processing-time; watermarks for late data policy. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0121-air-gapped-regulated-deployment.html'>&larr; Air-gapped / regulated deployment</a><a class='next' href='0123-evals-inside-the-customer-environment.html'>Evals inside the customer environment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

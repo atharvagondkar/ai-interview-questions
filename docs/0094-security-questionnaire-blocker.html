@@ -4,6 +4,9 @@
 <title>Security questionnaire blocker · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="security-questionnaire-blocker">Security questionnaire blocker</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Security questionnaire blocker</span></nav><div class='page-meta'>Forward Deployed PM · 1,555 words · ~8 min read</div><article><h1 id="security-questionnaire-blocker">Security questionnaire blocker</h1>
 <blockquote>Category: Security / process · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>300-question security review stalls deployment
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">300-question security review stalls deployment</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Pre-built trust package: architecture + data flow</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">certifications | pen-test summaries | subprocessor list</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">retention/deletion proof</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Map questions to evidence once; reuse across accounts</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">track only customer-specific deltas</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Parallel: limited pilot on non-sensitive data</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Mutual plan with dates; never pressure security to skip</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>300-question security review stalls deployment
                         |
                         v
 Pre-built trust package: architecture + data flow
@@ -194,7 +223,20 @@ track only customer-specific deltas
 Parallel: limited pilot on non-sensitive data
                         |
                         v
-Mutual plan with dates; never pressure security to skip</code></pre>
+Mutual plan with dates; never pressure security to skip</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>A questionnaire is a graph problem wearing a spreadsheet costume.</strong> Three hundred questions rarely ask three hundred independent things; they probe perhaps sixty underlying controls — encryption, access review, logging, retention, subprocessors, incident response — phrased through different frameworks. Model it as a many-to-many mapping from questions to evidence artefacts. If a fraction \(\rho\) of questions map to pre-built, current evidence, reviewer effort falls from \(T_{\mathrm{naive}} = Q \cdot t_q\) to roughly</p>
+<div class="math-display">\[T = Q\big[(1-\rho)\,t_q + \rho\,t_v\big] + T_{\mathrm{delta}}\]</div>
+<p>where \(Q\) is question count, \(t_q\) time to answer from scratch, \(t_v\) time to verify a mapped answer, and \(T_{\mathrm{delta}}\) the genuinely customer-specific work: data-residency commitments, bespoke retention periods, their regulator's clauses. The strategic insight is that \(\rho\) is an asset that compounds across accounts, while \(T_{\mathrm{delta}}\) is where deals actually stall, so staffing should follow the delta queue, not the questionnaire length. Evidence also decays: a penetration test, SOC report, or subprocessor list has a freshness half-life, and an expired artefact mapped to forty questions creates forty simultaneous failures. Track evidence expiry as a first-class field, with owners, exactly like a certificate inventory. Finally, sequence matters more than speed: a limited pilot on non-sensitive data converts an abstract review into a bounded risk decision the customer's security team can actually approve.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Suppose answering from scratch takes 25 minutes per question, verifying a mapped answer takes 5 minutes, and 214 of 300 questions map to existing evidence. Naive effort is 125 hours; mapped effort is \(86 \times 25 + 214 \times 5 = 3{,}220\) minutes, about 53.7 hours, saving roughly 71.3 hours per review. Building the trust package costs 320 hours of security and engineering time. Break-even is \(320 / 71.3 \approx 4.5\) reviews, so the package pays for itself by the fifth enterprise questionnaire — before counting shortened sales cycles. Sensitivity: if evidence reuse is only 40% because each customer demands a different framework mapping, saving per review drops to about 40 hours and break-even stretches to eight reviews, which argues for mapping to a common control framework once and cross-walking, rather than answering each framework natively.</p>
+<p><strong>Probes interviewers add.</strong> <em>The customer demands source-code access or a right to audit your cloud provider?</em> Offer scoped alternatives — architecture review, pen-test summaries, audit reports, and contractual audit rights over your own controls — and escalate genuine deal-breakers commercially rather than bluffing. <em>A subprocessor changes mid-review?</em> Proactive disclosure with the new data-flow diagram builds more trust than hoping nobody notices; contractual notice periods exist for this reason. <em>Security asks whether customer data trains shared models?</em> Answer precisely with the data-use commitment, retention window, and deletion proof, not marketing language. <em>Sales wants you to pressure the reviewer for a date?</em> Agree a mutual plan with named owners and dates; pressure to skip controls destroys credibility with the very team whose approval you need.</p>
+<p><strong>Decision rules.</strong> If mapped evidence is older than 12 months, or a pen test older than its agreed cycle, then refresh it before submission rather than explaining staleness afterwards. If a critical control — encryption, access control, deletion — has no evidence artefact, then restrict the pilot to non-sensitive data until it exists. If customer-specific deltas exceed 40% of questions, then staff a dedicated reviewer and reset the timeline honestly. If an exception is granted, then record its expiry date and compensating control; open-ended exceptions are unowned risk.</p>
+<p>Measure the review itself as a funnel: questions received, mapped, delta, blocked on customer, blocked on vendor, and days in each state. That instrumentation turns an opaque stall into a negotiable queue, shows whether delay is really yours, and gives the mutual plan factual content instead of competing impressions about who is waiting for whom.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20">NIST, The Cybersecurity Framework (CSF) 2.0</a></li>
+<li><a href="https://cloudsecurityalliance.org/blog/2021/09/01/what-is-caiq">Cloud Security Alliance, What is CAIQ?</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +276,7 @@ Mutual plan with dates; never pressure security to skip</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is evidence package beats questionnaire ping-pong. I would start by pre-built trust package: architecture, data flow, certifications, pen-test summaries, subprocessor list, retention/deletion proof. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0093-churn-risk-signals.html'>&larr; Churn risk signals</a><a class='next' href='0095-training-and-enablement-plan.html'>Training and enablement plan &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Insurer with 30M claims, regulated · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="insurer-with-30m-claims-regulated">Insurer with 30M claims, regulated</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Insurer with 30M claims, regulated</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,534 words · ~8 min read</div><article><h1 id="insurer-with-30m-claims-regulated">Insurer with 30M claims, regulated</h1>
 <blockquote>Category: Fintech/insurance deployment · Difficulty: very hard · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical: 30M claims/yr ≈ 82k/day. If 40% auto-triaged saving 15 min each at ₹600/hr loaded → ~₹49L/day gross saving — sensitivity is auto-rate at fixed overturn rate, which is why thresholds are conservative.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>30M claims: batch + streaming ingestion
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">30M claims: batch + streaming ingestion</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Document understanding pipeline (cost/claim budget)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Triage by value/risk thresholds</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Auto-approve Adjuster-assist Human-only</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">low-risk medium complex/contested</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Audit trail; explainable denials; bias testing by group</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">appeal/overturn rate = ground truth; surge plan for peaks</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>30M claims: batch + streaming ingestion
                         |
                         v
 Document understanding pipeline (cost/claim budget)
@@ -194,7 +220,19 @@ low-risk       medium           complex/contested
                         |
                         v
 Audit trail; explainable denials; bias testing by group
-appeal/overturn rate = ground truth; surge plan for peaks</code></pre>
+appeal/overturn rate = ground truth; surge plan for peaks</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>At 30M claims a year (~82,000/day), triage is a queueing and expected-loss problem wearing a machine-learning costume. Each claim routed to a human costs handling time and delay; each auto-decided claim carries a probability of being wrong times the severity of that error — leakage on overpayment, regulatory and reputational cost on wrongful denial, which are not symmetric and must not share one threshold. Auto-approve a segment only while</p>
+<div class="math-display">\[P(\text{wrong} \mid \text{segment}) \times E[\text{severity}] \;&lt;\; C_{manual} + C_{delay}\]</div>
+<p>and set denial thresholds far stricter than approval thresholds, because an unexplained automated denial is precisely what insurance regulation targets: adverse decisions need reasons a claimant and an examiner can inspect, bias testing across protected groups, and a complete audit trail reconstructing which model, data, and policy version decided each claim. Scale cuts both ways: 30M claims give superb statistical power to detect drift and disparate impact within days, but a 0.1% systematic error is 30,000 mishandled claimants and a headline. Peak load is the other trap — catastrophe events can multiply inflow several-fold for days, so the design needs surge behaviour (relax auto-approve thresholds for low-value claims, defer document enrichment, protect the human queue for complex cases) decided in advance, not improvised during a flood. Ground truth arrives late and biased: appeal overturns measure only errors claimants noticed and contested, so supplement with random audit sampling of auto-decisions, including approvals nobody complained about.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Take one slice: 1.8M motor-glass claims/year averaging ₹9,500, manual handling a hypothetical ₹420/claim, automated processing ₹35, and average leakage of ₹3,800 when an auto-approval is wrong (inflated invoice paid). Pure economics permits a wrong rate up to \((420-35)/3{,}800 \approx 10.1\%\) before automation stops paying — but that break-even is a trap, because fairness, fraud adaptation, and examiner expectations bind far earlier: cap the slice at a 1.5% audited error rate and the economics still clear easily, saving roughly \(1.8\text{M} \times (385 - 0.015 \times 3{,}800) \approx 1.8\text{M} \times ₹328 \approx ₹59\) crore/year on this slice alone. Fraudsters adapt to any published threshold, so if wrong-rate drifts from 1.5% to 4% as garages learn the limit, leakage triples while the dashboard still shows "savings" — hence random audits: sampling 3,000 auto-approvals/month estimates a 1% error rate to about ±0.36 points (standard error \(\sqrt{0.01 \times 0.99/3000} \approx 0.18\%\)), enough to catch a doubling within a month.</p>
+<p>Edge cases interviewers probe: "Model is accurate overall but denies one region at twice the rate" — segment-level fairness metrics and less-discriminatory-alternative searches are launch gates, not post-hoc reports. "Documents are photos of handwritten bills" — document-understanding confidence must feed triage; low extraction confidence routes to humans regardless of claim value. "Regulator asks why claim #X was denied" — you must replay the exact inputs, model version, and reason codes, or the programme pauses. "Catastrophe surge triples volume" — pre-agreed surge thresholds and overtime triggers, with denial automation suspended first. "Adjusters rubber-stamp the assist tier" — measure override rates; near-zero overrides mean you have automation without accountability, so insert blind second reviews on a sample.</p>
+<p>Decision rules: if a segment's audited error rate exceeds its cap (say 1.5% for low-value approvals, near-zero tolerance for automated denials), tighten thresholds automatically and notify compliance. If override rates in the assist tier fall under 2%, treat it as unsupervised automation and re-impose review sampling. If extraction confidence on any required field is under 0.9, route to a human even for small claims. If inflow exceeds 2× the daily norm, invoke the surge playbook and freeze threshold changes until volume normalises. If a protected-group outcome gap exceeds the pre-registered tolerance on monthly testing, halt expansion of auto-decisions pending a documented remediation plan.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NAIC, Model Bulletin: Use of Artificial Intelligence Systems by Insurers: https://content.naic.org/sites/default/files/national_meeting/Materials-Att-3-2023-11-22-Model-Bulletin-NM-Draft_%20Clean.pdf</li>
+<li>Regulation (EU) 2024/1689 (AI Act), Official Journal: https://eur-lex.europa.eu/eli/reg/2024/1689/oj</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +272,7 @@ appeal/overturn rate = ground truth; surge plan for peaks</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is scale + regulation + auditability together. I would start by triage tiers: auto-approve low-risk/simple, assist adjusters on medium, human-only complex/contested; thresholds by value/risk. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html'>&larr; Prompting vs RAG vs fine-tuning vs agent</a><a class='next' href='0113-customer-eng-team-feels-threatened.html'>Customer eng team feels threatened &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

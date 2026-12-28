@@ -4,6 +4,9 @@
 <title>Data readiness assessment · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-readiness-assessment">Data readiness assessment</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Data readiness assessment</span></nav><div class='page-meta'>Forward Deployed PM · 1,588 words · ~8 min read</div><article><h1 id="data-readiness-assessment">Data readiness assessment</h1>
 <blockquote>Category: Deployment / data · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Inventory sources: owner | freshness | format | duplicates
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Inventory sources: owner | freshness | format | duplicates</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">access controls | retention/legal limits</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Sample ~200 real records/docs: completeness + accuracy</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Test retrieval on customer's top questions</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Gap plan: connectors, cleanup, metadata/ACL fixes</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">owners + dates priced into the timeline</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Data supports promise?</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">yes / \ no</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">Proceed Rescope use case first</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Inventory sources: owner | freshness | format | duplicates
                    access controls | retention/legal limits
                         |
                         v
@@ -195,7 +227,19 @@ Gap plan: connectors, cleanup, metadata/ACL fixes
                  Data supports promise?
                    yes /          \ no
                       v            v
-                 Proceed      Rescope use case first</code></pre>
+                 Proceed      Rescope use case first</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Data readiness is a ceiling problem: end-to-end answer quality cannot exceed the product of the probabilities that each stage — retrieval finds the right source, the source is current, permissions allow showing it, and the content actually answers the question — succeeds. If those stages are roughly independent with success rates \(q_1,\dots,q_4\), then \(Q \le \prod_i q_i\), so four stages at 90% each cap quality at about 66% no matter how strong the model is. This decomposition turns a vague "our data is messy" into an auditable budget: sample records to estimate each \(q_i\), fix the smallest first because marginal gain per point is highest there, and refuse to sign success criteria above the measured ceiling. Freshness deserves its own term: if documents update at rate \(\lambda\) and your index refreshes every \(\Delta\) days, the fraction stale is roughly \(1-e^{-\lambda\Delta}\), which for weekly-changing policies and a monthly sync is ruinous even with perfect retrieval.</p>
+<div class="math-display">\[Q \le \prod_{i=1}^{4} q_i, \qquad \Pr(\text{stale}) \approx 1-e^{-\lambda \Delta}\]</div>
+<p>Sampling design matters as much as sample size: stratify the 200-record audit by source system, document age, and owner, because a convenience sample from the tidy SharePoint site will certify readiness that the legacy file share then destroys in production. Retrieval testing should use the customer's real top questions, phrased as users phrase them, and score whether the correct, current, permitted document appears in the top results — three separate failure labels, not one pass/fail.</p>
+<p><strong>Hypothetical worked example (illustrative only).</strong> Suppose an audit of 240 sampled documents finds 78% complete, 85% current, 92% with correct ACL metadata, and retrieval places the right document in the top three for 88% of test questions. The ceiling is \(0.78 \times 0.85 \times 0.92 \times 0.88 \approx 54\%\) end-to-end success, far below the 80% the sales deck promised. Cleanup options: metadata/ACL repair costs a hypothetical ₹4 lakh and lifts \(q_3\) to 98%; a completeness drive with document owners costs ₹9 lakh and lifts \(q_1\) to 92%; daily sync costs ₹3 lakh and lifts currency to 97%. Combined ceiling becomes \(0.92 \times 0.97 \times 0.98 \times 0.88 \approx 77\%\) for ₹16 lakh. Break-even: if each point of success on 25,000 monthly queries is worth ₹140 in avoided manual handling, one point is worth ₹35,000 a month, so the 23-point gain is worth about ₹8 lakh a month and pays back in roughly two months — cleanup is cheap relative to failure. Sensitivity: if query volume is only 4,000 a month, payback stretches past a year and rescoping to the cleanest source system wins instead.</p>
+<p>Edge cases: data exists but legal retention or residency rules forbid the intended use — that is a hard zero on one \(q_i\), discovered by asking counsel before engineering. Duplicates with conflicting versions make retrieval confidently wrong — deduplication with a canonical-version rule beats a bigger embedding model. Permissions are correct in the source but flattened during ingestion — test with a low-privilege user account, because ACL bugs are silent until they are a breach. The customer's best data is in people's heads or chat threads — then the honest scope is a capture workflow first, AI second.</p>
+<p>Decision rules: if measured ceiling is more than 10 points below the promised success criteria, then rescope or reprice before signing, not after the pilot. If any single \(q_i\) is below 70%, then that fix is on the critical path with a named customer-side owner and date. If ACL correctness cannot be verified by sampling, then launch read-only on a public subset only. If freshness half-life is shorter than your sync interval, then fund incremental sync before any model upgrade.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/guides/rules-of-ml">Google — Rules of Machine Learning</a></li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST — AI Risk Management Framework</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -235,7 +279,7 @@ Gap plan: connectors, cleanup, metadata/ACL fixes
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is most AI failures are data failures found too late. I would start by inventory: sources, owners, freshness, format, duplicates, access controls, retention/legal constraints. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0078-exec-sponsor-vs-operators-discovery.html'>&larr; Exec sponsor vs operators discovery</a><a class='next' href='0080-sso-permissions-blocker.html'>SSO/permissions blocker &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

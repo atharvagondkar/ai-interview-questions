@@ -4,6 +4,9 @@
 <title>Pilot-to-production success criteria · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="pilot-to-production-success-criteria">Pilot-to-production success criteria</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Pilot-to-production success criteria</span></nav><div class='page-meta'>Forward Deployed PM · 1,559 words · ~8 min read</div><article><h1 id="pilot-to-production-success-criteria">Pilot-to-production success criteria</h1>
 <blockquote>Category: Pilot design · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Baseline measured (task success, time, quality, adoption)
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Baseline measured (task success, time, quality, adoption)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">6-week pilot: representative users, real workload</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">instrumentation from day one</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Weekly readouts (final result is never a surprise)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Pre-scheduled decision meeting</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">GO EXTEND NO-GO</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">production new gate date stop, evidence kept</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">pricing agreed in principle before the pilot starts</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Baseline measured (task success, time, quality, adoption)
                         |
                         v
 6-week pilot: representative users, real workload
@@ -194,7 +223,19 @@ Pre-scheduled decision meeting
         v               v               v
        GO            EXTEND           NO-GO
  production      new gate date     stop, evidence kept
- pricing agreed in principle before the pilot starts</code></pre>
+ pricing agreed in principle before the pilot starts</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A pilot gate is a statistical decision disguised as a meeting, so design it like one: pre-register the primary metric, the minimum effect worth paying for, and the sample size that can detect it, before anyone sees results. For a binary task-success metric with baseline \(p_0\) and target \(p_1\), the per-arm sample needed at significance \(\alpha\) and power \(1-\beta\) grows with variance \(p(1-p)\) and shrinks with the square of the effect \((p_1-p_0)^2\), which is why pilots promising to detect a 3-point improvement in six weeks usually cannot. Where randomisation is impossible, use the pilot cohort's own pre-period as baseline but discount for seasonality and Hawthorne effects, and say the discount out loud. Guardrails need error budgets, not vibes: define the tolerable rate of severe errors (wrong customer-facing output, permission leak) as a budget that, if exhausted, stops the pilot regardless of the primary metric — the same logic as an SLO, where the budget is \(1-\text{SLO}\) over the window.</p>
+<div class="math-display">\[n \approx \frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,[p_0(1-p_0)+p_1(1-p_1)]}{(p_1-p_0)^2}, \qquad \text{error budget}=1-\text{SLO}\]</div>
+<p>Criteria should also separate leading from lagging measures: adoption in the pilot cohort and task completion move within six weeks, whereas cost-per-outcome and renewal intent lag, so gating production on a lagging metric guarantees an extension argument. Pre-agreeing production pricing in principle removes the second negotiation that otherwise reopens every criterion.</p>
+<p><strong>Hypothetical worked example (illustrative only).</strong> Suppose baseline task success is 62% and the customer will pay if the pilot reaches 72%, a 10-point lift. With \(\alpha=0.05\) and 80% power, \(n \approx (1.96+0.84)^2[0.62\cdot0.38+0.72\cdot0.28]/0.10^2 \approx 7.84 \times 0.437/0.01 \approx 343\) tasks per arm — feasible if the cohort does 120 eligible tasks a week, giving about 720 pilot tasks in six weeks. But if the negotiated target were 67%, the required \(n\) roughly quadruples to about 1,370 per arm, exceeding the whole pilot volume; the honest move is to widen the gate to a confidence-interval rule ("lower bound above 62%") or extend duration. Break-even on value: if each extra success saves a hypothetical ₹900 and production costs ₹7 lakh a month at 3,000 tasks monthly, break-even lift is \(700{,}000/(3{,}000\times900)\approx 26\) points — impossible — so either pricing, volume, or the value claim must change before the pilot starts, which is exactly what this arithmetic is for. Sensitivity: at ₹2,500 saved per success, break-even lift falls to about 9.3 points, matching the 72% target.</p>
+<p>Edge cases: champions volunteer and inflate adoption — stratify the cohort by tenure and prior performance, and report the median user, not the best. The customer's workload is seasonal, so week six coincides with a peak — compare against the same weeks last year or a concurrent control team. Quality graders disagree — measure inter-rater agreement on a labelled subset and adjudicate before the gate, not during it. The pilot succeeds technically but the economic buyer changes — the pre-signed criteria and pricing memo is what survives personnel change.</p>
+<p>Decision rules: if eligible task volume in week one is below 70% of plan, then extend the pilot clock immediately rather than judging on a thin sample. If the error budget is half-consumed by week two, then freeze scope expansion until the severe-error cause is fixed. If primary metric clears but adoption is below 50% of the cohort, then the decision is extend-with-adoption-plan, not go. If results land inside the pre-agreed grey zone, then the default is the cheaper reversible option — limited production with a 90-day re-gate — not an open-ended extension.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE — Service Level Objectives</a></li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST — AI Risk Management Framework</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +275,7 @@ Pre-scheduled decision meeting
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is criteria agreed before the pilot, measured on real work. I would start by baseline + target per metric: task success, time saved, quality grade, adoption in pilot cohort, error budget. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0076-design-an-agent-for-health-insurance-billing.html'>&larr; Design an agent for health-insurance billing</a><a class='next' href='0078-exec-sponsor-vs-operators-discovery.html'>Exec sponsor vs operators discovery &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

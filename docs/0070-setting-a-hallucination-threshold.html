@@ -4,6 +4,9 @@
 <title>Setting a hallucination threshold · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="setting-a-hallucination-threshold">Setting a hallucination threshold</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Setting a hallucination threshold</span></nav><div class='page-meta'>Forward Deployed PM · 1,667 words · ~8 min read</div><article><h1 id="setting-a-hallucination-threshold">Setting a hallucination threshold</h1>
 <blockquote>Category: Trust / evals · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>'Zero hallucinations' demand
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">'Zero hallucinations' demand</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Define classes: unsupported claim | wrong citation | stale fact</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Measure each class + severity on customer golden set</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Threshold by use case: internal draft &lt; customer-facing</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">&lt; regulated output</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Containment: citations required + confidence routing</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">abstention counts as success + sampled QA</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Contract: SLA on measured rate + remediation, not zero</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>'Zero hallucinations' demand
             |
             v
 Define classes: unsupported claim | wrong citation | stale fact
@@ -196,7 +225,33 @@ Containment: citations required + confidence routing
              abstention counts as success + sampled QA
             |
             v
-Contract: SLA on measured rate + remediation, not zero</code></pre>
+Contract: SLA on measured rate + remediation, not zero</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="zero-is-a-claim-about-sample-size-not-about-the-model">Zero is a claim about sample size, not about the model</h3>
+<p>Suppose the customer demands proof of zero hallucinations. If you grade \(n\) representative answers and observe no failures, the 95% upper confidence bound on the true failure rate is approximately the rule of three,</p>
+<div class="math-display">\[p_{\text{upper}} \approx \frac{3}{n}\]</div>
+<p>so a clean run of 300 answers only bounds the rate below about 1%, and bounding it below 0.1% needs roughly 3,000 consecutive clean, representative, independently graded answers — per use-case slice, not in aggregate. That arithmetic reframes the negotiation: the question becomes which bounded rate, for which severity class, verified on how much evidence, with what containment when (not if) an error escapes. Severity weighting is essential, because a wrong internal draft suggestion and a fabricated regulatory citation are both "hallucinations" but differ by orders of magnitude in loss. Define a severity-weighted rate \(R = \sum_c w_c p_c\) over classes \(c\) — unsupported claim, wrong citation, stale fact, invented entity — with weights agreed with the customer, and set thresholds on \(R\) plus a hard cap on the highest-severity class alone. Abstention then becomes a control knob: the system should answer only when its estimated probability of being wrong sits below a cost-derived cutoff, trading coverage for safety explicitly.</p>
+<h3 id="hypothetical-sensitivity-pricing-abstention-and-review">Hypothetical sensitivity: pricing abstention and review</h3>
+<p>Hypothetical example, invented numbers: on a 600-answer golden set for customer-facing replies, you observe 9 unsupported claims (1.5%) and 1 fabricated citation (0.17%). The fabricated-citation rate's 95% upper bound is roughly 0.8%, so promising "under 0.1%" on this evidence would be dishonest; you would need about 3,000 clean answers to claim that bound. Now price containment: routing the lowest-confidence 12% of 5,000 weekly answers to human review at $2.40 per review costs $600 \times $2.40 = $1{,}440$ per week. If review catches 85% of errors that would otherwise cost $60 each in rework and goodwill, and the routed slice contains 4% errors, avoided loss is $600 \times 0.04 \times 0.85 \times $60 \approx $1{,}224$ — slightly below review cost, so break-even error concentration in the routed slice is about 4.7%. Sensitivity: if a single escaped fabricated citation triggers a compliance incident costed at $5,000 rather than $60, the same review pays for itself many times over, which is why thresholds must be set per severity class with the customer's risk owner, not averaged into one rate.</p>
+<h3 id="probes-interviewers-use-here">Probes interviewers use here</h3>
+<ul>
+<li>"A competitor promised zero." Ask what sample size and severity definition backs their promise; offer your measured bound and containment instead of matching an unverifiable claim.</li>
+<li>"Legal wants the threshold in the contract." Contract on the measurement process — golden-set composition, grading rubric, sampling rate, remediation timelines — plus a rate bound, because a bare number without a measurement protocol is unenforceable for both sides.</li>
+<li>"Users complain the system says 'I don't know' too often." That is the coverage side of the trade; report answered-rate alongside error rate so the customer chooses the operating point knowingly.</li>
+<li>"Hallucinations spiked after a document update." Stale or contradictory sources manufacture unsupported claims; version-pin sources, expire superseded documents, and re-run the golden set on every corpus change.</li>
+</ul>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If the highest-severity class has any observed failures in grading, then customer-facing rollout waits until containment (citation verification or human routing) is live, whatever the aggregate rate says.</li>
+<li>If the golden set for a slice is under 300 answers, then quote only the rule-of-three bound for that slice, never a point estimate of zero.</li>
+<li>If abstention exceeds the agreed coverage floor (say answers below 80% of in-scope questions), then revisit retrieval quality before loosening the error threshold.</li>
+<li>If production sampling shows the severity-weighted rate breaching the bound for two consecutive weeks, then the pre-agreed remediation — rollback, tighter routing, or scope reduction — triggers automatically.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2202.03629">Ji et al., Survey of Hallucination in Natural Language Generation</a></li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf">NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -236,7 +291,7 @@ Contract: SLA on measured rate + remediation, not zero</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is zero is not achievable; bounded, measured, contained is. I would start by reframe: define hallucination classes (unsupported claim, wrong citation, stale fact) with severity; measure each on their golden set. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0069-agent-guardrails-with-system-of-record.html'>&larr; Agent guardrails with system of record</a><a class='next' href='0071-healthcare-intranet-search-deployment.html'>Healthcare intranet search deployment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#zero-is-a-claim-about-sample-size-not-about-the-model'>Zero is a claim about sample size, not about the model</a><a class='toc-3' href='#hypothetical-sensitivity-pricing-abstention-and-review'>Hypothetical sensitivity: pricing abstention and review</a><a class='toc-3' href='#probes-interviewers-use-here'>Probes interviewers use here</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

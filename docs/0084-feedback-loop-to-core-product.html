@@ -4,6 +4,9 @@
 <title>Feedback loop to core product · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feedback-loop-to-core-product">Feedback loop to core product</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Feedback loop to core product</span></nav><div class='page-meta'>Forward Deployed PM · 1,575 words · ~8 min read</div><article><h1 id="feedback-loop-to-core-product">Feedback loop to core product</h1>
 <blockquote>Category: Product feedback · Difficulty: medium · Company: — · Status: practice-style · Sourcename: ProductInterview — forward deployed PM interview guide</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Account request arrives
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Account request arrives</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Tag: platform | config | integration | true one-off</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">account count + revenue attached</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Monthly synthesis to core PM with evidence</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">(usage, eval failures, win/loss -- not anecdotes)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Decision: shipped | planned | won't build (+ reasoning)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Close loop with every requesting account</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Measure: % of deployment effort becoming reusable</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Account request arrives
         |
         v
 Tag: platform | config | integration | true one-off
@@ -196,7 +225,20 @@ Decision: shipped | planned | won't build (+ reasoning)
 Close loop with every requesting account
         |
         v
-Measure: % of deployment effort becoming reusable</code></pre>
+Measure: % of deployment effort becoming reusable</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The mechanism is a classification-and-amortisation loop. Every deployment request carries a build cost \(b\) if done bespoke, a higher platform cost \(B\) if generalised, and a maintenance tail. Generalising pays when the same underlying need recurs across enough accounts that avoided bespoke builds exceed the extra platform investment. If \(n\) accounts will need it, bespoke total is roughly \(n \cdot b\) plus \(n\) separate maintenance streams, while platform total is \(B + n \cdot c\) where \(c\) is per-account configuration cost. The break-even recurrence is therefore \(n^{*} = B/(b-c)\), and the forward-deployed team's real job is estimating \(n\) honestly from tagged evidence rather than from whoever shouted loudest. Tagging must capture the underlying job, not the requested feature: three accounts asking for different exports may share one need — auditable data egress — which is the platform primitive. Weight recurrence by revenue and by probability the segment repeats, and discount requests from a single idiosyncratic workflow whose regulatory or data shape will not recur.</p>
+<div class="math-display">\[n^{*} = \frac{B}{b - c}, \qquad \text{generalise if } \mathbb{E}[n] &gt; n^{*} \text{ within the planning horizon}\]</div>
+<p>Track also the reuse ratio: deployment hours spent on artefacts later reused elsewhere divided by total deployment hours. A rising ratio proves the loop works; a flat one means tagging is theatre.</p>
+<p><strong>Hypothetical sensitivity (invented numbers, distinct from the example above).</strong> Suppose a bespoke connector costs \(b=3\) engineer-weeks per account, a generalised connector framework costs \(B=10\) weeks, and per-account configuration afterwards costs \(c=0.5\) weeks. Then \(n^{*}=10/(3-0.5)=4\) accounts. If tagged demand shows 2 committed accounts and 5 probable ones at 50% each, \(\mathbb{E}[n]=2+2.5=4.5&gt;4\), so generalise — narrowly. Sensitivity: if configuration actually takes \(c=1.5\) weeks because each customer's auth differs, \(n^{*}=10/1.5 \approx 6.7\) and the same demand no longer clears; the correct move is a shared auth abstraction first, shrinking \(c\), then the framework. If bespoke cost drops to \(b=2\) weeks via a template, \(n^{*}=10/1.5 \approx 6.7\) again — templates can rationally delay platform work, which is a feature, not a failure.</p>
+<p>Edge cases interviewers probe: a lighthouse account's one-off may still be worth building if its logo unlocks a segment, but book it as sales cost with a sunset review; security or compliance primitives should be generalised immediately regardless of \(n\), because bespoke variants multiply audit surface; core product may reject a well-evidenced request for roadmap reasons, and the loop must still return a reasoned won't-build to accounts; feedback volume is biased toward large, vocal accounts, so normalise by account count and segment; eval failures are product signal too, and should enter the same taxonomy as feature requests.</p>
+<p>Govern the taxonomy or it decays into free-text noise: one owner reviews new tags weekly, merges synonyms such as three names for audit export, and publishes a short digest showing counts, revenue attached, and disposition for every cluster above threshold. Require each request record to link evidence — a ticket, eval failure, or usage trace — because unlinked requests are opinions and cannot be weighted against linked ones. Quarterly, sample closed won't-build items and check whether later account churn or lost deals suggest the call was wrong; that audit keeps the loop honest.</p>
+<p>Decision rules: if \(\mathbb{E}[n]\) exceeds \(n^{*}\) within two quarters, then propose platform work with the tagged evidence attached; if a request recurs in 3 accounts but stays below \(n^{*}\), then build a template or playbook, not a framework; if reuse ratio stays below \(20\%\) for two quarters, then audit tagging quality before adding process; if core product has not responded within one monthly cycle, then escalate with revenue-weighted demand, not anecdotes; if a bespoke build exceeds 4 engineer-weeks, then require a written generalisation or sunset decision before starting.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.atlassian.com/agile/product-management/product-critique">Atlassian: Product critique</a></li>
+<li><a href="https://www.atlassian.com/blog/it-teams/4-atlassian-tips-to-help-you-bring-your-service-and-development-teams-together">Atlassian: Service and development feedback loop</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -236,7 +278,7 @@ Measure: % of deployment effort becoming reusable</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is generalise or explicitly bespoke. I would start by tag every request: generalisable platform, config, integration, true one-off — with account count and revenue attached. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0083-portfolio-capacity-across-accounts.html'>&larr; Portfolio capacity across accounts</a><a class='next' href='0085-go-live-incident-on-site.html'>Go-live incident on site &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

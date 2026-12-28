@@ -4,6 +4,9 @@
 <title>Handover to customer success · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="handover-to-customer-success">Handover to customer success</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Handover to customer success</span></nav><div class='page-meta'>Forward Deployed PM · 1,576 words · ~8 min read</div><article><h1 id="handover-to-customer-success">Handover to customer success</h1>
 <blockquote>Category: Handover · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Exit criteria met?
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Exit criteria met?</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">adoption + quality stable 4+ weeks | runbooks ready</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">eval gates automated | support trained | sponsor agrees</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Handover pack: architecture, decisions log, eval reports</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">open risks, expansion map</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="458" text-anchor="middle">Hypercare taper: office hours</text>
+<line class="dg-arrow" x1="258" y1="454" x2="306" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">async</text>
+<line class="dg-arrow" x1="554" y1="454" x2="602" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="458" text-anchor="middle">QBR cadence</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Named escalation path remains after FDPM exits</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Success: account renews/expands without you in the room</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Exit criteria met?
 adoption + quality stable 4+ weeks | runbooks ready
 eval gates automated | support trained | sponsor agrees
                         |
@@ -192,7 +227,20 @@ Hypercare taper: office hours --&gt; async --&gt; QBR cadence
                         |
                         v
 Named escalation path remains after FDPM exits
-Success: account renews/expands without you in the room</code></pre>
+Success: account renews/expands without you in the room</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Exit criteria should prove the system runs without heroics, statistically.</strong> Four calm weeks can be luck. The FDPM's tacit knowledge — which alert matters, which customer stakeholder to call, which eval slice lies — must be converted into artefacts and drills before exit: runbooks that a named support engineer has actually executed in a game day, eval gates that block a bad release without a human remembering to check, and an escalation path tested end-to-end. Frame hypercare as insurance with a price. Keeping extra coverage costs \(C_h\) per month and reduces the probability of a major incident or failed renewal event from \(p_0\) to \(p_1\), with loss \(L\) if it occurs. Continued hypercare is justified only while</p>
+<div class="math-display">\[C_h &lt; (p_0 - p_1)\,L\]</div>
+<p>and the taper decision is simply re-evaluating that inequality as \(p_0 - p_1\) shrinks with stability. Availability arithmetic supports the same point: an error budget that is barely consumed over a rolling quarter, with burn rate near zero, is evidence; a single quiet month after a chaotic launch is an anecdote. Handover quality also shows in queue behaviour — median time to first response, percentage of tickets resolved from runbooks without FDPM involvement, and repeat-incident rate — because those measure whether knowledge transferred, not whether documents were emailed.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Suppose keeping the FDPM at 0.6 FTE costs ₹4.80 lakh a month, while the CS-plus-support model costs ₹1.90 lakh, so hypercare premium \(C_h\) is ₹2.90 lakh monthly. A major incident or trust-breaking failure costs an estimated ₹18 lakh in credits, remediation, and renewal risk. Break-even requires hypercare to cut monthly major-incident probability by at least \(2.90 / 18 \approx 16.1\) percentage points. If observed risk has fallen from 22% to 9% a month as the deployment stabilised, the reduction is 13 points — valuable, but no longer enough to justify 0.6 FTE; tapering to roughly 0.25 FTE of office-hours coverage, at about ₹1.20 lakh premium, restores the inequality with margin. The sensitivity gives the sponsor a respectful, numeric exit conversation instead of an abrupt disappearance or indefinite shadowing.</p>
+<p><strong>Probes interviewers add.</strong> <em>The sponsor leaves a month after handover?</em> The handover pack must include the value story, baseline, and stakeholder map so CS can re-onboard a successor without the FDPM returning as archaeologist. <em>Eval gates are green but customers complain?</em> The golden set has drifted from production; add complaint-derived cases and re-baseline before exit, or hand over a known-blind instrument. <em>Support resolves tickets by escalating everything to engineering?</em> Runbook coverage is fictional; require a drill where support resolves the top five incident types unaided. <em>Expansion opportunity appears during taper?</em> Scope it as a new wedge with its own criteria rather than letting it silently extend hypercare forever.</p>
+<p><strong>Decision rules.</strong> If adoption and quality hold within agreed bands for four consecutive weeks and error-budget burn stays below 25% of the monthly budget, then begin the taper. If support resolves fewer than 80% of sampled tickets from runbooks without FDPM help, then delay exit and fix the runbooks or training. If a severity-one incident occurs during taper, then step back one hypercare level and write a blameless postmortem with owned actions before resuming. If no named escalation owner is reachable in a tested drill, then handover is not complete regardless of document quality.</p>
+<p>Close with a dated re-entry trigger rather than a vague promise to stay close: for example, the FDPM rejoins for a defined fortnight if quality burn, ticket backlog, or sponsor escalation crosses named thresholds within two quarters. Written triggers protect CS autonomy in normal times while giving the customer confidence that exit is a transfer of ownership, not abandonment.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://sre.google/sre-book/postmortem-culture/">Google SRE Book, Postmortem Culture: Learning from Failure</a></li>
+<li><a href="https://doi.org/10.6028/NIST.SP.800-61r3">NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -232,7 +280,7 @@ Success: account renews/expands without you in the room</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is exit when the system runs without heroics. I would start by criteria: adoption + quality stable 4+ weeks, runbooks, eval gates automated, support trained, sponsor agrees. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0095-training-and-enablement-plan.html'>&larr; Training and enablement plan</a><a class='next' href='index.html'>Home &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

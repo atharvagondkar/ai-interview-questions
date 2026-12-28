@@ -4,6 +4,9 @@
 <title>Healthcare intranet search deployment · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="healthcare-intranet-search-deployment">Healthcare intranet search deployment</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Healthcare intranet search deployment</span></nav><div class='page-meta'>Forward Deployed PM · 1,687 words · ~8 min read</div><article><h1 id="healthcare-intranet-search-deployment">Healthcare intranet search deployment</h1>
 <blockquote>Category: Deployment case · Difficulty: very hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,45 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Phase 1 connectors        Phase 2             Phase 3
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Phase 1 connectors Phase 2 Phase 3</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">policies/protocols</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">wikis/tickets</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">clinical systems</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">(low PHI risk) (separate review)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Index with source ACLs mirrored per document</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="374" text-anchor="middle">Staff query</text>
+<line class="dg-arrow" x1="258" y1="370" x2="306" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">permission filter</text>
+<line class="dg-arrow" x1="554" y1="370" x2="602" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="374" text-anchor="middle">AI search answer</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">&gt; restricted doc: never surfaced</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Refuse: patient-specific advice / PHI beyond access</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Audit every query; 2 pilot depts; top-50 eval; weekly report</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Phase 1 connectors        Phase 2             Phase 3
 policies/protocols  --&gt;   wikis/tickets  --&gt;  clinical systems
 (low PHI risk)                              (separate review)
         |
@@ -194,7 +235,33 @@ Staff query --&gt; permission filter --&gt; AI search answer
 Refuse: patient-specific advice / PHI beyond access
         |
         v
-Audit every query; 2 pilot depts; top-50 eval; weekly report</code></pre>
+Audit every query; 2 pilot depts; top-50 eval; weekly report</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="permission-correctness-is-a-probability-you-must-bound">Permission correctness is a probability you must bound</h3>
+<p>In a hospital intranet, the catastrophic failure is not a mediocre answer; it is surfacing a restricted document — an HR investigation, a peer-review file, patient-adjacent material — to staff without rights. If the per-query probability of an ACL leak is \(\varepsilon\) and the network runs \(Q\) queries per week, expected leaks per week are \(Q\varepsilon\), and the chance of at least one leak is</p>
+<div class="math-display">\[P(\text{at least one leak}) = 1 - (1-\varepsilon)^{Q} \approx 1 - e^{-Q\varepsilon}\]</div>
+<p>At \(Q = 30{,}000\) weekly queries, even \(\varepsilon = 10^{-4}\) gives roughly a 95% chance of a leak each week. This drives three design choices. First, enforce permissions at retrieval time against mirrored source ACLs — filter before ranking and generation, never ask the model to politely omit restricted text it has already seen, because anything in context can leak through paraphrase. Second, negative testing needs scale: by the rule of three, 3,000 clean negative tests (users querying for documents they must not find) bound \(\varepsilon\) only below about \(10^{-3}\), so combine synthetic ACL-diff tests on every sync with sampled human review. Third, freshness of ACLs matters as much as freshness of content: a revoked permission that syncs nightly leaves a day-long window, so revocation latency belongs in the governance report beside answer quality.</p>
+<h3 id="hypothetical-sensitivity-sequencing-connectors-by-value-per-risk">Hypothetical sensitivity: sequencing connectors by value per risk</h3>
+<p>Hypothetical example, invented numbers: policies and protocols search serves 6,500 staff queries per week, saves a measured 4 minutes per successful query against the old intranet, and succeeds 78% of the time, worth \(6{,}500 \times 0.78 \times (4/60) \approx 338\) staff-hours weekly. Governance, connector maintenance and weekly quality review cost 25 hours weekly, so break-even success rate is \(25 / (6{,}500 \times 4/60) \approx 5.8\%\) — the wedge pays back almost immediately, and the real risk is safety, not ROI. Contrast a clinical-notes connector: hypothetical saving is larger per query, but if it raises \(\varepsilon\) from \(10^{-5}\) to \(10^{-4}\) across 30,000 queries, expected leaks rise from 0.3 to 3 per week, and a single confirmed PHI exposure can halt the whole programme. Sensitivity: halving query volume halves expected leaks but does not change the ordering — sequence connectors by value density divided by leak exposure, which puts policies first, wikis second, and anything patient-adjacent last behind separate clinical and privacy review. Present that ordering, with these numbers labelled as planning assumptions, to the governance board in week one.</p>
+<h3 id="probes-interviewers-use-here">Probes interviewers use here</h3>
+<ul>
+<li>"A nurse asks for dosing guidance for a specific patient." Refuse patient-specific advice, surface the approved protocol document if she has access, and escalate to clinical resources; intranet search must not drift into unvalidated clinical decision support.</li>
+<li>"Two protocol versions contradict each other." Rank by effective date and owning department, show version and date in every citation, and flag conflicts to document owners rather than silently synthesising an average.</li>
+<li>"A department wants its restricted folder indexed 'just for convenience'." Convenience indexing without mirrored ACLs is exactly how leaks happen; require the source ACL to be correct first, then index.</li>
+<li>"Audit asks who saw a sensitive policy." Query-level audit logs must answer this without exposing query content more broadly than necessary; agree retention and access rules for the logs themselves with privacy officers up front.</li>
+</ul>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a connector cannot mirror source ACLs and propagate revocations within one hour, then it does not join the index, regardless of demand.</li>
+<li>If negative ACL tests find even one leak in pre-launch testing, then launch pauses for that connector until the cause is fixed and the full negative suite re-runs clean.</li>
+<li>If a query is patient-specific, then the system refuses and escalates; no confidence score overrides this rule.</li>
+<li>If pilot departments do not reach the agreed top-50 question success bar by day 30, then expansion to further departments waits, even if usage numbers look enthusiastic.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.hhs.gov/hipaa/for-professionals/security/index.html">U.S. Department of Health and Human Services, HIPAA Security Rule guidance</a></li>
+<li><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software">U.S. Food and Drug Administration, Clinical Decision Support Software guidance</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +301,7 @@ Audit every query; 2 pilot depts; top-50 eval; weekly report</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is permissions and clinical safety dominate the design. I would start by connectors phased: policies/protocols first (high value, low PHI risk), then wikis/tickets; clinical systems later with separate review. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0070-setting-a-hallucination-threshold.html'>&larr; Setting a hallucination threshold</a><a class='next' href='0072-tell-me-about-saying-no-to-a-customer.html'>Tell me about saying no to a customer &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#permission-correctness-is-a-probability-you-must-bound'>Permission correctness is a probability you must bound</a><a class='toc-3' href='#hypothetical-sensitivity-sequencing-connectors-by-value-per-risk'>Hypothetical sensitivity: sequencing connectors by value per risk</a><a class='toc-3' href='#probes-interviewers-use-here'>Probes interviewers use here</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Value-based expansion pricing · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="value-based-expansion-pricing">Value-based expansion pricing</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Value-based expansion pricing</span></nav><div class='page-meta'>Forward Deployed PM · 1,584 words · ~8 min read</div><article><h1 id="value-based-expansion-pricing">Value-based expansion pricing</h1>
 <blockquote>Category: Commercial · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Wedge loved + ROI co-signed by customer
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Wedge loved + ROI co-signed by customer</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Expansion map: adjacent teams, same workflow first</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">new use cases ranked by value x readiness</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Expansion pilot with its own success criteria</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Pricing: per resolved outcome / per active operator</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">with caps (not per-seat shelfware)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Monthly true-up transparency; no surprise usage bills</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Wedge loved + ROI co-signed by customer
                         |
                         v
 Expansion map: adjacent teams, same workflow first
@@ -193,7 +219,20 @@ Pricing: per resolved outcome / per active operator
          with caps (not per-seat shelfware)
                         |
                         v
-Monthly true-up transparency; no surprise usage bills</code></pre>
+Monthly true-up transparency; no surprise usage bills</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Outcome pricing is a risk-sharing contract disguised as a price list.</strong> The customer wants predictability, the vendor wants upside, and both sides can game the definition of a resolved outcome. A defensible structure is a two-part tariff with a collar: a platform fee covering fixed delivery cost, plus a per-outcome charge tied to verified value, bounded below and above so neither side faces ruinous variance. Formally, monthly price can be written as</p>
+<div class="math-display">\[P = F + \min\!\big(P_{\max},\ \max(P_{\min},\ \alpha \hat{V})\big)\]</div>
+<p>where \(F\) is the platform fee, \(\hat{V}\) is measured value created that month, \(\alpha\) the vendor's capture share, and \(P_{\min}, P_{\max}\) the floor and cap. The derivation that matters in negotiation is who bears which risk: pure per-seat pricing puts adoption risk on the customer and rewards shelfware; pure per-outcome pricing puts volume and attribution risk on the vendor and tempts cherry-picking easy cases. The collar splits both. Attribution must be contractual, not vibes: define the outcome event, the deduplication window, exclusions for customer-caused failures, and the audit right to sample resolutions. Finance will also care that variable consideration is constrained until reversal risk is low, so recognising outcome revenue before the true-up is settled creates restatement risk.</p>
+<p><strong>Hypothetical sensitivity (invented numbers).</strong> Imagine expansion into three adjacent teams producing 26,000 verified resolutions a month, each worth ₹310 in avoided handling cost, so gross value \(\hat{V}\) is ₹80.60 lakh. Price at ₹95 per resolution with a ₹22 lakh cap gives ₹22 lakh, a capture share near 27% of value. Vendor variable cost is ₹38 per resolution and fixed delivery cost ₹4 lakh monthly, so break-even volume is \(400{,}000 / (95 - 38) \approx 7{,}018\) resolutions — comfortably below forecast. Now stress it: if the customer's finance team revalues a resolution at ₹190 rather than ₹310, gross value falls to ₹49.40 lakh and the same ₹22 lakh bill is a 45% capture share, which will feel extractive at renewal even though nothing operational changed. The sensitivity shows why the contract should fix the value-per-outcome methodology, with scheduled re-benchmarking, instead of fixing only the price.</p>
+<p><strong>Probes interviewers add.</strong> <em>Procurement benchmarks you against a cheaper per-seat rival?</em> Convert both offers to cost per verified resolution at the customer's own volumes, including unused seats, and let the arithmetic argue. <em>The customer routes only trivial cases to you and keeps hard ones in-house?</em> Price by case-complexity band, or require a representative case mix in the expansion pilot. <em>Usage spikes 3× in a campaign month?</em> The cap and a pre-agreed overage rate prevent bill shock, while a monthly true-up statement shows the running total before invoice day. <em>Expansion team has a different workflow and champion?</em> Treat it as a new wedge with its own success criteria; borrowed ROI from the first team does not transfer automatically.</p>
+<p><strong>Decision rules.</strong> If capture share \(\alpha\) would exceed 35% of verified value at expected volume, then lower the unit price or raise the value proof before signing. If verified resolutions fall below break-even volume for two consecutive months, then renegotiate scope rather than discounting blindly. If outcome-definition disputes exceed 2% of sampled resolutions, then pause expansion billing until the definition and audit process are repaired. If a new team lacks a named champion and baseline, then sell a paid pilot with exit criteria instead of an enterprise expansion.</p>
+<p>Expansion sequencing also protects price integrity: sell the adjacent team only after the first team's value has survived a finance review, because an unvalidated ROI claim repeated across three teams becomes three times the credibility exposure. Referenceable proof inside the same account, with the customer's own numbers, is worth more than a discount offered to accelerate signature.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs15.html">IFRS Foundation, IFRS 15 Revenue from Contracts with Customers</a></li>
+<li><a href="https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models?locale=en-GB">Stripe Documentation, Model usage-based pricing</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -233,7 +272,7 @@ Monthly true-up transparency; no surprise usage bills</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is expand on proven value, price on outcomes. I would start by expansion map: adjacent teams with same workflow, new use cases ranked by value × readiness. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0091-adoption-dashboard-design.html'>&larr; Adoption dashboard design</a><a class='next' href='0093-churn-risk-signals.html'>Churn risk signals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

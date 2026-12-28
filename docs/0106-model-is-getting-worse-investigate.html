@@ -4,6 +4,9 @@
 <title>Model is 'getting worse' — investigate · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="model-is-getting-worse-investigate">Model is 'getting worse' — investigate</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Model is 'getting worse' — investigate</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,583 words · ~8 min read</div><article><h1 id="model-is-getting-worse-investigate">Model is 'getting worse' — investigate</h1>
 <blockquote>Category: Debugging / evals · Difficulty: hard · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>'Model got worse this month' -- change nothing yet
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">'Model got worse this month' -- change nothing yet</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Reproduce: golden-set score now vs baseline</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">check model/prompt/index version changes in window</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Slice by segment: new cohorts, query types, languages</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">(traffic-mix shift can mimic regression)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Data check: docs stale/duplicated? permissions changed?</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">upstream API/schema drift?</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="626" text-anchor="middle">Salient failures vs measured rate</text>
+<line class="dg-arrow" x1="406" y1="622" x2="454" y2="622" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="602" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="626" text-anchor="middle">fix cause, add alerts</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>'Model got worse this month' -- change nothing yet
                         |
                         v
 Reproduce: golden-set score now vs baseline
@@ -194,7 +226,19 @@ Data check: docs stale/duplicated? permissions changed?
 upstream API/schema drift?
                         |
                         v
-Salient failures vs measured rate --&gt; fix cause, add alerts</code></pre>
+Salient failures vs measured rate --&gt; fix cause, add alerts</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The aggregate score is a weighted average over segments, and that identity alone explains most "the model got worse" reports. Write overall quality as \(Q = \sum_s w_s q_s\), where \(w_s\) is segment \(s\)'s share of traffic and \(q_s\) its quality. Between two periods the change decomposes exactly into a within-segment effect and a mix effect:</p>
+<div class="math-display">\[\Delta Q = \sum_s w_s^{new}(q_s^{new}-q_s^{old}) + \sum_s q_s^{old}(w_s^{new}-w_s^{old})\]</div>
+<p>If the second term dominates, nothing regressed — harder traffic arrived (Simpson's paradox in production clothing). Only after this decomposition do you bisect the stack: freeze a golden set with fixed inputs, then replay it against each candidate change in the window (model version, prompt template, index snapshot, retrieval parameters, tool schema, temperature). Because the same cases are scored twice, use a paired comparison: discordant pairs (pass→fail versus fail→pass) carry the signal, which is far more sensitive than comparing two independent pass rates. Also quantify sampling noise before alarming anyone: detecting a genuine 3-point drop near \(p=0.82\) with 80% power at 5% significance needs roughly \(n \approx (1.96+0.84)^2 \cdot 2p(1-p)/0.03^2 \approx 2{,}570\) scored cases per period, so a 200-case golden set cannot adjudicate a 3-point claim — it can only detect collapses.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Suppose easy queries score 90% and hard queries 60%, unchanged all month, but a new customer cohort shifts mix from 80/20 to 60/40 easy/hard. Overall quality falls from \(0.8(0.90)+0.2(0.60)=84\%\) to \(0.6(0.90)+0.4(0.60)=78\%\) — a headline "6-point regression" with zero model change, and rolling back the model would fix nothing. Now the decision economics: say a real regression costs a hypothetical ₹40,000/day in rework, a two-engineer-day investigation costs ₹60,000, and a premature rollback costs ₹1,50,000 in lost improvements plus re-validation. Investigation breaks even if the probability of a real, fixable regression exceeds \(60{,}000/(40{,}000 \times \text{days saved})\); if it saves five days of damage, any probability above 30% justifies investigating before acting. Conversely, rollback-first only wins when the suspected change is cheaply reversible and the within-segment term, not mix, is doing the damage.</p>
+<p>Edge cases interviewers probe: "The vendor silently updated the model alias" — pin dated model versions and log the served version per request so this is checkable in minutes. "Scores fell only for one language" — suspect tokenizer, translation layer, or a localised document set, and slice before theorising. "Users say it's worse but metrics are flat" — sample the actual complained-about sessions; salience bias is real, but so are unmeasured slices like tone or refusal rate. "Quality fell the day we refreshed the index" — diff document counts and permissions; a deduplication bug can halve retrieval recall while generation looks identical. "Can we just add more few-shot examples?" — not until you know which term in the decomposition moved; otherwise you are treating a mix shift with prompt surgery.</p>
+<p>Decision rules: if the mix term explains over half of \(\Delta Q\), fix onboarding, routing, or expectations — do not roll back. If a within-segment drop exceeds twice its standard error on a paired replay, bisect versions in the window before changing prompts. If the golden set is under ~1,000 cases, report confidence intervals and refuse to call sub-3-point moves regressions. If a change cannot be replayed (no logged prompt/index version), treat that observability gap as the first bug to fix. If complaints cluster in one cohort while aggregate quality holds, staff that slice's review queue and communicate segment-level numbers to the customer within one business day. Whatever the verdict, close the loop in writing: which term moved, what evidence settled it, and which alert would have caught it a week earlier, so the next report starts from instrumentation rather than anecdote.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, evaluation guide: https://platform.openai.com/docs/guides/evals</li>
+<li>Liang et al., Holistic Evaluation of Language Models (arXiv:2211.09110): https://arxiv.org/abs/2211.09110</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +278,7 @@ Salient failures vs measured rate --&gt; fix cause, add alerts</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is separate model, data, prompt, traffic-mix and perception. I would start by reproduce: golden set scores now vs baseline; check model/prompt/index version changes in the window. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0105-cost-and-latency-at-the-customer.html'>&larr; Cost and latency at the customer</a><a class='next' href='0107-duplicate-records-in-warehouse-pipeline.html'>Duplicate records in warehouse pipeline &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

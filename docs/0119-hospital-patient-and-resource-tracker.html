@@ -4,6 +4,9 @@
 <title>Hospital patient and resource tracker · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="hospital-patient-and-resource-tracker">Hospital patient and resource tracker</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Hospital patient and resource tracker</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,539 words · ~8 min read</div><article><h1 id="hospital-patient-and-resource-tracker">Hospital patient and resource tracker</h1>
 <blockquote>Category: Decomposition · Difficulty: hard · Company: Palantir · Status: single report · Sourcename: TechPrep — Palantir decomposition round guide</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,27 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>ADT events --+  Bed state --+  Staff roster --+  Equipment --+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">ADT events --+ Bed state --+ Staff roster --+ Equipment</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Integration layer (HL7/FHIR where available)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Live bed board + predicted discharges</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Alerts: bottlenecks for bed mgmt, staffing, transfers</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Role-based views (minimum necessary data) + audit</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">downtime procedure when feeds fail</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>ADT events --+  Bed state --+  Staff roster --+  Equipment --+
              |              |                 |              |
              v              v                 v              v
         Integration layer (HL7/FHIR where available)
@@ -192,7 +215,20 @@ Alerts: bottlenecks for bed mgmt, staffing, transfers
                         |
                         v
 Role-based views (minimum necessary data) + audit
-downtime procedure when feeds fail</code></pre>
+downtime procedure when feeds fail</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A hospital tracker is a queueing system wearing a dashboard's clothes. Beds, staff, and equipment constrain flow, and Little's Law ties the pieces together: average occupancy \(L\) equals arrival rate \(\lambda\) multiplied by average length of stay \(W\), so \(L=\lambda W\). This identity is unforgiving. If admissions rise or discharge slows, occupancy must rise unless capacity grows; no visualisation changes that. Variability is the hidden enemy. As utilisation \(\rho=\lambda/(c\mu)\) approaches 1 for \(c\) beds with service rate \(\mu\), waiting time grows roughly in proportion to \(1/(1-\rho)\), which is why a ward at 95% occupancy feels catastrophically worse than one at 85% despite only ten points of difference:</p>
+<div class="math-display">\[W_q \approx \frac{\rho}{1-\rho}\cdot\frac{c_a^2+c_s^2}{2}\cdot\frac{1}{c\mu}\]</div>
+<p>This Kingman-style approximation shows the three levers: lower utilisation, reduce arrival variability \(c_a\) by smoothing elective admissions, or reduce service variability \(c_s\) by standardising discharge steps. Predicted discharges therefore matter more than a prettier bed board. Model each patient's discharge probability by hour using diagnosis group, pending tests, transport, and pharmacy status, then aggregate into expected free beds with intervals. ADT events — admit, discharge, transfer — are the authoritative state changes; bed state, roster, and equipment location join onto that spine. Where HL7 or FHIR feeds exist, consume them; where they do not, design manual entry with the same event semantics so the model does not fork.</p>
+<p>Safety and privacy shape every view. A bed manager needs location and readiness, not full clinical notes; minimum-necessary access, role-based views, and audit trails are functional requirements, and downtime procedure is part of the design, not an appendix.</p>
+<p><strong>Second worked example (hypothetical).</strong> Suppose, hypothetically, a 620-bed hospital admits 155 patients daily with average stay \(W=3.6\) days. Little's Law gives \(L=155\times3.6=558\) occupied beds, or 90% occupancy. If discharge-before-noon improvements cut stay by 0.3 days, occupancy falls to \(155\times3.3=511.5\), freeing about 46 beds without construction. Now cost the programme hypothetically at ₹40,00,000 yearly for discharge coordinators and tooling. If each freed bed-day contributes ₹9,000 in avoided boarding and elective throughput, break-even needs \(4{,}000{,}000/9{,}000\approx444\) bed-days yearly, only about 1.2 beds freed on average — far below the 46-bed effect. Sensitivity: if admissions simultaneously rise 8% to 167 daily, occupancy returns to \(167\times3.3\approx551\), so the gain becomes avoided crisis rather than empty beds; state which benefit you are claiming before leadership banks both.</p>
+<p><strong>Edge cases and probes.</strong> A bed marked free but not cleaned, staffed, or equipped is not capacity; model bed states as occupied, vacated, cleaning, ready, and blocked, with timestamps. Isolation requirements, gender-specific wards, and ICU step-down constraints mean aggregate occupancy hides binding sub-queues — report by ward and care level. Equipment tracking fails when devices are hoarded; show last-seen location and staleness rather than asserting availability. Interviewers may probe feed failure: freeze the board with a visible as-of time, fall back to manual census, and reconcile on recovery without double-counting transfers. If predicted discharge is wrong for a patient, the system must never pressure clinicians; it forecasts beds, it does not order discharges.</p>
+<p><strong>Decision rules.</strong> If ward occupancy exceeds 92% for four consecutive hours, then trigger escalation: expedite ready discharges, open surge capacity, and review elective admissions. If ADT feed lag exceeds 15 minutes, then banner every view as stale and switch decisions to manual census. If predicted discharges by noon fall below expected admissions by more than 10 beds, then alert bed management before the emergency department boards patients. If a role's view contains data not needed for its decisions, then remove those fields regardless of convenience. If equipment location data is older than one shift, then label it unknown instead of available.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://hl7.org/fhir/R5/overview.html">HL7 FHIR R5 — Overview</a></li>
+<li><a href="https://www.hhs.gov/hipaa/for-professionals/faq/minimum-necessary/index.html">HHS — HIPAA Minimum Necessary FAQs</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -232,7 +268,7 @@ downtime procedure when feeds fail</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is real-time operational picture with clinical safety. I would start by users/decisions: bed management, staffing, transfers; metric: wait time, occupancy, safety incidents. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0118-supply-chain-tracker-source-changes-mid-interview.html'>&larr; Supply-chain tracker, source changes mid-interview</a><a class='next' href='0120-deploy-inside-customer-vpc.html'>Deploy inside customer VPC &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

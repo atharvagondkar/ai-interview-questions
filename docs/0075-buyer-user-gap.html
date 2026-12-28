@@ -4,6 +4,9 @@
 <title>Buyer–user gap · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="buyer-user-gap">Buyer–user gap</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed PM &rsaquo; <span>Buyer–user gap</span></nav><div class='page-meta'>Forward Deployed PM · 1,607 words · ~8 min read</div><article><h1 id="buyer-user-gap">Buyer–user gap</h1>
 <blockquote>Category: Discovery · Difficulty: hard · Company: Harvey (loop pattern) · Status: single report · Sourcename: ProductInterview — Harvey AI PM loop</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Buyer (partner)                    Operators (associates)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Buyer (partner) Operators (associates)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">risk | cost | competition workflow | time | quality bar</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Buyer discovery track Operator discovery track</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Design for operator trust: citations, control, speed</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Metric: workflow completion rate by practice/team</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(not seats activated, not sponsor satisfaction alone)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Report buyer outcomes derived from operator usage</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Buyer (partner)                    Operators (associates)
 risk | cost | competition          workflow | time | quality bar
         |                                   |
         v                                   v
@@ -194,7 +220,19 @@ Metric: workflow completion rate by practice/team
         (not seats activated, not sponsor satisfaction alone)
                         |
                         v
-Report buyer outcomes derived from operator usage</code></pre>
+Report buyer outcomes derived from operator usage</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The buyer–user gap is a principal–agent problem with two principals. The partner buys risk reduction and leverage — more matters handled per associate, defensible quality, a story for clients — while the associate optimises for not being embarrassed in front of a supervising partner, finishing by midnight, and not re-checking a machine's citations. Adoption is therefore multiplicative, not additive: realised value \(V = S \times A \times Q \times T\), where \(S\) is seats deployed, \(A\) is the fraction of eligible tasks associates actually route through the tool, \(Q\) is quality per completed task, and \(T\) is time saved per task. A demo that raises perceived \(Q\) for the buyer while lowering \(A\) — because it adds a review step, exposes associate usage to partners, or slows the first draft — can reduce \(V\) even as the sales meeting goes brilliantly. This is why discovery must measure the associate's current workflow cost directly: where do they start, what do they paste where, what do they distrust, and what would make them delete the tab.</p>
+<div class="math-display">\[V = S \cdot A \cdot Q \cdot T, \qquad \frac{\partial V}{V} = \frac{\partial A}{A} + \frac{\partial Q}{Q} + \frac{\partial T}{T}\]</div>
+<p>The elasticity form shows a 20% adoption loss exactly cancels a 20% quality gain, which reframes roadmap arguments: citation hover-previews that raise associate trust may beat a smarter model, because they move \(A\). It also dictates metric design — report workflow completion rate per practice group (eligible tasks finished in-tool without falling back to the old method) as the leading indicator, and derive buyer metrics such as realised hours from that, never from logins.</p>
+<p><strong>Hypothetical worked example (illustrative only).</strong> Suppose a firm buys 300 seats at a hypothetical ₹18,000 per seat per month, so ₹54 lakh monthly. Associates each handle 40 eligible research tasks a month; the tool saves 35 minutes per completed task, and associate time is valued at ₹4,000 an hour, so each completion is worth about ₹2,333. Break-even completions per month are \(5{,}400{,}000 / 2{,}333 \approx 2{,}315\), out of \(300 \times 40 = 12{,}000\) eligible tasks — an adoption-completion rate of only about \(19\%\). That sounds easy until discovery reveals associates route just 8% of tasks through it because outputs need heavy citation checking, yielding 960 completions worth ₹22.4 lakh against ₹54 lakh cost: the renewal dies despite delighted partners. Sensitivity: if citation verification time halves and completion rises to 22%, value reaches ₹61.6 lakh and the account clears break-even; if seat price were ₹12,000 instead, break-even adoption falls to about \(13\%\), changing which product investments are worth funding.</p>
+<p>Edge cases: associates are billed by the hour, so time saved reduces firm revenue unless partners reprice — surface this incentive conflict early and frame value as capacity for more matters, not fewer hours. The buyer wants usage surveillance dashboards — negotiate aggregate, practice-level reporting, because individual monitoring measurably suppresses \(A\). A practice group with genuinely different quality bars (tax versus litigation) needs separate golden sets and thresholds, not one firm-wide average. Junior associates love it, seniors block it — recruit a respected senior as quality arbiter for the eval set so rejection is about standards, not status.</p>
+<p>Decision rules: if weekly active associates are below 40% of seats after six weeks, then stop selling expansion and fund workflow integration instead. If completion rate differs by more than 15 points between practice groups, then treat it as a fit problem in the low group, not a training problem. If buyer requests a feature associates rated as friction in discovery, then require a pilot A/B on completion rate before shipping. If realised value per seat is below licence cost for two consecutive months, then raise it with the partner yourself with a remediation plan.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.iso.org/standard/9241-210">ISO 9241-210 — Human-centred design for interactive systems</a></li>
+<li><a href="https://www.nngroup.com/articles/stakeholder-analysis/">Nielsen Norman Group — Stakeholder Analysis for UX Projects</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Account diagnosis (buyer vs operator vs IT)</strong> — 25 pts</li>
@@ -234,7 +272,7 @@ Report buyer outcomes derived from operator usage</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is buyer metrics ≠ operator workflow completion. I would start by parallel discovery tracks: buyer (risk, cost, competitive pressure) vs operator (workflow, time, quality bar) — never conflate. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0074-customer-and-your-teams-want-different-things.html'>&larr; Customer and your teams want different things</a><a class='next' href='0076-design-an-agent-for-health-insurance-billing.html'>Design an agent for health-insurance billing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

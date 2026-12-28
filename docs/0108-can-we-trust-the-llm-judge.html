@@ -4,6 +4,9 @@
 <title>Can we trust the LLM judge? · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="can-we-trust-the-llm-judge">Can we trust the LLM judge?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Forward Deployed Engineering &rsaquo; <span>Can we trust the LLM judge?</span></nav><div class='page-meta'>Forward Deployed Engineering · 1,588 words · ~8 min read</div><article><h1 id="can-we-trust-the-llm-judge">Can we trust the LLM judge?</h1>
 <blockquote>Category: Evals · Difficulty: hard · Company: — · Status: interviewer-published · Sourcename: Khyati Thakur — LinkedIn FDE interview questions (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Human-labelled calibration set
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Human-labelled calibration set</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">LLM judge scores outputs (decomposed rubric,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">justification forced before the score)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Agreement vs humans per slice; bias checks:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">length | position | self-preference</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Ensemble / different-family judge if bias persists</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Ongoing: human audit sample, drift checks on model change</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Judge ranks/regresses; humans decide high-stakes launches</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Human-labelled calibration set
                         |
                         v
 LLM judge scores outputs (decomposed rubric,
@@ -194,7 +223,19 @@ Ensemble / different-family judge if bias persists
                         |
                         v
 Ongoing: human audit sample, drift checks on model change
-Judge ranks/regresses; humans decide high-stakes launches</code></pre>
+Judge ranks/regresses; humans decide high-stakes launches</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Raw agreement flatters a judge, because two graders can agree by both favouring the common class. Cohen's kappa corrects for chance agreement: with observed agreement \(p_o\) and chance agreement \(p_e\) from the marginal rates,</p>
+<div class="math-display">\[\kappa = \frac{p_o - p_e}{1 - p_e}\]</div>
+<p>A judge agreeing with humans 87% of the time where \(p_e = 0.58\) has \(\kappa = 0.29/0.42 \approx 0.69\) — respectable, not stellar, and the gap between 87% and 0.69 is exactly the conversation to have with a team quoting the larger number. Kappa also suffers the prevalence paradox: on a slice where 97% of outputs genuinely pass, near-perfect agreement can still yield modest kappa, so report per-slice sensitivity and specificity alongside it. Those two rates let you correct the judge's headline pass rate for its own error (Rogan–Gladen correction): \(p_{true} = (p_{obs} + Sp - 1)/(Se + Sp - 1)\), valid only while \(Se + Sp\) is comfortably above 1; as the judge approaches coin-flip quality the denominator collapses and corrected estimates explode — a neat mathematical statement of "this judge cannot be rescued by statistics." Bias checks are experiments, not vibes: swap answer order and measure position flip rate, pad a correct answer with filler and measure length preference, and score outputs from the judge's own model family versus others to detect self-preference.</p>
+<p><strong>Hypothetical sensitivity (illustrative numbers only).</strong> Suppose the judge passes 92% of outputs, but calibration against 600 human-labelled cases gives sensitivity \(Se = 0.98\) and specificity \(Sp = 0.55\) — it almost never misses a good answer but waves through 45% of bad ones. The corrected pass rate is \((0.92 + 0.55 - 1)/(0.98 + 0.55 - 1) = 0.47/0.53 \approx 88.7\%\), so the dashboard overstates quality by 3.3 points, concentrated exactly where it hurts. Economics: if human grading costs a hypothetical ₹220/item, the judge ₹15, and a 5% human audit adds ₹11, net saving is ~₹194/item. If each false pass that reaches customers costs ₹4,000 in rework, the judge breaks even only while its <em>extra</em> false-pass rate over humans stays below \(194/4{,}000 \approx 4.9\) percentage points; at the calibration above, false passes are \(0.45 \times 11.3\% \approx 5.1\%\) of all items, already past break-even for customer-facing use, though fine for ranking two prompts where errors affect both arms similarly.</p>
+<p>Edge cases interviewers probe: "Judge and generator are the same model" — expect correlated blind spots; use a different family or at least a differently-prompted judge with reference answers. "Humans disagree with each other" — measure human–human kappa first; a judge cannot be validated against a rubric humans apply inconsistently, so fix the rubric before blaming the judge. "Scores drift after a judge model update" — version-pin the judge and re-run the calibration set on every change, treating it like a measuring instrument recalibration. "The judge gives 4.2 versus 4.1, ship it?" — demand the standard error and a paired test; tiny mean differences on ordinal scales are usually noise wearing a lab coat.</p>
+<p>Decision rules: if per-slice \(\kappa &lt; 0.6\) on any high-stakes slice, the judge may rank but may not gate launches there. If position-swap flip rate exceeds 5%, use pairwise judging with both orders averaged, or abandon pairwise for pointwise rubrics. If specificity is under 0.8 while false passes are costly, route judge-passed items to sampled human audit sized to the break-even above. If calibration is older than the last generator or judge version change, treat all judge scores as unvalidated. If human–human agreement is itself below \(\kappa = 0.6\), pause judge work and repair the rubric with worked examples. Re-validate on a fresh calibration sample quarterly even without version changes, because the output distribution the judge grades drifts as prompts and traffic evolve.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Zheng et al., Judging LLM-as-a-Judge / MT-Bench (arXiv:2306.05685): https://arxiv.org/abs/2306.05685</li>
+<li>Kim et al., Prometheus fine-grained evaluator (arXiv:2310.08491): https://arxiv.org/abs/2310.08491</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Decomposition &amp; clarifying questions</strong> — 25 pts</li>
@@ -234,7 +275,7 @@ Judge ranks/regresses; humans decide high-stakes launches</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is judge calibration against human labels, per slice. I would start by human-labelled calibration set; measure judge-human agreement (and bias: length, position, self-preference) per slice. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0107-duplicate-records-in-warehouse-pipeline.html'>&larr; Duplicate records in warehouse pipeline</a><a class='next' href='0109-explain-ai-limits-to-a-customer-exec.html'>Explain AI limits to a customer exec &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
