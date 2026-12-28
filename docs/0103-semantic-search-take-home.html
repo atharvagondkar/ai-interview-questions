@@ -242,8 +242,8 @@ Present: demo + metrics + next week (rerank, feedback, ACLs)</code></pre></detai
 <p>Decision rules: if hybrid recall@10 does not beat the better single ranker by at least \(3\) points on labelled queries, then simplify and debug fusion before adding components; if exact-identifier queries exceed roughly \(15\%\) of traffic, then BM25 (or a keyword boost) is mandatory regardless of embedding quality; if reranker p95 latency pushes total p95 over budget, then cut rerank depth before cutting the reranker entirely; if labelled queries number under \(30\), then present metrics as directional with intervals, and spend remaining time on failure analysis instead of chasing another point of recall.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Thakur et al., BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models: https://arxiv.org/abs/2104.08663</li>
-<li>BEIR benchmark code and datasets (UKP Lab): https://github.com/UKPLab/beir</li>
+<li>Thakur et al., BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models: <a href="https://arxiv.org/abs/2104.08663">https://arxiv.org/abs/2104.08663</a></li>
+<li>BEIR benchmark code and datasets (UKP Lab): <a href="https://github.com/UKPLab/beir">https://github.com/UKPLab/beir</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

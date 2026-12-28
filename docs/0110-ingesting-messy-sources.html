@@ -230,8 +230,8 @@ eval retrieval per source; failure slices set cleanup order</code></pre></detail
 <p>Decision rules: if a source's end-to-end yield is under 85%, fix extraction before tuning retrieval on top of it. If deletion or ACL changes cannot propagate within the customer's security window (say 24 hours), do not ingest that source into a shared index. If quarantine exceeds 5% of a source's records, pause and fix the parser rather than letting silent gaps bias answers. If a source answers under 5% of sampled questions but costs over 20% of ingestion effort, defer it past launch. If provenance cannot be attached to every chunk, the chunk does not enter the index — un-citable content is a liability in an enterprise answer.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Unstructured, documentation: https://docs.unstructured.io/</li>
-<li>Apache Tika, project documentation: https://tika.apache.org/</li>
+<li>Unstructured, documentation: <a href="https://docs.unstructured.io/">https://docs.unstructured.io/</a></li>
+<li>Apache Tika, project documentation: <a href="https://tika.apache.org/">https://tika.apache.org/</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

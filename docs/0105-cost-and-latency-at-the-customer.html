@@ -227,8 +227,8 @@ Report cost per successful task; quality/cost tiers priced</code></pre></details
 <p>Decision rules: if cached prefix is under 30% of input tokens, restructure prompt order before negotiating prices. If output tokens exceed 40% of request cost, impose output caps and stop sequences before switching models. If a lever moves golden-set success by more than 1 percentage point downward, reject it regardless of saving, unless the customer explicitly buys the cheaper tier. If sustained utilisation would exceed ~60% for at least six months, model self-hosting; below that, stay on API. If p95 latency breaches the workflow's decision window (say 10s for a chat surface), fund decode-side fixes before prefill-side ones. Finally, re-baseline monthly: provider price cuts and model refreshes move every break-even above, so a routing table tuned in January can quietly become the expensive option by June if nobody re-runs the arithmetic.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenAI, prompt caching guide: https://platform.openai.com/docs/guides/prompt-caching</li>
-<li>Kwon et al., PagedAttention / vLLM (arXiv:2305.04869): https://arxiv.org/abs/2305.04869</li>
+<li>OpenAI, prompt caching guide: <a href="https://platform.openai.com/docs/guides/prompt-caching">https://platform.openai.com/docs/guides/prompt-caching</a></li>
+<li>Kwon et al., PagedAttention / vLLM (arXiv:2305.04869): <a href="https://arxiv.org/abs/2305.04869">https://arxiv.org/abs/2305.04869</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

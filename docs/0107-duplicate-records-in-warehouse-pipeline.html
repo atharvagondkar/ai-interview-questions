@@ -233,8 +233,8 @@ Communicate affected reports + corrected numbers</code></pre></details></figure>
 <p>Decision rules: if any join key is not proven unique on the dimension side, block promotion to production tables until a uniqueness test passes. If duplicate rate exceeds 0.01% on a finance-facing table, quarantine the batch and alert rather than publishing. If late arrivals beyond the dedupe window exceed 0.1% of volume, extend the window or move to merge-on-key with no window. If a rerun can change row counts, treat the pipeline as broken even if today's numbers look right. If corrected numbers move a reported KPI by more than the customer's materiality threshold, proactively restate and notify report owners before they discover it. Keep the quarantined duplicates rather than deleting them: they are the evidence trail for the restatement, the training set for the uniqueness tests, and the fastest way to prove to finance exactly which periods were misstated and by how much.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>dbt, data tests (unique / not_null): https://docs.getdbt.com/reference/resource-properties/data-tests</li>
-<li>Confluent, Kafka message delivery semantics: https://docs.confluent.io/kafka/design/delivery-semantics.html</li>
+<li>dbt, data tests (unique / not_null): <a href="https://docs.getdbt.com/reference/resource-properties/data-tests">https://docs.getdbt.com/reference/resource-properties/data-tests</a></li>
+<li>Confluent, Kafka message delivery semantics: <a href="https://docs.confluent.io/kafka/design/delivery-semantics.html">https://docs.confluent.io/kafka/design/delivery-semantics.html</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
