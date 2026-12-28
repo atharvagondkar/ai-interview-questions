@@ -47,9 +47,9 @@ Worked example: refund-over-$500 fix split three ways — skill encodes investig
 
 The quantitative spine to state out loud is:
 
-$$\text{adapter params}=r\,(d_{in}+d_{out})\times\text{target modules}\qquad\text{vs full fine-tune }d_{in}d_{out}$$
+$$\text{placement score}=f(\text{owner},\text{change cadence},\text{testability},\text{blast radius})\qquad\text{hard limits}\in\text{code, never prompt}$$
 
-Low-rank adapters trade a small rank-r parameter budget for per-harness specialisation; serving cost, KV-cache headroom and quantisation transfer decide whether the trade pays. Put numbers on your own version of this example in the interview — volumes, rates, latencies, costs — and label every assumption as hypothetical; an answer with explicit arithmetic beats an answer with adjectives.
+Where a capability lives determines who can change it, how it is tested and what breaks when it is wrong; deterministic enforcement belongs in code, judgement in the model. Put numbers on your own version of this example in the interview — volumes, rates, latencies, costs — and label every assumption as hypothetical; an answer with explicit arithmetic beats an answer with adjectives.
 
 ## Alternates
 

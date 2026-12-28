@@ -342,8 +342,8 @@ Gates: permission / budget / quality checks
 <h2 id="worked-example">Worked example</h2>
 <p>Worked example: invented APIs — guide: generated API index skill loaded on demand; computational sensor: type checker + import-boundary test fails in seconds with 'X does not exist; nearest real API is Y' message; inferential sensor: reviewer checks the call matches intent. Architecture violations get a structural test, not another paragraph in AGENTS.md. After two weeks first-attempt pass rises and human fixes per PR fall; remaining failures feed the next steering iteration.</p>
 <p>The quantitative spine to state out loud is:</p>
-<div class="math-display">\[\text{value of recursion}=\frac{\Delta\text{success rate}\times\text{value per success}}{\text{probe inference}+\text{latency cost}+\text{review cost}}\]</div>
-<p>Each probe fan-out multiplies inference per task, so recursion must buy measured success — on held-out tasks — worth more than its token, latency and review bill. Put numbers on your own version of this example in the interview — volumes, rates, latencies, costs — and label every assumption as hypothetical; an answer with explicit arithmetic beats an answer with adjectives.</p>
+<div class="math-display">\[\text{placement score}=f(\text{owner},\text{change cadence},\text{testability},\text{blast radius})\qquad\text{hard limits}\in\text{code, never prompt}\]</div>
+<p>Where a capability lives determines who can change it, how it is tested and what breaks when it is wrong; deterministic enforcement belongs in code, judgement in the model. Put numbers on your own version of this example in the interview — volumes, rates, latencies, costs — and label every assumption as hypothetical; an answer with explicit arithmetic beats an answer with adjectives.</p>
 <h2 id="alternates">Alternates</h2>
 <ul>
 <li><strong>Prescriptive full harness up front</strong> — when: For regulated/high-blast-radius work where failure classes are known in advance.</li>

@@ -47,9 +47,9 @@ Worked example: invented APIs — guide: generated API index skill loaded on dem
 
 The quantitative spine to state out loud is:
 
-$$\text{value of recursion}=\frac{\Delta\text{success rate}\times\text{value per success}}{\text{probe inference}+\text{latency cost}+\text{review cost}}$$
+$$\text{placement score}=f(\text{owner},\text{change cadence},\text{testability},\text{blast radius})\qquad\text{hard limits}\in\text{code, never prompt}$$
 
-Each probe fan-out multiplies inference per task, so recursion must buy measured success — on held-out tasks — worth more than its token, latency and review bill. Put numbers on your own version of this example in the interview — volumes, rates, latencies, costs — and label every assumption as hypothetical; an answer with explicit arithmetic beats an answer with adjectives.
+Where a capability lives determines who can change it, how it is tested and what breaks when it is wrong; deterministic enforcement belongs in code, judgement in the model. Put numbers on your own version of this example in the interview — volumes, rates, latencies, costs — and label every assumption as hypothetical; an answer with explicit arithmetic beats an answer with adjectives.
 
 ## Alternates
 
