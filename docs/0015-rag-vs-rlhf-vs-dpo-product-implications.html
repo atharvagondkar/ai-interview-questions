@@ -235,8 +235,8 @@ Order: prompt -&gt; RAG -&gt; fine-tune, each eval-justified</code></pre></detai
 <p>Decision rules: if failures are predominantly knowledge/freshness, then fund RAG and data pipelines before any tuning. If format/procedure failures dominate and the knowledge is stable, then fine-tune with curated demonstrations. If two correct answers differ in user preference and you have clean pairs, then DPO before full RLHF, unless you need a reusable reward model. If a technique cannot be evaluated on the failure slice it claims to fix, then it does not enter the roadmap. If retrieved content cannot be permission-filtered per user, then RAG does not launch over that corpus.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Retrieval-augmented generation for knowledge-intensive NLP: https://arxiv.org/abs/2005.11401</li>
-<li>Direct Preference Optimization: https://arxiv.org/abs/2305.18290</li>
+<li>Retrieval-augmented generation for knowledge-intensive NLP: <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></li>
+<li>Direct Preference Optimization: <a href="https://arxiv.org/abs/2305.18290">https://arxiv.org/abs/2305.18290</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

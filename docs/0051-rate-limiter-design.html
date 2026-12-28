@@ -232,8 +232,8 @@ Fairness: weighted fair queuing, priority tiers,
 <p><strong>Decision rules.</strong> Always limit on three axes — RPM, TPM (reserve-and-settle), and concurrency — because each binds for a different abuse shape. Set \(B\) from downstream burst tolerance (queue depth the GPU fleet can absorb), not from the minute limit; a common starting point is \(B = r \times 10\) s of refill. Use centralised Redis enforcement when over-admission has contractual or cost consequences; use local buckets only when p99 admission latency budget is under ~2 ms and you can state the over-admission bound. Return 429 with Retry-After derived from deficit/\(r\) plus limit/remaining headers on every response, so well-behaved clients self-throttle before hitting the wall. Alert when a tenant's 429 rate exceeds ~5% of requests — that signals a mis-set limit or a runaway client, both worth a human look.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Redis documentation, Token bucket rate limiter with Redis: https://redis.io/docs/staging/DOC-6349-use-case-rate-limiter/develop/use-cases/rate-limiter/</li>
-<li>Fielding et al., RFC 9110 HTTP Semantics (429 Too Many Requests): https://www.rfc-editor.org/rfc/rfc9110.html</li>
+<li>Redis documentation, Token bucket rate limiter with Redis: <a href="https://redis.io/docs/staging/DOC-6349-use-case-rate-limiter/develop/use-cases/rate-limiter/">https://redis.io/docs/staging/DOC-6349-use-case-rate-limiter/develop/use-cases/rate-limiter/</a></li>
+<li>Fielding et al., RFC 9110 HTTP Semantics (429 Too Many Requests): <a href="https://www.rfc-editor.org/rfc/rfc9110.html">https://www.rfc-editor.org/rfc/rfc9110.html</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

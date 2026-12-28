@@ -226,8 +226,8 @@ Static batching waits for the longest sequence</code></pre></details></figure>
 <p><strong>Decision rules.</strong> Default to continuous batching with a per-step token budget; set max concurrent sequences from the KV-memory equation, not by trial. Cap prefill chunk size so worst-case decode stall stays under ~2× normal step time (chunk of 512–2,048 tokens is a typical starting range). Increase batch size while marginal throughput gain per added sequence exceeds ~5% and p95 TPOT stays within SLO; stop at whichever binds first. For offline bulk jobs with no latency SLO, sort by length and maximise batch; for online traffic, never hold a request more than ~20 ms to form a batch. Re-derive the numbers whenever model, dtype, or GPU changes — the bandwidth floor moves with all three.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Yu et al., Orca: A Distributed Serving System for Transformer-Based Generative Models: https://arxiv.org/abs/2206.02328</li>
-<li>Agrawal et al., Sarathi: Efficient LLM Inference by Piggybacking Decodes with Chunked Prefills: https://arxiv.org/abs/2308.16369</li>
+<li>Yu et al., Orca: A Distributed Serving System for Transformer-Based Generative Models: <a href="https://arxiv.org/abs/2206.02328">https://arxiv.org/abs/2206.02328</a></li>
+<li>Agrawal et al., Sarathi: Efficient LLM Inference by Piggybacking Decodes with Chunked Prefills: <a href="https://arxiv.org/abs/2308.16369">https://arxiv.org/abs/2308.16369</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

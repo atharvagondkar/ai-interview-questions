@@ -236,8 +236,8 @@ Regression: loop rate, steps-per-success</code></pre></details></figure>
 <p><strong>Decision rules.</strong> Instrument first: alert if loop rate exceeds ~1% of tasks or p95 steps-per-success rises 20% week over week. Ship the harness guard when a signature repeats twice with unchanged state; hard-stop at three guard firings or when step cost exceeds a per-task budget set as a fraction (say 10%) of task value. Require idempotency keys on every write tool before launch — non-negotiable, because the guard reduces frequency, keys eliminate harm. Fix result formatting (structured, truncated-with-summary, explicit "no results" vs error) before blaming the model or swapping it. Add loop rate and steps-per-success to the regression suite; a prompt change that cuts loop rate but doubles steps elsewhere is not a win.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: https://arxiv.org/abs/2210.03629</li>
-<li>Schick et al., Toolformer: Language Models Can Teach Themselves to Use Tools: https://arxiv.org/abs/2302.04761</li>
+<li>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a></li>
+<li>Schick et al., Toolformer: Language Models Can Teach Themselves to Use Tools: <a href="https://arxiv.org/abs/2302.04761">https://arxiv.org/abs/2302.04761</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

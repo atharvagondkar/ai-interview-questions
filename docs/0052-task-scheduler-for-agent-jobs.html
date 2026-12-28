@@ -231,8 +231,8 @@ Dead-letter queue + replay; per-task trace + cost</code></pre></details></figure
 <p><strong>Decision rules.</strong> Require idempotency keys on all write tools and fencing epochs on checkpoint writes before launch; these two convert duplicates from corruption into waste. Set heartbeat \(h \leq V/5\) and \(V\) at least 3× the p99 heartbeat gap, and run heartbeats off the execution thread. Checkpoint after every step whose model cost exceeds ~100× the checkpoint write cost — in practice, every step. Cap attempts at 3 with backoff, then dead-letter with replay tooling; alert if dead-letter rate exceeds ~0.5% of tasks. Guarantee each tenant/priority class a minimum capacity share via weighted fair queuing with aging; if p95 queue wait for the lowest class exceeds its SLO for a week, add capacity or renegotiate the SLO rather than letting starvation be silent.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Temporal documentation (durable execution, retries, cancellation): https://docs.temporal.io/</li>
-<li>Kubernetes documentation, Jobs: https://kubernetes.io/docs/concepts/workloads/controllers/job/</li>
+<li>Temporal documentation (durable execution, retries, cancellation): <a href="https://docs.temporal.io/">https://docs.temporal.io/</a></li>
+<li>Kubernetes documentation, Jobs: <a href="https://kubernetes.io/docs/concepts/workloads/controllers/job/">https://kubernetes.io/docs/concepts/workloads/controllers/job/</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

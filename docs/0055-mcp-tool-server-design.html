@@ -237,8 +237,8 @@ Safety: rate limits, output caps, injection tests</code></pre></details></figure
 <p><strong>Decision rules.</strong> Expose the smallest tool set per task; if catalogue exceeds ~15 tools, implement retrieval-based tool filtering and measure selection accuracy on a trace suite. Every write tool: server-side scope check, amount/rate caps, idempotency key, audit log with user, tool, args hash, and result — no exceptions for "internal only". Treat all tool output as untrusted: size-cap (e.g. 8k tokens), provenance-label, and include injection payloads in tool results in your eval suite. Gate schema changes on contract tests over recorded traces; any breaking change ships as a new tool version with a deprecation date. Require human consent in the host for destructive-annotated tools above a value threshold, with the threshold set by worst-case exposure maths, not vibes.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Model Context Protocol specification, Tools: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content</li>
-<li>OWASP, Top 10 for Large Language Model Applications: https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</li>
+<li>Model Context Protocol specification, Tools: <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content">https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content</a></li>
+<li>OWASP, Top 10 for Large Language Model Applications: <a href="https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example">https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

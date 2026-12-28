@@ -231,8 +231,8 @@ Must beat single-agent baseline on success + cost</code></pre></details></figure
 <p><strong>Decision rules.</strong> Require multi-agent to beat the single-agent baseline on the same eval suite on end-task success per dollar, not just success — if it cannot, ship single agent. Adopt parallel workers only when subtasks are independent enough that serial fraction stays under ~30% and wall-time saving exceeds ~2×. Cap per-task cost at a pre-set multiple (e.g. 3× single-agent median) with hard abort and partial-result return. Measure critic catch rate on seeded failures before giving it rejection power; below 50%, demote it to advisory. Enforce per-agent deadlines, max critic rounds of 2, and schema-validated artifacts at every boundary.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>A2A Protocol, Key Concepts (Agent Card, Task, Artifact): https://a2a-protocol.org/latest/topics/key-concepts/</li>
-<li>A2A Protocol, Agent Discovery: https://a2a-protocol.org/latest/topics/agent-discovery/</li>
+<li>A2A Protocol, Key Concepts (Agent Card, Task, Artifact): <a href="https://a2a-protocol.org/latest/topics/key-concepts/">https://a2a-protocol.org/latest/topics/key-concepts/</a></li>
+<li>A2A Protocol, Agent Discovery: <a href="https://a2a-protocol.org/latest/topics/agent-discovery/">https://a2a-protocol.org/latest/topics/agent-discovery/</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

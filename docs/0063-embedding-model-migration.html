@@ -237,8 +237,8 @@ Double storage/compute budgeted; decommission date set</code></pre></details></f
 <p><strong>Decision rules.</strong> Never mix models in one index; dual-write plus dual-index with CDC/watermark-proven completeness before any cutover. Gate cutover on shadow-query recall@k and answer quality per slice, requiring no key slice regressing beyond ~1 point and overall gain justifying the move. Evaluate truncated dimensions if the model supports them; choose the smallest \(d\) within ~0.3 points of full recall. Cut over by cohort (e.g. 5% → 25% → 100%) with rollback flag and old index retained at least 2 weeks. Set the old-index decommission date at migration start; indefinite dual-index is how storage bills and confusion compound.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Muennighoff et al., MTEB: Massive Text Embedding Benchmark: https://arxiv.org/abs/2210.07316</li>
-<li>Kusupati et al., Matryoshka Representation Learning: https://arxiv.org/abs/2205.13147</li>
+<li>Muennighoff et al., MTEB: Massive Text Embedding Benchmark: <a href="https://arxiv.org/abs/2210.07316">https://arxiv.org/abs/2210.07316</a></li>
+<li>Kusupati et al., Matryoshka Representation Learning: <a href="https://arxiv.org/abs/2205.13147">https://arxiv.org/abs/2205.13147</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

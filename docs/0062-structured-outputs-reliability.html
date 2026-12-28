@@ -237,8 +237,8 @@ Alert on schema-valid rate after model changes</code></pre></details></figure>
 <p><strong>Decision rules.</strong> Use constrained decoding when base valid rate is below ~98%, schema is complex, or failures are user-visible; prompt+bounded-retry is acceptable above ~99% validity with cheap retries. Always validate semantics in code (ranges, enums, cross-field rules, referential integrity) — format validity never substitutes. Keep schemas flat, enums over free text, answer fields after reasoning fields; treat schema changes as API changes with eval gates. Cap retries at 2 with error feedback, then fallback/dead-letter; alert if valid rate drops 1 point or semantic pass rate drops 2 points after any model/prompt change. Track cost per <em>valid, semantically passing</em> output as the headline metric.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Willard and Louf, Efficient Guided Generation for Large Language Models: https://arxiv.org/abs/2307.09702</li>
-<li>Dong et al., XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models: https://arxiv.org/abs/2411.15100</li>
+<li>Willard and Louf, Efficient Guided Generation for Large Language Models: <a href="https://arxiv.org/abs/2307.09702">https://arxiv.org/abs/2307.09702</a></li>
+<li>Dong et al., XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models: <a href="https://arxiv.org/abs/2411.15100">https://arxiv.org/abs/2411.15100</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

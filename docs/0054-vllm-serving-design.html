@@ -239,8 +239,8 @@ Ops: autoscale on queue + TTFT; canary; drain failures</code></pre></details></f
 <p><strong>Decision rules.</strong> Size deployments from the KV equation: pool tokens \(\geq\) target concurrency \(\times\) p95 in-flight length, with 20% headroom for fragmentation and bursts. Enable prefix caching when measured shared-prefix fraction exceeds ~15% of prompt tokens; namespace it per tenant if cross-tenant timing leakage matters. Adopt FP8 KV or weight quantisation only after task evals show no slice regressing beyond a pre-set delta (e.g. 0.5 points), and bank the freed memory as concurrency. Set max_num_batched_tokens to bound decode stall (smaller for latency tier, larger for throughput tier) and max_num_seqs near the memory bound. Alert on preemption rate above ~1% of sequences and on queue-wait p95, not on GPU utilisation.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: https://arxiv.org/abs/2309.06180</li>
-<li>vLLM documentation, Performance and Tuning: https://docs.vllm.ai/en/v0.4.2/models/performance.html</li>
+<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: <a href="https://arxiv.org/abs/2309.06180">https://arxiv.org/abs/2309.06180</a></li>
+<li>vLLM documentation, Performance and Tuning: <a href="https://docs.vllm.ai/en/v0.4.2/models/performance.html">https://docs.vllm.ai/en/v0.4.2/models/performance.html</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

@@ -235,8 +235,8 @@ Write-back later, only with field ownership rules</code></pre></details></figure
 <p>Decision rules: if a field has a named owning system, then that system wins regardless of recency elsewhere; if match probability is below \(0.997\) for access-bearing merges (or below your derived break-even), then route to a human steward rather than guessing; if a source's CDC lag exceeds its SLA (say \(15\) minutes for terminations, \(24\) hours for org-chart fields), then mark affected profiles stale instead of silently serving them; if write-back is requested before field ownership is signed off by each system owner, then refuse and ship read-only, because write-back without ownership creates sync loops.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>IETF, RFC 7644, System for Cross-domain Identity Management (SCIM) Protocol: https://www.rfc-editor.org/info/rfc7644</li>
-<li>Microsoft Learn, Understand how Application Provisioning in Microsoft Entra ID works: https://learn.microsoft.com/nb-no/entra/identity/app-provisioning/how-provisioning-works</li>
+<li>IETF, RFC 7644, System for Cross-domain Identity Management (SCIM) Protocol: <a href="https://www.rfc-editor.org/info/rfc7644">https://www.rfc-editor.org/info/rfc7644</a></li>
+<li>Microsoft Learn, Understand how Application Provisioning in Microsoft Entra ID works: <a href="https://learn.microsoft.com/nb-no/entra/identity/app-provisioning/how-provisioning-works">https://learn.microsoft.com/nb-no/entra/identity/app-provisioning/how-provisioning-works</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

@@ -232,8 +232,8 @@ Blast radius: worst case is a bad summary, not an action</code></pre></details><
 <p><strong>Decision rules.</strong> If the summariser needs any write or egress tool, split it: a no-tool summariser produces text, and a separate deterministic service performs the action after validating recipient/arguments against an allowlist derived from authenticated session data, never from document content. Ship only if ASR on a held-out adversarial corpus (refreshed monthly, including encoded and multilingual attacks) is below a pre-set bar such as 2% <em>and</em> every success is confined to summary distortion. Block launch if PII cascade leakage on a labelled set exceeds roughly 1 span per 10,000 summaries for regulated identifiers. If redaction precision drops summary usefulness (over-redacting names in a meeting summary), switch from deletion to typed placeholders like [PERSON_1] so coreference survives. Re-run the injection corpus on every model or prompt change; ASR is a property of the pair, not the prompt alone.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OWASP, Top 10 for Large Language Model Applications: https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</li>
-<li>Greshake et al., Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection: https://arxiv.org/abs/2302.12173</li>
+<li>OWASP, Top 10 for Large Language Model Applications: <a href="https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example">https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</a></li>
+<li>Greshake et al., Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection: <a href="https://arxiv.org/abs/2302.12173">https://arxiv.org/abs/2302.12173</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

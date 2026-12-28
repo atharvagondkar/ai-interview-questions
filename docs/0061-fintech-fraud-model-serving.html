@@ -242,8 +242,8 @@ Drift: score/approval monitoring, champion/challenger,
 <p><strong>Decision rules.</strong> Set thresholds by expected-value maths in currency, reviewed when base rate or ticket mix shifts; never by accuracy or a round probability. Budget p99 per hop summing inside the payment SLO, with per-hop timeouts degrading to rules-only; alert if fallback exceeds ~1% of decisions. Log feature snapshot + model version + score + policy for 100% of decisions; no log, no launch. Shadow-score every new model version on live traffic and promote only on slice-level guardrails (approval rate, FPR proxy, calibration), with instant rollback. Monitor calibration and score distribution daily; trigger retraining on drift thresholds, not calendar alone, and account for label delay in evaluation windows.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Chen and Guestrin, XGBoost: A Scalable Tree Boosting System: https://arxiv.org/abs/1603.02754</li>
-<li>Feast documentation (feature store, online/offline consistency): https://docs.feast.dev/</li>
+<li>Chen and Guestrin, XGBoost: A Scalable Tree Boosting System: <a href="https://arxiv.org/abs/1603.02754">https://arxiv.org/abs/1603.02754</a></li>
+<li>Feast documentation (feature store, online/offline consistency): <a href="https://docs.feast.dev/">https://docs.feast.dev/</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

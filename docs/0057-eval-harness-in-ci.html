@@ -233,8 +233,8 @@ for intentional regressions; cost/latency deltas shown</code></pre></details></f
 <p><strong>Decision rules.</strong> Per PR: deterministic checks plus ~200 paired cases, hard-fail only on catastrophic or safety-slice regressions, warn otherwise. Nightly/pre-release: full suite sized from the power calculation for the smallest regression you care about, with paired comparisons and confidence intervals in the report. Block release if a pre-registered core slice drops beyond its threshold with the interval excluding zero; require named-owner sign-off for any intentional regression. Re-calibrate the judge monthly and on any judge change; if \(\kappa &lt; 0.6\) against fresh human labels, freeze gating on judge scores until fixed. Track eval spend as a line item; if nightly cost exceeds ~1% of inference spend, shrink via pairing and slice sampling rather than cutting coverage blindly.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena: https://arxiv.org/abs/2306.05685</li>
-<li>Liang et al., Holistic Evaluation of Language Models (HELM): https://arxiv.org/abs/2211.09110</li>
+<li>Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena: <a href="https://arxiv.org/abs/2306.05685">https://arxiv.org/abs/2306.05685</a></li>
+<li>Liang et al., Holistic Evaluation of Language Models (HELM): <a href="https://arxiv.org/abs/2211.09110">https://arxiv.org/abs/2211.09110</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

@@ -225,8 +225,8 @@ Same eval/smoke suite + cost dashboard per cloud</code></pre></details></figure>
 <p><strong>Decision rules.</strong> Default to one primary cloud with reserved baseline + burst; add a cloud only when a customer contract, residency rule, or capacity shortage pays for its cell, evaluated per-cell. Reserve capacity for baseline load you are confident about for 3+ months; keep burst on on-demand/spot with interruption-tolerant design. Compare clouds on cost per million tokens at SLO including utilisation and egress, refreshed quarterly, not on headline GPU-hour prices. Require the same eval/smoke suite green in every cloud before traffic shifts; treat quota verification (real launch test) as a launch gate. Keep the inference core portable (containers, standard APIs) and confine native services behind interfaces with a written exit cost.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>AWS Labs, Capacity Blocks for ML Practical Guide: https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/capacity-blocks-guide/</li>
-<li>Kubernetes documentation, Schedule GPUs: https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/</li>
+<li>AWS Labs, Capacity Blocks for ML Practical Guide: <a href="https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/capacity-blocks-guide/">https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/capacity-blocks-guide/</a></li>
+<li>Kubernetes documentation, Schedule GPUs: <a href="https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/">https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

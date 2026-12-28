@@ -236,8 +236,8 @@ Eval slices: table/chart questions, by document type</code></pre></details></fig
 <p><strong>Decision rules.</strong> Index text + structured tables + captions for every document; add visual embeddings for pages flagged layout-heavy or low OCR confidence, expanding only if slice evals justify storage. Fuse with RRF and rerank top-50 with a cross-encoder; tune fusion weights on the modality-sliced golden set. Quote table numbers exactly with page/region citations; label chart read-offs as estimates; abstain or escalate when OCR confidence is low and no visual fallback exists. Ship only when each modality slice meets its own recall@10 and answer-accuracy bar — no averaging away a broken chart slice. Re-run ingestion evals on parser changes; a parser upgrade is a data migration, not a library bump.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Faysse et al., ColPali: Efficient Document Retrieval with Vision Language Models: https://arxiv.org/abs/2407.01449</li>
-<li>Khattab and Zaharia, ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT: https://arxiv.org/abs/2004.12832</li>
+<li>Faysse et al., ColPali: Efficient Document Retrieval with Vision Language Models: <a href="https://arxiv.org/abs/2407.01449">https://arxiv.org/abs/2407.01449</a></li>
+<li>Khattab and Zaharia, ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT: <a href="https://arxiv.org/abs/2004.12832">https://arxiv.org/abs/2004.12832</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

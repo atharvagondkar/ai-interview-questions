@@ -233,8 +233,8 @@ Every query audited: requester + purpose; owner approves</code></pre></details><
 <p>Decision rules: if expected cohort size is below the break-even \(n^*\) for your accuracy bar at the allocated \(\varepsilon_i\), then coarsen dimensions or refuse rather than returning noise dressed as insight; if a query's sensitivity cannot be bounded (unclamped sums, max/min, free-text predicates), then it does not ship as a template; if cumulative spend would exceed the dataset's budget for the period, then queries stop or escalate to the data owner — never silently reset; if a result will drive an irreversible decision, then spend budget on one pre-registered, high-\(\varepsilon\) release instead of many exploratory ones.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>NIST SP 800-188, De-Identifying Government Datasets: Techniques and Governance: https://www.nist.gov/publications/de-identifying-government-datasets-techniques-and-governance</li>
-<li>Dwork and Roth, The Algorithmic Foundations of Differential Privacy: https://doi.org/10.1561/0400000042</li>
+<li>NIST SP 800-188, De-Identifying Government Datasets: Techniques and Governance: <a href="https://www.nist.gov/publications/de-identifying-government-datasets-techniques-and-governance">https://www.nist.gov/publications/de-identifying-government-datasets-techniques-and-governance</a></li>
+<li>Dwork and Roth, The Algorithmic Foundations of Differential Privacy: <a href="https://doi.org/10.1561/0400000042">https://doi.org/10.1561/0400000042</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

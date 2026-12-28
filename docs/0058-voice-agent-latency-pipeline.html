@@ -239,8 +239,8 @@ Fallbacks: low ASR confidence -&gt; clarify;
 <p><strong>Decision rules.</strong> Budget per stage with p50 and p95 numbers summing to ≤800 ms / ≤1.2 s respectively; instrument each stage separately or you cannot attribute regressions. Enable speculative LLM start only if measured partial-prefix stability exceeds ~85% at your chosen trigger point. Barge-in must cancel audio within 200 ms and log the heard prefix; test it with echo conditions, not headphones only. Trigger filler audio when predicted gap exceeds 1 s; escalate to human after two consecutive low-confidence ASR turns or any high-stakes field failing confirmation twice. Gate model/ASR/TTS swaps on a recorded-audio eval suite measuring gap, false-cutoff rate, WER on domain terms, and task completion — not transcript quality alone.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper): https://arxiv.org/abs/2212.04356</li>
-<li>Kim et al., Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech (VITS): https://arxiv.org/abs/2106.06103</li>
+<li>Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper): <a href="https://arxiv.org/abs/2212.04356">https://arxiv.org/abs/2212.04356</a></li>
+<li>Kim et al., Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech (VITS): <a href="https://arxiv.org/abs/2106.06103">https://arxiv.org/abs/2106.06103</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>

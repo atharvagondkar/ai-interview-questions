@@ -233,8 +233,8 @@ Capacity: autoscale, reserved/spot mix, quantisation</code></pre></details></fig
 <p><strong>Decision rules.</strong> Decompose before optimising: report token, retry, mix, cache, and utilisation shares weekly; attack the largest share first. Gate every cost change on eval quality and cost-per-successful-task, with rollback if success rate drops beyond a pre-set delta. Keep prompts static-first for prefix caching; alert if cache hit rate falls 10 points. Route by measured difficulty: small model default, escalate on low confidence or complexity signals, and re-measure the routing split monthly. Revisit build-vs-buy when sustained utilisation crosses ~55% or API spend exceeds fleet cost for two consecutive months.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Lin et al., AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration: https://arxiv.org/abs/2306.00978</li>
-<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: https://arxiv.org/abs/2309.06180</li>
+<li>Lin et al., AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration: <a href="https://arxiv.org/abs/2306.00978">https://arxiv.org/abs/2306.00978</a></li>
+<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: <a href="https://arxiv.org/abs/2309.06180">https://arxiv.org/abs/2309.06180</a></li>
 </ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
