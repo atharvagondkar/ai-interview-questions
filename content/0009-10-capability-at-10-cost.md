@@ -54,6 +54,29 @@ Quality lift on golden set per rupee; price by outcome/task
 Caps + caching bound COGS; margin watched per cohort
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+“Ten times more capable” is a benchmark sentence, not a product quantity. What you can spend against is the change in success probability on your own task distribution, multiplied by the value of a success and the cost of a failure. For a query class with value $v$ per correct outcome, failure cost $f$, small-model success $s_S$, big-model success $s_B$, and costs $c_S$, $c_B$, routing to the big model is justified when
+
+$$
+(s_B-s_S)(v+f) > c_B-c_S
+$$
+
+Note what is absent: the capability multiplier. If $s_S=0.93$ and $s_B=0.95$ on formatting and extraction, the two-point gain must pay for a tenfold cost; if $s_S=0.55$ and $s_B=0.85$ on multi-step legal or code reasoning with expensive failures, the same price is trivial. This is why segmentation by task value and failure cost precedes any discussion of tiers, and why a router/cascade — small first, escalate on low confidence, complexity signals, or verifier disagreement — is usually the margin itself. The router is a classifier with its own error costs: false escalation wastes money, false non-escalation loses the quality you bought.
+
+Latency and reliability belong in the same equation. A big model that doubles p95 latency may reduce completion enough to erase its accuracy gain in an interactive surface, while being obviously right in an asynchronous batch job. Caching, prompt compression, and distilling big-model outputs into small-model training data change $c_B$ exposure over time; the deployment decision is a portfolio that should shift as prices fall, not a one-time bet.
+
+**Hypothetical sensitivity example.** Hypothetically, 1 million queries daily: small model ₹0.08, big ₹0.80. All-small costs ₹80,000 daily; all-big ₹8,00,000. A router escalating 8% costs $920{,}000\times0.08 + 80{,}000\times0.80 = ₹73{,}600+₹64{,}000=₹1{,}37{,}600$. Suppose escalated queries gain 25 points of success and each extra success is worth ₹40 in avoided human rework: extra successes $=80{,}000\times0.25=20{,}000$, value ₹8,00,000, against incremental cost over all-small of ₹57,600 — overwhelmingly worth it. Now suppose the router is sloppy and escalates 30%, mostly easy queries gaining 3 points: extra successes $=300{,}000\times0.03=9{,}000$, value ₹3,60,000, incremental cost $=₹2{,}96{,}000-₹80{,}000=₹2{,}16{,}000$; still positive but fragile. Break-even success gain at 8% escalation is $57{,}600/(80{,}000\times40)=1.8$ points; at 30% escalation it is $2{,}16{,}000/(300{,}000\times40)=18$ points. Sensitivity moral: router precision matters more than the headline model price.
+
+Probes: “Users will just choose the best model.” Then price the choice: outcome-based tiers, included big-model credits, and caps, so heavy users fund their COGS instead of being subsidised by light users. “Benchmarks say it is 10x better at reasoning.” Demand the delta on your golden set by slice; benchmark contamination and distribution mismatch routinely shrink claimed gains. “What about a mid model?” The cascade generalises — the decision rule is marginal success per rupee at each rung. “Prices will fall next quarter.” Sign shorter commitments, keep the router model-agnostic, and re-run the routing thresholds on a schedule rather than hard-coding today's prices into the product.
+
+Decision rules: if $(s_B-s_S)(v+f) \le c_B-c_S$ for a query class on measured golden-set deltas, then that class stays on the small model regardless of benchmark claims. If escalation rate rises without success gain, then the router threshold is tightened before any price increase. If a cohort's gross margin turns negative at included credits, then reprice that cohort or cap big-model use, do not degrade quality silently for everyone. If p95 latency breaches the surface budget, then big-model use moves asynchronous or behind an explicit “deep analysis” action the user chooses.
+
+### Sources
+
+- FrugalGPT, cost-aware LLM cascades: https://arxiv.org/abs/2305.05176
+- RouteLLM, learning to route between models: https://arxiv.org/abs/2406.18665
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

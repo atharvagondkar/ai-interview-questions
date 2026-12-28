@@ -55,6 +55,29 @@ Pre-committed rule, e.g. cheapest within 2 pts of best
 Prompts versioned, regression-tested, canary rollout
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Choosing between three models and two prompts is a six-arm comparison pretending to be a bake-off, and the design must prevent the most common self-deception: picking the winner on the same data, weights and rubric invented after seeing results. Pre-commit the scorecard — task success, faithfulness to policy/source, tone, p95 latency, cost per resolved ticket — with weights reflecting business value, and publish them before grading. The decision quantity is expected utility per ticket,
+
+$$
+U = w_q Q - w_c C_{\text{resolved}} - w_l L_{\text{p95}} - w_r R_{\text{policy}}
+$$
+
+with $Q$ measured on a stratified golden set of real tickets (intent, difficulty, language, customer tier), graded blind. Because the same cases are run through every arm, comparisons are paired: report differences with intervals, not six independent percentages. Model judges scale grading after calibration against human labels; humans grade the audit sample and all policy-critical slices.
+
+Prompt versions are code. They are versioned, diffed, regression-tested on the golden set plus a frozen “never break” suite, and canaried with rollback. A prompt that wins by exploiting judge verbosity, or by memorising golden phrasing, is overfitting; hold out a rotating fresh slice from recent tickets to detect it. Also test interactions: the best prompt on model A may be mediocre on model B, so evaluate the six combinations actually under consideration, not models and prompts independently.
+
+**Hypothetical sensitivity example.** Hypothetically, 900 golden tickets. Model X: quality 86.2%, cost ₹41 per resolved ticket, p95 2.1s. Model Y: 85.4%, ₹17, p95 1.2s. Model Z: 88.0%, ₹96, p95 3.8s. Paired intervals: X versus Y difference +0.8 points, interval roughly $[-0.6, +2.2]$ — a statistical tie; Z versus X +1.8 points, interval $[+0.4, +3.2]$ — real but small. At 400,000 tickets monthly, choosing Y over X saves $400{,}000\times24=₹96$ lakh monthly for an unproven 0.8-point quality difference; choosing Z over X costs $400{,}000\times55=₹2.2$ crore for about $400{,}000\times0.018=7{,}200$ extra resolved tickets, i.e. roughly ₹3,056 per extra resolution — justified only if a resolution is worth more than that, or if Z's gain concentrates in high-value slices. Break-even value per extra success is exactly that ₹3,056; below it, route only difficult/high-value tickets to Z. Sensitivity: if Y's quality deficit is real and concentrated in billing disputes, a router (Y default, X/Z for billing) beats any single-model choice.
+
+Probes: “Leadership wants the flagship model everywhere.” Show cost per extra resolution by slice and let them buy it knowingly for the slices where it pays. “The judge prefers longer answers.” Length-control the rubric, blind model identity, randomise order, and audit judge-human agreement. “A prompt tweak fixed the demo case.” It ships only if the full suite, including the frozen regression set, stays green. “Languages beyond English/Hindi?” Stratify and set per-language bars; an average can hide a language the copilot effectively cannot serve. “Vendor updates the model silently.” Pin versions where possible and run the golden set on a schedule against production, alerting on drift.
+
+Decision rules: if the cheapest model is within the pre-committed margin (for example 2 points) of the best quality and materially cheaper or faster, then ship the cheapest, with routing for hard slices. If a slice breaches its policy/faithfulness floor on any arm, then that arm is eliminated regardless of average utility. If paired intervals include zero, then decide on cost, latency and risk, and say it was a tie. If judge-human agreement drops, then grading reverts to humans until recalibration. If a prompt change cannot be regression-tested, then it does not ship.
+
+### Sources
+
+- Length-controlled AlpacaEval: https://arxiv.org/abs/2404.04475
+- LMSYS, model evaluation research: https://lmsys.org/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

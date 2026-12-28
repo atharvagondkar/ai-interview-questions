@@ -54,6 +54,29 @@ Risks watched: disintermediation, abuse/scraping,
 Measure agent-sourced revenue separately
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Exposing tools through MCP converts your product from a destination into a capability other agents can invoke, which changes where value accrues. In a destination model you own the session, the interface, the data exhaust and the upsell surface. In a tool model the host agent owns the conversation and chooses among competing tools, so you are paid only if your tool is selected, succeeds, and is priced per successful invocation rather than per human visit. The strategic question is therefore whether incremental agent-sourced demand exceeds cannibalised direct sessions plus abuse, support and brand-invisibility costs. Products with unique data or a uniquely reliable action — live inventory, a booking, a payment, a proprietary calculation — gain distribution; products whose value is browsing and advertising usually donate their margin to the agent layer.
+
+Model monthly contribution as
+
+$$\Pi = Q_a (p - c_a) + Q_d m_d - F_{\text{platform}} - A$$
+
+where $Q_a$ is agent-invoked calls, $p$ is price per call or per success, $c_a$ is serving and support cost per call, $Q_d m_d$ is remaining direct-session margin after cannibalisation, $F$ is platform fixed cost (auth, rate limiting, analytics, versioning) and $A$ is expected abuse and scraping loss. Pricing per successful outcome aligns incentives better than per call, because agents retry, fan out and explore; without metering, your best customer becomes your largest cost centre. Attribution and scoped permissions are not bureaucratic extras: they are how you learn which hosts send valuable traffic and how you revoke a misbehaving one without breaking everyone.
+
+Hypothetical sensitivity example: direct traffic is $1{,}000{,}000$ sessions monthly at $\$0.40$ margin, totalling $\$400{,}000$. MCP launch brings $Q_a=600{,}000$ calls priced at $p=\$0.10$ with $c_a=\$0.03$, contributing $600{,}000 \times 0.07=\$42{,}000$, but cannibalises $8\%$ of direct sessions, losing $80{,}000 \times 0.40=\$32{,}000$. Net before fixed costs is $+\$10{,}000$; with $F=\$25{,}000$ monthly for platform and support, contribution is $-\$15{,}000$. Break-even agent volume at these prices is $(25{,}000+32{,}000)/0.07\approx814{,}286$ calls. Sensitivity: pricing per successful booking at $\$1.20$ with $10\%$ success yields effective $p=\$0.12$ per call and contribution per call $\$0.09$, lowering break-even to about $633{,}333$ calls; conversely, if cannibalisation reaches $15\%$, lost direct margin is $\$60{,}000$ and even the success-priced model needs roughly $944{,}444$ calls. The interview point is that sequencing read-only tools first buys these parameters empirically before writes create liability.
+
+Edge cases interviewers probe: a tool description is itself an attack surface, since poisoned or ambiguous tool metadata can steer host agents, so descriptions need review and versioning like public API contracts. Write tools — sending email, moving money, deleting records — require user approval, idempotency keys and audit logs, because an agent retry must not double-charge. A dominant host may demand exclusivity or train on your tool outputs; decide data-use terms before integration, not after dependence. Support burden is real: when an agent misuses your tool, the end user blames your brand, so error messages must be machine-readable and human-explainable.
+
+Decision rules: if your advantage is unique data or a reliable action, then expose it and price per success; if your margin depends on session attention, then expose only a teaser capability that routes back; if a host's abuse or support cost exceeds its contribution for two cycles, then throttle or revoke that host. Ship writes only when approval, idempotency and audit trails are demonstrably working under adversarial tests.
+
+Registry and discovery dynamics matter as much as protocol mechanics: if agents choose tools from a directory, your tool descriptions, latency, success rate and pricing become your storefront, and ranking there may matter more than your own website. Invest in description clarity, example invocations and published reliability the way you once invested in SEO, and monitor selection share against competing tools for the same job. Losing selection while winning human traffic is an early signal that distribution has moved without you.
+
+### Sources
+
+- Model Context Protocol specification: https://modelcontextprotocol.io/specification/2025-03-26
+- Anthropic MCP announcement: https://www.anthropic.com/news/model-context-protocol
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

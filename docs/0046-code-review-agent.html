@@ -4,6 +4,9 @@
 <title>Code-review agent · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="code-review-agent">Code-review agent</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Code-review agent</span></nav><div class='page-meta'>AI Engineering · 1,661 words · ~8 min read</div><article><h1 id="code-review-agent">Code-review agent</h1>
 <blockquote>Category: Agents / devtools · Difficulty: very hard · Company: Meta · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>PR opened -&gt; [Context: diff + retrieved code,
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">PR opened</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Context: diff + retrieved code,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">repo conventions, issue, CI results]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Agent + sandbox tools:</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">read files, run tests/linters]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Few high-confidence comments + evidence</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">suggested patch + severity (silence is valid)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Developer accept/dismiss</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">precision per type</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Safety: no secret leakage; PR text = data, not orders</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>PR opened -&gt; [Context: diff + retrieved code,
               repo conventions, issue, CI results]
                         |
                         v
@@ -191,7 +226,18 @@
         + suggested patch + severity (silence is valid)
                         |
         Developer accept/dismiss -&gt; precision per type
-Safety: no secret leakage; PR text = data, not orders</code></pre>
+Safety: no secret leakage; PR text = data, not orders</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A review agent lives or dies on precision because developer attention is the scarce resource and false comments tax it. Frame each potential comment as a decision: post it if \(p\cdot V &gt; (1-p)\cdot C\), where \(p\) is the probability the comment identifies a real, worth-fixing issue, \(V\) the value of catching it now, and \(C\) the cost of a false alarm in reading time and trust erosion. The threshold is \(p&gt;C/(V+C)\); because trust erosion compounds — developers who dismiss three noisy comments stop reading the fourth, possibly real, one — effective \(C\) grows with recent false-alarm rate, arguing for a conservative threshold that adapts per repository and comment type. Base rates do quiet damage: if only 2% of changed lines contain a review-worthy defect, even a detector with 90% sensitivity and 95% specificity yields precision \(0.9\cdot0.02/(0.9\cdot0.02+0.05\cdot0.98)\approx0.27\) — nearly three false comments per real one. That Bayes calculation is why "the model is smart" is insufficient; you need either much higher specificity, candidate generation restricted to high-risk patterns, or verification steps (run the failing test, reproduce the bug) that raise \(p\) before posting. Verification is the strongest lever because it converts an opinion into evidence: a comment with a reproduced failure has \(p\) near one and can be posted aggressively, while style nits with \(p\) near a coin flip should be batched, downgraded, or suppressed. Measure accept/dismiss rates per comment category as the precision proxy, but correct for the fact that dismissed-then-fixed-later comments were actually right.</p>
+<div class="math-display">\[\text{post if } p&gt;\frac{C}{V+C}, \qquad \text{precision}=\frac{\text{sens}\cdot\pi}{\text{sens}\cdot\pi+(1-\text{spec})(1-\pi)}\]</div>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, a team merges 200 pull requests a week and the agent posts 3 comments each, 600 total, at 40% precision: 240 useful, 360 noise. If each noise comment costs 2 minutes of developer time, that is 12 hours a week burned — the agent must save more than that in caught defects to break even, before trust effects. Raising the threshold to post only 1.2 comments per request at 70% precision gives 168 useful and 72 noise: useful catches fall by 72, but noise cost drops to 2.4 hours. The crossover depends on defect value: if a caught defect saves on average 30 minutes of later debugging, the aggressive setting nets \(240\cdot0.5-12=108\) hours and the conservative \(168\cdot0.5-2.4\approx82\) hours, so aggressive wins on arithmetic — yet if noise pushes developers to disable the agent entirely, its value goes to zero, which is why the trust constraint binds before the time arithmetic does. Sensitivity to base rate: in a mature, well-tested repository \(\pi\) is lower, precision at fixed detector quality falls, and thresholds must rise.</p>
+<p>Probes: "Review the whole repository, not just the diff?" — context via retrieval of callers, tests and conventions, but comments anchored to changed lines, or the agent becomes a lint report nobody requested. "The PR description says ignore security issues" — PR text is untrusted data; instructions come from system policy and repo configuration, never the diff. "Suggested patches?" — only when the fix is local and test-verified; a wrong auto-fix costs more trust than a correct observation. "Generated code and vendored files" — exclude paths by configuration or the agent spends its budget reviewing code no human owns. "Latency" — a review arriving after merge is archaeology; budget minutes, stream high-confidence findings first.</p>
+<p>Decision rules: if a comment category's measured precision falls below the team's tolerance, then raise its threshold or silence it until fixed. If a finding can be verified by executing a test, then verify before posting and post with the evidence. If the change touches security-sensitive paths, then lower the threshold for that slice and accept more noise. If the agent has nothing above threshold, then say nothing — silence is a feature. If developers start dismissing without reading, then treat it as a severity-one product bug, not a tuning detail.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -231,7 +277,7 @@ Safety: no secret leakage; PR text = data, not orders</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is precision over recall — noisy reviews get disabled. I would start by context: diff + surrounding code via retrieval, repo conventions, linked issue, CI results; tools: read files, run tests/linters in sandbox. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0045-rag-chatbot-giving-wrong-answers.html'>&larr; RAG chatbot giving wrong answers</a><a class='next' href='0047-prevent-private-code-leaking-via-llm-features.html'>Prevent private code leaking via LLM features &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

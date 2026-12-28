@@ -4,6 +4,9 @@
 <title>Fix the transformer, add a KV cache · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fix-the-transformer-add-a-kv-cache">Fix the transformer, add a KV cache</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Fix the transformer, add a KV cache</span></nav><div class='page-meta'>AI Engineering · 1,650 words · ~8 min read</div><article><h1 id="fix-the-transformer-add-a-kv-cache">Fix the transformer, add a KV cache</h1>
 <blockquote>Category: Model internals / coding · Difficulty: hard · Company: OpenAI · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Prefill: tokens -&gt; Q,K,V per layer/head
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Prefill: tokens</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">Q,K,V per layer/head</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[KV cache stored]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">Decode step: new token only</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">its Q,K,V appended</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">Attend Q over full cached K,V</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">next token</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Checks: causal mask, 1/sqrt(d_k), softmax axis,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">cached vs uncached greedy logits identical</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Cache bytes = 2*layers*kv_heads*head_dim*seq*batch*bytes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Prefill: tokens -&gt; Q,K,V per layer/head
                         |
                         v
                  [KV cache stored]
@@ -190,7 +225,20 @@ Decode step: new token only -&gt; its Q,K,V appended
         Attend Q over full cached K,V -&gt; next token
 Checks: causal mask, 1/sqrt(d_k), softmax axis,
         cached vs uncached greedy logits identical
-Cache bytes = 2*layers*kv_heads*head_dim*seq*batch*bytes</code></pre>
+Cache bytes = 2*layers*kv_heads*head_dim*seq*batch*bytes</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The \(1/\sqrt{d_k}\) scale exists because of variance growth. If query and key components are roughly independent with unit variance, each product \(q_i k_i\) has variance near 1, so the dot product over \(d_k\) dimensions has variance \(d_k\) and standard deviation \(\sqrt{d_k}\). Unscaled, logits grow with head dimension, softmax saturates toward one-hot, and gradients through the saturated softmax vanish — the model stops learning which keys to attend to. Dividing by \(\sqrt{d_k}\) restores unit-variance logits at initialisation, which is a derivation worth doing on the whiteboard rather than reciting. The KV cache changes decode complexity: without it, generating token \(t\) recomputes keys and values for all \(t\) previous positions in every layer, so total work over \(T\) tokens is \(O(T^2)\) projections; with the cache, each step projects only the new token and attends over \(t\) cached keys, making projections \(O(T)\) overall while attention reads remain \(O(T^2)\) in aggregate but with a tiny constant per step. The price is memory, per sequence:</p>
+<div class="math-display">\[\text{KV bytes} = 2 \cdot L \cdot H_{kv} \cdot d_{head} \cdot T \cdot B \cdot \text{bytes per element}\]</div>
+<p>with the factor 2 for keys and values. Grouped-query attention attacks exactly the \(H_{kv}\) term, which is why it exists: it shrinks cache bytes and the bandwidth spent reading them every decode step, at a small quality cost. Note also what is not cached: queries (only the current one is needed) and MLP activations (position-wise, no cross-token reuse).</p>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, \(L=32\) layers, \(H_{kv}=8\), \(d_{head}=128\), bf16 storage. Bytes per token per sequence are \(2\cdot32\cdot8\cdot128\cdot2=131{,}072\), i.e. 128 KiB. At \(T=8{,}192\) that is about 1 GiB per sequence; a batch of 32 needs roughly 32 GiB of cache alone, before weights. Halving \(H_{kv}\) to 4 halves it to 16 GiB, while switching the cache to fp8 also halves it but risks accuracy on outlier keys. The crossover for concurrency: on a hypothetical 80 GB card holding 16 GB of weights, about 64 GB remains, so cache capacity caps batch near \(64/1=64\) sequences at 8k context but only 16 at 32k — context length and concurrency trade off linearly, and whichever the product promises more of must be paid for in \(H_{kv}\), precision, or paging.</p>
+<p>Bug-hunting probes: mask applied after softmax (future tokens leak, rows no longer sum to one over allowed positions); mask value \(-10^4\) in fp16 overflowing to \(-\infty\) is fine, but a fully masked row (padding-only query) gives NaNs — guard it; position ids not offset by cache length during decode, so RoPE rotates the new token as if it were position zero; cache stored before versus after RoPE is applied to keys, which must match training; dropout left on in eval, making cached-versus-uncached comparisons flaky rather than wrong. The decisive test remains greedy equivalence: cached and uncached logits should match to floating-point tolerance at every step, and the first diverging step localises the bug. If asked about beam search, note the cache must be reordered or copied per beam hypothesis, which is where naive implementations corrupt state.</p>
+<p>Decision rules: if cached and uncached logits diverge, then bisect by layer and step before touching the mask logic again. If cache bytes at target context exceed roughly half of free HBM, then reduce \(H_{kv}\) via GQA, quantise the cache, or page it — in that order of quality risk. If a row can be fully masked, then add an explicit guard rather than relying on softmax behaviour. If decode is bandwidth-bound, then cache layout and head count matter more than FLOPs. If positions use RoPE, then cache keys after rotation and pass absolute position ids, always.</p>
+<p>A useful diagnostic while debugging is attention entropy per head: a head whose weights collapse onto the first token or spread uniformly over padding usually marks a mask or position bug rather than learned behaviour, especially in a small model. Checking this on a fixed batch before and after each fix turns vague suspicion into a measurable signal.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -230,7 +278,7 @@ Cache bytes = 2*layers*kv_heads*head_dim*seq*batch*bytes</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is attention masking, scaling, cache correctness. I would start by likely bugs: causal mask direction/off-by-one, missing 1/√d_k scaling, softmax over wrong axis, position embedding misuse, dropout/eval mode. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0035-agent-harness-and-eval-platform.html'>&larr; Agent harness and eval platform</a><a class='next' href='0037-copy-500-gb-of-weights-to-1-000-gpus.html'>Copy 500 GB of weights to 1,000 GPUs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

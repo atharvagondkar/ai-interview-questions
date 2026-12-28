@@ -57,6 +57,24 @@ Gap plan: connectors, cleanup, metadata/ACL fixes
                  Proceed      Rescope use case first
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Data readiness is a ceiling problem: end-to-end answer quality cannot exceed the product of the probabilities that each stage — retrieval finds the right source, the source is current, permissions allow showing it, and the content actually answers the question — succeeds. If those stages are roughly independent with success rates $q_1,\dots,q_4$, then $Q \le \prod_i q_i$, so four stages at 90% each cap quality at about 66% no matter how strong the model is. This decomposition turns a vague "our data is messy" into an auditable budget: sample records to estimate each $q_i$, fix the smallest first because marginal gain per point is highest there, and refuse to sign success criteria above the measured ceiling. Freshness deserves its own term: if documents update at rate $\lambda$ and your index refreshes every $\Delta$ days, the fraction stale is roughly $1-e^{-\lambda\Delta}$, which for weekly-changing policies and a monthly sync is ruinous even with perfect retrieval.
+
+$$Q \le \prod_{i=1}^{4} q_i, \qquad \Pr(\text{stale}) \approx 1-e^{-\lambda \Delta}$$
+
+Sampling design matters as much as sample size: stratify the 200-record audit by source system, document age, and owner, because a convenience sample from the tidy SharePoint site will certify readiness that the legacy file share then destroys in production. Retrieval testing should use the customer's real top questions, phrased as users phrase them, and score whether the correct, current, permitted document appears in the top results — three separate failure labels, not one pass/fail.
+
+**Hypothetical worked example (illustrative only).** Suppose an audit of 240 sampled documents finds 78% complete, 85% current, 92% with correct ACL metadata, and retrieval places the right document in the top three for 88% of test questions. The ceiling is $0.78 \times 0.85 \times 0.92 \times 0.88 \approx 54\%$ end-to-end success, far below the 80% the sales deck promised. Cleanup options: metadata/ACL repair costs a hypothetical ₹4 lakh and lifts $q_3$ to 98%; a completeness drive with document owners costs ₹9 lakh and lifts $q_1$ to 92%; daily sync costs ₹3 lakh and lifts currency to 97%. Combined ceiling becomes $0.92 \times 0.97 \times 0.98 \times 0.88 \approx 77\%$ for ₹16 lakh. Break-even: if each point of success on 25,000 monthly queries is worth ₹140 in avoided manual handling, one point is worth ₹35,000 a month, so the 23-point gain is worth about ₹8 lakh a month and pays back in roughly two months — cleanup is cheap relative to failure. Sensitivity: if query volume is only 4,000 a month, payback stretches past a year and rescoping to the cleanest source system wins instead.
+
+Edge cases: data exists but legal retention or residency rules forbid the intended use — that is a hard zero on one $q_i$, discovered by asking counsel before engineering. Duplicates with conflicting versions make retrieval confidently wrong — deduplication with a canonical-version rule beats a bigger embedding model. Permissions are correct in the source but flattened during ingestion — test with a low-privilege user account, because ACL bugs are silent until they are a breach. The customer's best data is in people's heads or chat threads — then the honest scope is a capture workflow first, AI second.
+
+Decision rules: if measured ceiling is more than 10 points below the promised success criteria, then rescope or reprice before signing, not after the pilot. If any single $q_i$ is below 70%, then that fix is on the critical path with a named customer-side owner and date. If ACL correctness cannot be verified by sampling, then launch read-only on a public subset only. If freshness half-life is shorter than your sync interval, then fund incremental sync before any model upgrade.
+
+### Sources
+- [Google — Rules of Machine Learning](https://developers.google.com/machine-learning/guides/rules-of-ml)
+- [NIST — AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

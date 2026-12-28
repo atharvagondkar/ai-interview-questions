@@ -4,6 +4,9 @@
 <title>AI feature pricing and unit economics · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-feature-pricing-and-unit-economics">AI feature pricing and unit economics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>AI feature pricing and unit economics</span></nav><div class='page-meta'>AI Product Manager · 1,605 words · ~8 min read</div><article><h1 id="ai-feature-pricing-and-unit-economics">AI feature pricing and unit economics</h1>
 <blockquote>Category: Pricing / economics · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,27 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical: copilot saves 4 hrs/mo at ₹800/hr loaded = ₹3,200 value; price ₹999/seat, inference cost ₹180 median / ₹1,400 p95 — caps + routing keep p95 margin positive.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Value: hours saved / tasks per seat vs human cost
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Value: hours saved / tasks per seat vs human cost</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Price as % of value &lt;-- packaging: top tier vs add-on</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Cost: inference per active seat (light vs heavy: 100x)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Fair-use caps + pooled credits + model routing</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Watch: gross margin/cohort, power-user concentration,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">downgrades when caps bite</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Value: hours saved / tasks per seat vs human cost
         |
         v
 Price as % of value  &lt;-- packaging: top tier vs add-on
@@ -192,7 +215,21 @@ Fair-use caps + pooled credits + model routing
         |
         v
 Watch: gross margin/cohort, power-user concentration,
-       downgrades when caps bite</code></pre>
+       downgrades when caps bite</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>AI add-on pricing breaks the SaaS assumption that marginal cost per seat is near zero. Inference cost varies by orders of magnitude between a seat that asks two questions monthly and an agent workflow running all day, so a flat seat price creates adverse selection: heavy users adopt enthusiastically, light users subsidise them, and gross margin becomes a function of your most expensive customers' imagination. Pricing must therefore do three jobs at once — capture a share of value created, bound cost variance, and remain simple enough that buyers can predict the bill. Value-based anchoring sets the headline price; pooled credits, fair-use caps and model routing defend the margin; packaging decides whether the feature is a revenue line or a churn shield inside the top tier.</p>
+<p>Seat-level margin is</p>
+<div class="math-display">\[M_s = P - \sum_{t} q_{s,t}\, c_t - C_{\text{support},s}\]</div>
+<p>where \(P\) is seat price, \(q_{s,t}\) is usage of task type \(t\) by seat \(s\) and \(c_t\) is inference cost per task after routing. The distribution of \(M_s\), not its mean, is the product problem: if the top \(5\%\) of seats consume \(60\%\) of inference, caps and overage pricing are existential, while if usage is tight, simplicity wins and metering only adds friction. Routing cheap tasks to small models and reserving frontier models for hard tasks compresses \(c_t\) variance without users noticing, provided quality per task type is evaluated rather than assumed.</p>
+<p>Hypothetical sensitivity example: price is $$25$ per seat monthly across $10{,}000\(seats, revenue\)$250{,}000\(. Usage cohorts:\)70\%\(light seats cost\)$1.50\(inference,\)25\%\(medium cost\)$8\(,\)5\%\(heavy cost\)$70$. Blended inference cost per seat is $0.7(1.50)+0.25(8)+0.05(70)=1.05+2.00+3.50=$6.55\(, total\)$65{,}500$, gross margin before support about $74\%$. But heavy seats each lose $$45\(monthly, totalling\)500 \times 45=$22{,}500$ of cross-subsidy. Break-even heavy-seat share, holding light/medium mix, solves roughly when blended cost reaches, say, a $70\%\(margin ceiling of\)$7.50$ per seat: moving one percentage point from medium to heavy adds $0.01 \times (70-8)=$0.62$ per seat, so only about $1.5$ extra points of heavy share breach the ceiling. Sensitivity: routing $60\%$ of heavy-seat tasks to a model at one-fifth cost cuts heavy cost to $0.4(70)+0.6(14)=$36.40$, restoring margin headroom and delaying caps that users hate.</p>
+<p>Edge cases interviewers probe: a customer demanding unlimited usage in an enterprise contract needs pooled credits with true-up, not a blank cheque denominated in tokens. Downgrade behaviour when caps bite mid-month can destroy trust, so soft caps, admin alerts and grace pools beat hard cutoffs for knowledge-work tools. Competitor bundling may force inclusion in the top tier even at thin margin; then the metric shifts from add-on revenue to churn and expansion defence, measured with holdouts rather than asserted. Price increases as models improve are hard to justify when inference costs fall, so anchor renewals to measured hours saved per account.</p>
+<p>Decision rules: if the top \(5\%\) of seats drive margin below target, then introduce pooled credits and routing before raising headline price; if value evidence shows hours saved worth under twice the price, then the price, not the marketing, is wrong; if bundling defends more expansion revenue than add-on sales create, then bundle and measure churn honestly. Never sell unlimited inference at a fixed seat price without a contractual fair-use boundary.</p>
+<p>Metering design is a trust surface: admins need real-time usage visibility by team, alerts before caps bite, and invoices that map credits to recognisable tasks rather than raw tokens nobody can budget. Publish the routing policy in plain language — which tasks use which model class and what quality difference to expect — because discovering silent downgrades during a renewal negotiation costs more trust than any cap. Predictability, not cheapness, is what enterprise buyers repeatedly pay a premium for.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI API pricing: https://openai.com/api/pricing/</li>
+<li>Anthropic pricing: https://www.anthropic.com/pricing</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -232,7 +269,7 @@ Watch: gross margin/cohort, power-user concentration,
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is price on value, cap on cost variance. I would start by value metric: hours saved / tasks completed per seat; price as % of value, benchmarked against human cost of the job. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0027-multimodal-search-quality.html'>&larr; Multimodal search quality</a><a class='next' href='0029-fintech-fraud-copilot-pm.html'>Fintech fraud copilot (PM) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

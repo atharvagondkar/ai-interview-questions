@@ -51,6 +51,29 @@ Comms: changelog, behaviour notes, deprecation window
 Rollback: one-click revert, criteria written pre-launch
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A model rollout is a sequential hypothesis test under asymmetric loss: shipping a regression to everyone is far costlier than delaying a gain by a week, so exposure should grow only as fast as evidence shrinks uncertainty about tail behaviour. Averages hide the failures that matter because a new checkpoint can improve mean helpfulness while doubling over-refusals in one language, breaking JSON output for developers, or becoming sycophantic under leading questions. Hence each stage is gated on slice-level guardrails, and the stage sizes are chosen from detection power, not from round numbers alone. For a binary harm with baseline rate $p$, the standard error after $n$ sampled sessions is roughly $\sqrt{p(1-p)/n}$, so rare harms need either large canaries, targeted traffic oversampling, or offline adversarial sets before broad exposure.
+
+The gate can be written as a compound condition rather than a vibe:
+
+$$\text{advance} \iff \Delta q_{\text{slice}} > -\epsilon_q \ \forall \text{ slices, and } \Delta h < \epsilon_h, \text{ and } L_{95} < L_{\max}, \text{ and } C < C_{\max}$$
+
+where $\Delta q$ is quality change per slice, $\Delta h$ is change in a harm or confident-wrong rate, $L_{95}$ is tail latency and $C$ is cost per successful session. Pre-committing $\epsilon$ values before launch converts the rollback debate from status politics into arithmetic, and naming an incident commander prevents the common failure where everyone watches a dashboard and nobody owns the revert.
+
+Hypothetical sensitivity example: baseline confident-wrong rate is $p=0.4\%$ and you must detect a rise to $0.6\%$, an absolute $\Delta=0.2$ percentage points. With $n=50{,}000$ canary sessions per arm, standard error per arm is $\sqrt{0.004 \times 0.996/50{,}000}\approx0.028$ percentage points, so the difference standard error is about $0.04$ points and a $0.2$-point rise is roughly five standard errors: clearly detectable. At only $n=2{,}000$ per arm, difference standard error grows to about $0.2$ points, so the same regression is statistically invisible. Break-even canary size for a two-standard-error signal is near $n\approx 2p(1-p)/(\Delta/2)^2 = 2(0.003984)/0.000001 \approx 7{,}968$ sessions per arm. Sensitivity: halving the harm you care about quadruples required traffic, which is why a 1% stage may suffice for latency yet be useless for rare safety regressions unless risky slices are deliberately oversampled.
+
+Edge cases: developers pinned to old behaviour need a deprecation window and versioned endpoints, because silent behaviour change breaks downstream parsers even when chat quality improves. Rollback itself can harm users mid-conversation if context, memory or tool schemas differ between versions, so state compatibility must be tested, not assumed. Interviewers may ask about a metric improving while complaints spike; the strong answer treats complaints as a biased but high-signal slice, samples them for grading, and checks whether a small cohort bears concentrated harm. Another probe is launch during a competitor announcement: pre-committed gates are precisely what stop schedule pressure becoming quality debt.
+
+Decision rules: if any protected slice breaches its $\epsilon$ for two consecutive measurement windows, then halt advancement automatically; if a harm is irreversible or externally visible, then roll back first and diagnose second; if evidence is underpowered for the harm threshold, then extend the canary or oversample rather than declaring safety. If cost per successful session rises above budget while quality is flat, then route traffic back or shrink the model, because a rollout that wins benchmarks and loses margin is not a launch success.
+
+Comms deserve the same rigour as dashboards, because surprise is itself a regression for developers and power users. Publish behaviour-change notes with concrete before-and-after examples, known limitations and the exact deprecation date for the previous version, and staff support with macros for the top predicted complaint classes before the first percentage point of traffic moves. If support contacts per thousand sessions spike in a class you predicted, that is confirmation your slice model works; if they spike elsewhere, treat it as an unmodelled slice and pause.
+
+### Sources
+
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- Google SRE book on monitoring: https://sre.google/sre-book/monitoring-distributed-systems/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

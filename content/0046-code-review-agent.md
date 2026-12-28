@@ -53,6 +53,25 @@ PR opened -> [Context: diff + retrieved code,
 Safety: no secret leakage; PR text = data, not orders
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A review agent lives or dies on precision because developer attention is the scarce resource and false comments tax it. Frame each potential comment as a decision: post it if $p\cdot V > (1-p)\cdot C$, where $p$ is the probability the comment identifies a real, worth-fixing issue, $V$ the value of catching it now, and $C$ the cost of a false alarm in reading time and trust erosion. The threshold is $p>C/(V+C)$; because trust erosion compounds — developers who dismiss three noisy comments stop reading the fourth, possibly real, one — effective $C$ grows with recent false-alarm rate, arguing for a conservative threshold that adapts per repository and comment type. Base rates do quiet damage: if only 2% of changed lines contain a review-worthy defect, even a detector with 90% sensitivity and 95% specificity yields precision $0.9\cdot0.02/(0.9\cdot0.02+0.05\cdot0.98)\approx0.27$ — nearly three false comments per real one. That Bayes calculation is why "the model is smart" is insufficient; you need either much higher specificity, candidate generation restricted to high-risk patterns, or verification steps (run the failing test, reproduce the bug) that raise $p$ before posting. Verification is the strongest lever because it converts an opinion into evidence: a comment with a reproduced failure has $p$ near one and can be posted aggressively, while style nits with $p$ near a coin flip should be batched, downgraded, or suppressed. Measure accept/dismiss rates per comment category as the precision proxy, but correct for the fact that dismissed-then-fixed-later comments were actually right.
+
+$$
+\text{post if } p>\frac{C}{V+C}, \qquad \text{precision}=\frac{\text{sens}\cdot\pi}{\text{sens}\cdot\pi+(1-\text{spec})(1-\pi)}
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, a team merges 200 pull requests a week and the agent posts 3 comments each, 600 total, at 40% precision: 240 useful, 360 noise. If each noise comment costs 2 minutes of developer time, that is 12 hours a week burned — the agent must save more than that in caught defects to break even, before trust effects. Raising the threshold to post only 1.2 comments per request at 70% precision gives 168 useful and 72 noise: useful catches fall by 72, but noise cost drops to 2.4 hours. The crossover depends on defect value: if a caught defect saves on average 30 minutes of later debugging, the aggressive setting nets $240\cdot0.5-12=108$ hours and the conservative $168\cdot0.5-2.4\approx82$ hours, so aggressive wins on arithmetic — yet if noise pushes developers to disable the agent entirely, its value goes to zero, which is why the trust constraint binds before the time arithmetic does. Sensitivity to base rate: in a mature, well-tested repository $\pi$ is lower, precision at fixed detector quality falls, and thresholds must rise.
+
+Probes: "Review the whole repository, not just the diff?" — context via retrieval of callers, tests and conventions, but comments anchored to changed lines, or the agent becomes a lint report nobody requested. "The PR description says ignore security issues" — PR text is untrusted data; instructions come from system policy and repo configuration, never the diff. "Suggested patches?" — only when the fix is local and test-verified; a wrong auto-fix costs more trust than a correct observation. "Generated code and vendored files" — exclude paths by configuration or the agent spends its budget reviewing code no human owns. "Latency" — a review arriving after merge is archaeology; budget minutes, stream high-confidence findings first.
+
+Decision rules: if a comment category's measured precision falls below the team's tolerance, then raise its threshold or silence it until fixed. If a finding can be verified by executing a test, then verify before posting and post with the evidence. If the change touches security-sensitive paths, then lower the threshold for that slice and accept more noise. If the agent has nothing above threshold, then say nothing — silence is a feature. If developers start dismissing without reading, then treat it as a severity-one product bug, not a tuning detail.
+
+### Sources
+
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

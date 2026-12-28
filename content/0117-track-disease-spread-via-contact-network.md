@@ -56,6 +56,27 @@ retention limits, aggregate-only public reporting
 Missing contacts + lag shown as uncertainty, not precision
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Model transmission as a time-respecting graph, not a static social network. An edge only matters if the contact occurred while the index case was infectious, with duration, proximity, setting, and ventilation modifying the per-contact hazard. If $\beta$ is the transmission probability per minute in a given setting, the chance of infection over $d$ minutes is $1-(1-\beta)^d$, which saturates rather than growing linearly — the tenth minute adds less risk than the first. Combine multiple exposures from different cases by multiplying survival probabilities:
+
+$$P(\text{infected})=1-\prod_{k=1}^{K}\left(1-p_k\right),\qquad p_k=1-(1-\beta_k)^{d_k}\,w(t_k)$$
+
+where $w(t_k)$ weights infectiousness by time since symptom onset or exposure. This gives tracers a defensible priority rank: high $P$, recent exposure still inside the intervention window, and high onward-contact degree first. It also exposes uncertainty honestly. Missing contacts and reporting lag mean observed degree is a lower bound, so present ranks with data-completeness flags rather than decimal-point false precision. Backward tracing deserves equal billing: finding a shared source event can reveal many cases at once, whereas forward tracing alone follows chains that may already have branched.
+
+At population level, the effective reproduction number $R_t$ summarises whether each case replaces itself. If ascertainment is $\alpha$, observed cases understate true infections by roughly $1/\alpha$, and any dashboard that ignores $\alpha$ will mislead resource allocation toward well-tested groups.
+
+**Second worked example (hypothetical).** Suppose, hypothetically, a health authority receives 180 confirmed cases daily and each names 9 contacts, yielding 1,620 contacts. Tracers can complete 700 quality follow-ups daily. Ranking by the exposure formula concentrates risk: assume the top 700 contacts carry 78% of expected secondary infections, while random ordering would cover $700/1620\approx43\%$. If expected secondary infections total 140, prioritisation covers about 109 versus 60 randomly — roughly 49 extra infections intercepted, hypothetically. Break-even for adding 10 tracers costing ₹25,000 daily in total: if each intercepted infection avoids ₹900 in testing, isolation support, and downstream tracing, the team must intercept at least $25{,}000/900\approx28$ extra infections daily to pay for itself. Sensitivity: if risk concentration is weaker and the top 700 carry only 55%, prioritisation gains shrink and hiring or better case interviews may beat algorithmic ranking.
+
+**Edge cases and probes.** Superspreading settings break average-based planning; the system must surface venue-linked clusters, not only person-to-person chains. Asymptomatic and pre-symptomatic spread means symptom onset is a noisy anchor for $w(t)$, so widen windows and show the assumption. Duplicate identities across labs and clinics can split one person into three nodes; probabilistic record linkage with manual review for merges is essential. Interviewers may probe privacy: pseudonymised identifiers, role-based access, retention limits tied to the incubation period, and aggregate public reporting with small-cell suppression. If legal basis is absent for a data source, the correct design excludes it, however useful it would be.
+
+**Decision rules.** If a contact's exposure was more than one incubation period ago and they remain asymptomatic with a negative test, then deprioritise them below recent high-risk contacts. If daily contacts exceed tracer capacity by more than 1.5 times for three consecutive days, then switch explicitly to risk-ranked triage and tell leadership what coverage is being dropped. If a venue links 5 or more cases within one incubation window, then trigger backward investigation of that setting. If ascertainment differs by more than twofold between districts, then normalise comparisons before reallocating resources. If a data field has no defined retention period and owner, then do not ingest it.
+
+### Sources
+
+- [WHO — Contact tracing for responders](<https://www.who.int/news-room/questions-and-answers/item/coronavirus-disease-(covid-19)-contact-tracing-for-responders>)
+- [WHO — Guideline on contact tracing](https://www.who.int/news/item/26-05-2025-who-guideline-on-contact-tracing-now-available-in-arabic--chinese--french--russian-and-spanish)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

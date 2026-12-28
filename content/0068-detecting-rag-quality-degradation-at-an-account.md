@@ -56,6 +56,43 @@ Cause: stale or duplicate docs | permission change
 Fix --> before/after eval report --> regression gate
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Localise the failure inside the retrieval chain
+
+A grounded answer requires several events to all occur: the right document is indexed and current ($p_i$), retrieval ranks it into context ($p_r$), the model uses it rather than its prior ($p_g$), and citations point at the supporting passage ($p_c$). End-to-end correctness is approximately
+
+$$ P(\text{correct}) \approx p_i \cdot p_r \cdot p_g \cdot p_c $$
+
+which is why "feels worse" is undiagnosable until each factor is measured separately on the account's golden set: recall at $k$ for retrieval, faithfulness grading for grounding, citation precision for $p_c$, and index freshness lag for $p_i$. Mix shift is the classic confounder — if users start asking harder questions, average quality falls with no system change — so stratify by department, document type and question class, and compare like-for-like slices across months. Sampling discipline matters too: to detect a drop from 84% to 76% correct with conventional power you need roughly
+
+$$ n \approx \frac{(z_{1-\alpha/2} + z_{1-\beta})^2 \, [p_1(1-p_1) + p_2(1-p_2)]}{(p_1 - p_2)^2} \approx 390 $$
+
+graded answers per period, far more than the thirty anecdotes a frustrated sponsor will bring. Automated graders can scale this, but calibrate them against human labels on this account's data and report agreement, or you replace one unverifiable claim with another.
+
+### Hypothetical sensitivity: is the dip real, and is the fix worth it?
+
+Hypothetical example, invented numbers: the account runs 4,200 questions per week. A graded sample of 450 answers shows correctness falling from 84% to 76%; the standard error of the difference is about $\sqrt{0.84 \cdot 0.16/450 + 0.76 \cdot 0.24/450} \approx 2.7$ points, so an 8-point drop is roughly three standard errors — real, not noise. Slice analysis shows recall at $k$ fell only in HR-policy questions after a document migration duplicated stale versions, cutting $p_i$ for that slice. Each incorrect answer generates an escalation costing \$18 in support time, and 22% of incorrect answers escalate, so weekly excess cost is $4{,}200 \times 0.08 \times 0.22 \times \$18 \approx \$1{,}331$. A deduplication and re-indexing fix quoted at \$6,500 breaks even in about five weeks; sensitivity: if escalation cost were \$6, break-even stretches to roughly fifteen weeks, which changes whether you fix now or bundle with the next index rebuild. That framing — detection statistics plus remediation payback — is what converts an argument about feelings into a funded work order.
+
+### Probes interviewers use here
+
+- "The customer insists it degraded; your metrics say flat." Check mix shift and the slices they inhabit; a flat average can hide a collapsed department, and their perception may be locally correct.
+- "A model upgrade shipped mid-month." Demand version pinning per account and pre/post golden-set runs; silent provider drift must be detectable from your own logs, not the customer's complaints.
+- "Citations look right but answers are wrong." Citation presence is not faithfulness; grade whether the cited passage entails the claim, since decorative citations destroy trust fastest.
+- "Permissions changed and answers got vaguer." Correct behaviour may look like degradation; verify the assistant refuses or omits restricted content rather than leaking it, and explain that trade to the sponsor explicitly.
+
+### Decision rules
+
+- If a slice drops more than 5 points on at least 200 graded answers, then treat it as an incident with an owner and a customer-facing timeline, not a backlog item.
+- If recall at $k$ is stable but faithfulness fell, then suspect prompt or model change before touching the index.
+- If index freshness lag exceeds the customer's document-update cadence, then fix ingestion before any model tuning.
+- If no regression gate exists, then no index, embedding or model change ships to this account until the golden set runs automatically on every change.
+
+### Sources
+
+- [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [Es et al., RAGAS: Automated Evaluation of Retrieval Augmented Generation](https://arxiv.org/abs/2309.15217)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

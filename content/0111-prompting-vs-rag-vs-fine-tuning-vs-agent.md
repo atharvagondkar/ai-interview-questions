@@ -54,6 +54,25 @@ Compare total cost: labelling, pipeline upkeep, eval burden
 -- not API price alone
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Choose by failure class, not by fashion. Diagnose what is actually failing on an eval set: missing or stale *knowledge* points to retrieval, wrong *behaviour* (format, tone, policy) with adequate knowledge points to prompting or fine-tuning, and tasks needing *action* across systems point to agents. The economics then separate the options cleanly. Total cost per option is fixed cost plus volume times unit cost, $C(N) = F + N \cdot u$, where fine-tuning carries high $F$ (data curation, training, eval, re-training on drift) and low $u$, prompting the reverse, and RAG sits between with an index to maintain. Agents have a different failure mathematics: if each of $k$ steps succeeds with probability $p$, end-to-end success is roughly
+
+$$P_{agent} \approx p^{k}$$
+
+so eight steps at 97% each give $0.97^8 \approx 78\%$ task success before counting tool outages — agents must earn their complexity by doing something a single call cannot, and every added step is a tax. Fine-tuning, meanwhile, teaches behaviour and format reliably but is a poor database: facts baked into weights are hard to update, cite, or delete per-customer, which is why "fine-tune on our documents so it knows them" is the classic category error this question is hunting for. RAG's symmetric weakness is retrieval recall: generation quality is capped by whether the right chunk was fetched, so eval must score retrieval and generation separately or you will tune the prompt for a search bug.
+
+**Hypothetical sensitivity (illustrative numbers only).** Suppose fine-tuning a small model costs a hypothetical ₹14 lakh all-in (labelling, training, evaluation, deployment) and then saves ₹0.85/request versus prompting a large model, at equal measured quality. Break-even volume is $14{,}00{,}000 / 0.85 \approx 16.5$ lakh requests; at 90,000 requests/month that is ~18 months — longer than a typical model-refresh cycle, so prompting wins despite the higher unit price. Sensitivity: at 400,000 requests/month break-even arrives in ~4 months and fine-tuning wins; if the saving is only ₹0.30/request, break-even stretches past 46 lakh requests and probably never lands. Now compare an agent for the same workflow: if it replaces a 6-step manual process but succeeds end-to-end 78% of the time with failures needing ₹900 of human rescue, expected rescue cost is $0.22 \times 900 = ₹198$ per task — the agent only wins if the manual process it replaces costs more than its inference plus that ₹198, a bar many demos never check.
+
+Edge cases interviewers probe: "Knowledge changes daily" — RAG with incremental indexing, or fine-tuning will be stale on arrival. "Output must match a strict schema 99.9% of the time" — constrained decoding or fine-tuning, not hopeful prompting. "Per-customer data isolation" — retrieval with ACLs, since fine-tuned weights cannot unlearn one tenant. "Agent wants to send the email itself" — irreversible actions need approval gates and idempotency keys, whatever the demo showed. "Latency budget is 800ms" — that eliminates multi-step agents and large-context RAG alike; small fine-tuned or distilled models enter. "We have 50 labelled examples" — prompting with few-shot examples, because fine-tuning on 50 examples mostly memorises noise.
+
+Decision rules: if failures are predominantly missing facts, fund retrieval before any training. If volume is below the fine-tuning break-even over the model's expected lifetime, stay with prompting. If $p^k$ for the proposed agent is under the current human success rate, add verification steps or cut steps before shipping. If data must be deletable per customer or citable per answer, RAG is mandatory and fine-tuning is disqualified for that content. If a simpler option is within 2 points of the complex one on the eval set, ship the simpler one and revisit only when the failure class changes.
+
+### Sources
+
+- Lewis et al., Retrieval-Augmented Generation (arXiv:2005.11401): https://arxiv.org/abs/2005.11401
+- Hu et al., LoRA (arXiv:2106.09685): https://arxiv.org/abs/2106.09685
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

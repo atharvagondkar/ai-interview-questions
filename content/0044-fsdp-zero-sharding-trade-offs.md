@@ -53,6 +53,27 @@ Hurts: small model, slow interconnect, tiny batch
        (communication-bound regime)
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Derive the memory from Adam. Per parameter in mixed-precision training you typically hold: bf16 weight (2 bytes), bf16 gradient (2), fp32 master weight (4), and two fp32 Adam moments (8) — about 16 bytes per parameter before activations. A 7B model therefore needs roughly 112 GB of state, which no single 80 GB card holds; that arithmetic, not preference, forces sharding. ZeRO stages partition this state across $N$ data-parallel ranks. ZeRO-1 shards optimiser states (the 12 fp32 bytes: master weight plus moments, in the classic accounting), ZeRO-2 also shards gradients, ZeRO-3/FSDP also shards the bf16 parameters themselves, so per-rank state falls toward $16P/N$ bytes. The communication bill: ZeRO-1 and -2 keep a reduce-scatter or all-reduce of gradients, about $2P$ bytes moved per step in bf16 terms scaled by $\frac{N-1}{N}$; ZeRO-3 adds all-gathers of parameters before forward and again before backward, roughly $2\times2P$ bytes, plus the gradient reduce-scatter — of order three times the gradient-only traffic, though prefetching and overlap with compute hide much of it when layers are large. The trade is therefore memory divided by $N$ against extra collectives whose cost depends on interconnect bandwidth relative to step compute time. FSDP's unit of sharding (per-layer wrapping) controls the granularity: too coarse and all-gathered parameters spike memory; too fine and collectives become latency-bound small messages.
+
+$$
+\text{state bytes/param} \approx \underbrace{2}_{bf16\ w}+\underbrace{2}_{bf16\ g}+\underbrace{4}_{fp32\ master}+\underbrace{8}_{Adam\ m,v}=16, \qquad \text{per rank} \to \frac{16P}{N}\ \text{at ZeRO-3}
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, $P=7\times10^9$, $N=8$ ranks. Unsharded state is $16\cdot7$ GB $=112$ GB per rank; ZeRO-3 brings it near $14$ GB plus transient all-gather buffers and activations, comfortably fitting. Communication: all-gathers plus reduce-scatter move roughly $3\cdot2P\cdot\frac{7}{8}\approx37$ GB per rank per step. Over an effective 200 GB/s interconnect that is about $0.18$ s; if the step's compute is $1.5$ s, exposed communication after overlap might be a few percent — a clear win. Move the same job to 25 GB/s Ethernet-class links and transfer time balloons to about $1.5$ s, doubling step time: the crossover is where communication time approaches compute time, i.e. bandwidth below roughly $37\ \text{GB}/1.5\ \text{s}\approx25$ GB/s in this example. Below that, prefer ZeRO-1/2 with replicated parameters, gradient accumulation to amortise collectives over more compute, or tensor/pipeline parallelism within fast-link domains.
+
+Probes: "FSDP versus DeepSpeed ZeRO — same thing?" — same sharding idea; FSDP is PyTorch-native with its own wrapping, prefetch and mixed-precision policies, and details like flat parameters versus per-parameter sharding (FSDP2) matter for compile and checkpointing. "Why not just use 8-bit Adam and skip sharding?" — it shrinks moments but master weights and gradients remain; combine techniques rather than choosing one. "Checkpointing a sharded model?" — gather to a full state dict on save or store shards with metadata; naive per-rank saves produce $N$ partial files nobody can load. "Activation memory still OOMs" — sharding state does nothing for activations; that is activation checkpointing, micro-batch size and sequence length territory.
+
+Decision rules: if $16P$ bytes fits per GPU with activation headroom, then plain data parallel beats ZeRO-3's extra collectives. If it does not fit but interconnect is fast relative to step time, then ZeRO-3/FSDP is the default. If links are slow, then shard optimiser and gradients only, and accumulate gradients to raise compute per collective. If all-gather buffers spike memory, then wrap at finer granularity and limit prefetch depth. If step time grows after enabling sharding despite fitting before, then you bought memory you did not need with bandwidth you could not spare — step back a stage.
+
+Gradient accumulation interacts favourably here: accumulating over several micro-batches before synchronising raises compute per collective, shifting the crossover bandwidth downward, at the cost of fewer optimiser steps per epoch. When interconnect is the constraint, that trade is often cheaper than dropping a ZeRO stage and running out of memory.
+
+### Sources
+
+- [ZeRO: Memory Optimizations Toward Training Trillion Parameter Models](https://arxiv.org/abs/1910.02054)
+- [PyTorch FullyShardedDataParallel documentation](https://pytorch.org/docs/stable/fsdp.html)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

@@ -54,6 +54,28 @@ Online A/B: success, corrections, escalation, latency,
             cost per success  ->  pre-committed rollback
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+An eval system is a measurement instrument, and the first question is whether it can detect the change you care about. A golden set of $n$ cases estimating a pass rate near $p$ has standard error roughly $\sqrt{p(1-p)/n}$; at $p=0.85$ and $n=200$, that is about 2.5 points, so a “2-point improvement” is inside noise. Paired comparison on the same cases is far more powerful than two independent samples, because case difficulty cancels: what matters is the discordant pairs where versions disagree. This statistical reality should shape the whole design — stratified slices with enough cases per slice to see regressions where harm concentrates, paired scoring for model/prompt changes, and confidence intervals reported beside every headline number.
+
+$$
+SE(\hat p)\approx\sqrt{\frac{\hat p(1-\hat p)}{n}},\qquad
+\text{ship only if lower bound} > \text{bar, per slice}
+$$
+
+Layers exist because graders fail differently. Deterministic checks catch format, policy and tool-call validity cheaply and exactly. Model judges scale semantic grading but carry biases — verbosity, position, self-preference — so they are calibrated against human labels on a rotating sample, with agreement tracked like a production metric. Human review is reserved for high-stakes, low-confidence and judge-disagreement cases, where its cost buys the most information. Production closes the loop: corrections, regenerations, escalations and thumbs-down become candidate golden cases after deduplication and privacy review, so the set ages toward real failure modes instead of freezing at launch-day imagination.
+
+**Hypothetical sensitivity example.** Hypothetically, a support copilot golden set has 600 cases: 400 routine, 120 difficult, 80 adversarial/policy. Version B beats A overall, 87% versus 85%, a 2-point gain. But on the adversarial slice B falls from 78% to 69% (about 62/80 to 55/80), while routine cases gain. If adversarial failures carry regulatory cost, the average is the wrong decision statistic; per-slice bars block the launch. Power check: to detect a true 3-point paired improvement with discordance around 12% of cases, you need on the order of several hundred cases; with only 100, the same observed gain is anecdote. Cost sensitivity: human grading 600 cases at ₹180 each is ₹1.08 lakh per full run — too slow for every prompt tweak — while a calibrated judge at ₹6 per case is ₹3,600, with human audit on 10%. Break-even for judge adoption is not cost but agreement: if judge-human agreement falls below, say, Cohen's $\kappa=0.6$ on the audit sample, judge scores stop gating launches until recalibrated.
+
+Probes: “The team wants one quality score for leadership.” Give the headline with slice minimums and the worst regression named; a single number that hides a policy slice is misreporting. “Users say it feels worse but evals are green.” Your golden set is missing the felt failure — mine production corrections and support tickets for new slices before arguing. “Can we eval with synthetic cases only?” Synthetic cases test coverage of imagined failures; real cases carry the distribution, so synthetic augments, never replaces. “Who owns evals?” A named owner with authority to block launch, separate from the feature team's ship incentive, or the gate will bend under deadline pressure.
+
+Decision rules: if any high-stakes slice is below its bar, then no launch, whatever the average says. If the confidence interval for a claimed improvement includes zero on paired analysis, then collect more cases or call it a tie and decide on cost/latency. If judge-human agreement degrades, then human grading temporarily re-expands and the judge is recalibrated. If production failure modes are absent from the golden set, then adding them outranks new feature evals. If rollback triggers are not pre-committed, then the launch is not approved.
+
+### Sources
+
+- HELM, holistic evaluation of language models: https://arxiv.org/abs/2211.09110
+- Judging LLM-as-a-judge with MT-Bench: https://arxiv.org/abs/2306.05685
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

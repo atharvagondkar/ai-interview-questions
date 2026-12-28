@@ -4,6 +4,9 @@
 <title>Enterprise AI ROI metrics · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="enterprise-ai-roi-metrics">Enterprise AI ROI metrics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>Enterprise AI ROI metrics</span></nav><div class='page-meta'>AI Product Manager · 1,619 words · ~8 min read</div><article><h1 id="enterprise-ai-roi-metrics">Enterprise AI ROI metrics</h1>
 <blockquote>Category: Enterprise / metrics · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>BEFORE: baseline signed off by customer ops
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">BEFORE: baseline signed off by customer ops</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">handle time | resolution | error/rework | cost/resolved case</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Phased rollout / control group where possible]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Value: cost per successful outcome, cycle time, revenue</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">minus licences + inference + integration</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">change management + human review</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">QBR: ROI with confidence ranges, seasonality caveats stated</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>BEFORE: baseline signed off by customer ops
   handle time | resolution | error/rework | cost/resolved case
         |
         v
@@ -191,7 +217,20 @@ Value: cost per successful outcome, cycle time, revenue
         + change management + human review
         |
         v
-QBR: ROI with confidence ranges, seasonality caveats stated</code></pre>
+QBR: ROI with confidence ranges, seasonality caveats stated</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Enterprise ROI fails as a conversation when the numerator is a vendor's activity metric and the denominator is only the licence fee. A CFO-believable system fixes four things before deployment: the baseline, the attribution design, the total cost, and the quality floor below which “savings” are just cost-shifting onto customers or reviewers. The core quantity is cost per successful outcome, before and after:</p>
+<div class="math-display">\[\text{ROI}=\frac{(C_{\text{base}}-C_{\text{AI}})\times Q_{\text{success}}-\text{fixed programme cost}}{\text{total AI cost}}\]</div>
+<p>where \(C\) includes human handling, rework, escalation and error correction per resolved case, \(Q_{\text{success}}\) counts only outcomes meeting the quality bar, and total AI cost includes licences, inference, integration amortisation, change management, evaluation and human review. Deflection is not a success if the customer returns angrier through another channel; handle-time reduction is not a saving if first-contact resolution falls. Every value metric therefore travels with its quality twin: deflection with recontact rate, cycle time with error rate, automation rate with override rate.</p>
+<p>Attribution is the second discipline. A phased rollout across sites, queues or regions gives a contemporaneous control; difference-in-differences then separates the AI effect from seasonality and volume mix. Where a control is impossible, pre-post is acceptable only with stated caveats, matched case-mix adjustment, and a baseline period long enough to contain weekly and monthly cycles. Baseline numbers are signed off by the customer's operations owner before go-live, because a baseline negotiated after results arrive is not a baseline.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Hypothetically, a support operation resolves 100,000 cases monthly at a fully loaded ₹620 per resolved case. AI deployment: 55% resolved with AI assistance at ₹210 all-in per case (inference, review, licence allocation), 45% human-handled at ₹640 (slightly harder mix). Blended cost \(=0.55\times210+0.45\times640=₹115.5+₹288=₹403.5\), saving ₹216.5 per case, or ₹2.165 crore monthly before programme fixed costs of, say, ₹38 lakh — net about ₹1.785 crore. Sensitivity: if quality failures force rework on 8% of AI cases at ₹500 each, add \(0.55\times0.08\times500=₹22\) per blended case, cutting saving to ₹194.5. If true AI resolution is only 40% rather than 55%, blended cost \(=0.4\times210+0.6\times640=₹468\), saving ₹152 per case. Break-even AI share \(a\) solves \(a\times210+(1-a)\times640=620\), so \(a=20/430\approx4.7\%\) on variable cost — but including ₹38 lakh fixed cost over 100,000 cases (₹38 per case), break-even rises to \((620-38-640)/(210-640)\), i.e. \(a\approx13.5\%\). Below that, the programme is a pilot, not a saving.</p>
+<p>Probes: “The customer wants a contractual ROI guarantee.” Guarantee what you control — resolution quality, latency, eval pass rates, reporting — and share outcome risk only where baseline and attribution are jointly owned. “Headcount did not fall, so where is the ROI?” Distinguish cost avoidance, capacity release and cash saving; redeployed hours count only if the receiving work is named and measured. “Volumes grew, costs grew.” Report unit cost and counterfactual cost at actual volume, not absolute spend. “One site shows huge gains.” Check case mix and cherry-picking before scaling the claim; site-level heterogeneity is information about where the product works.</p>
+<p>Decision rules: if no signed baseline exists, then the QBR reports activity and quality, explicitly not ROI. If quality twins breach their floor, then savings for that period are reported as zero until quality recovers. If attribution rests on pre-post alone, then results carry a confidence range and a seasonality caveat in the same slide as the headline. If fully loaded cost per successful outcome has not beaten baseline after two quarters at target volume, then renegotiate scope or price rather than expanding seats.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>McKinsey, The state of AI in 2026: https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai?country=207</li>
+<li>NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -231,7 +270,7 @@ QBR: ROI with confidence ranges, seasonality caveats stated</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is ROI the CFO believes: baseline, attribution, total cost. I would start by baseline before deployment: handle time, resolution rate, error/rework rate, cost per resolved case — measured, signed off by customer ops. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0009-10-capability-at-10-cost.html'>&larr; 10× capability at 10× cost</a><a class='next' href='0011-how-do-evals-actually-work.html'>How do evals actually work? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

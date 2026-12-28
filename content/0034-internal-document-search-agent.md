@@ -54,6 +54,29 @@ User identity + ACLs
 Freshness: incremental indexing, deletion propagation
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Permissions change the retrieval maths, not just the plumbing. Let $A$ be the set of chunks a user may open and $R$ the relevant set for a query. The system can only ever achieve recall $|R\cap A|/|R|$, so evaluating against all relevant documents punishes correct permission behaviour; the golden set must label relevance within the accessible set, plus a separate slice where the only relevant documents are restricted and the correct behaviour is abstention. Abstention itself is a threshold decision under asymmetric costs. If $p$ is the calibrated probability that the retrieved evidence actually supports a correct answer, answering costs $(1-p)C_{wrong}$ in expectation and abstaining costs $C_{abstain}$ (a frustrated user, a ticket). Answer only when $(1-p)C_{wrong}<C_{abstain}$, i.e.
+
+$$
+p > 1-\frac{C_{abstain}}{C_{wrong}}
+$$
+
+so if a wrong internal answer (say, a stale HR policy) is twenty times costlier than an abstention, the threshold is $p>0.95$, far above the intuitive coin flip. Citations need the same treatment: citation precision is the fraction of cited chunks that actually entail their claim, and a claim supported by three citations where two are decorative is worse than one honest citation, because it manufactures confidence. Mechanically, enforce claim-level grounding by generating against numbered chunks and verifying entailment with a checker model or by construction — extract-then-summarise, where the answer may only use spans the retriever returned.
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, 1,000 weekly queries, 12% of which have no accessible answer. A threshold at $p>0.8$ answers 940, of which 60 are wrong; raising it to $p>0.95$ answers 880 with 15 wrong and 60 extra abstentions. With $C_{wrong}=20$ units and $C_{abstain}=1$, expected cost falls from $60\cdot20+60\cdot1=1260$ to $15\cdot20+120\cdot1=420$. But if the deployment is a low-stakes brainstorming assistant where $C_{wrong}=2$, the same move goes from $60\cdot2+60=180$ to $15\cdot2+120=150$ — still better, yet if $C_{abstain}$ rises to 3 because abstentions route to a scarce expert queue, costs become $300$ versus $390$ and the stricter threshold loses. The crossover sits where the marginal wrong answers avoided, 45, times $C_{wrong}$ equals the extra abstentions, 60, times $C_{abstain}$: raise the threshold only while $C_{wrong}/C_{abstain}>60/45=1.33$ on this slice.
+
+Probes to expect: "the CEO can see everything — special-case her?" (No: model it as an ACL group, audit it, or the exception becomes the leak.) "A document was deleted but the answer still quotes it" — deletion must propagate to chunks, embeddings, caches and any summary stores, with tombstones checked at serve time during the propagation window. "Two versions of a policy contradict each other" — version and effective-date metadata must enter ranking, and the answer should surface the conflict rather than silently pick one. "Can the agent search again with a reformulated query?" — yes, but every reformulation runs under the same identity; query rewriting must never widen access. Existence leakage is subtle: "I found a document you cannot access" already confirms the document exists, so the abstention wording must be identical whether nothing exists or only restricted material exists.
+
+Decision rules: if the best evidence score implies $p$ below the cost-derived threshold, then abstain with the neutral wording. If a claim has no entailing citation, then drop the claim or the whole answer, never ship it bare. If ACL freshness lag exceeds the stated SLO, then fail closed on recently changed documents. If citation precision on the golden set falls below the ship bar for any department slice, then block launch for that slice. If deletion propagation cannot be proven within the window, then serve-time tombstone checks are mandatory.
+
+Also separate search permission from answer permission in your tests: a user may be allowed to discover that a policy exists yet not read a restricted annex, and the citation layer must respect the stricter of the two. Golden cases should include group-membership changes mid-session, because stale group claims in a long-lived token are a realistic path to over-sharing.
+
+### Sources
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

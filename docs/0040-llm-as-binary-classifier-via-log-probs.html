@@ -4,6 +4,9 @@
 <title>LLM as binary classifier via log-probs · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="llm-as-binary-classifier-via-log-probs">LLM as binary classifier via log-probs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>LLM as binary classifier via log-probs</span></nav><div class='page-meta'>AI Engineering · 1,636 words · ~8 min read</div><article><h1 id="llm-as-binary-classifier-via-log-probs">LLM as binary classifier via log-probs</h1>
 <blockquote>Category: Model internals · Difficulty: hard · Company: Anthropic · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Input + prompt -&gt; LLM -&gt; log-probs at answer position
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">Input + prompt</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">LLM</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">log-probs at answer position</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">logprob(" yes") vs logprob(" no")</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">Softmax over the two (log-sum-exp)</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">P(yes)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Calibrate: temperature / Platt on labelled set</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Threshold by FP vs FN cost, not 0.5 by default</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Watch: label token variants summed or one canonical token</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Volume grows</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">fine-tune/distil a small classifier</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Input + prompt -&gt; LLM -&gt; log-probs at answer position
                               |
               logprob(" yes") vs logprob(" no")
                               |
@@ -189,7 +227,19 @@
         Calibrate: temperature / Platt on labelled set
         Threshold by FP vs FN cost, not 0.5 by default
 Watch: label token variants summed or one canonical token
-Volume grows -&gt; fine-tune/distil a small classifier</code></pre>
+Volume grows -&gt; fine-tune/distil a small classifier</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The classifier is a two-way softmax over label tokens, and writing it out exposes both its power and its limits. With log-probs \(\ell_{yes}\) and \(\ell_{no}\) at the answer position, normalising over just these two gives \(P(yes)=e^{\ell_{yes}}/(e^{\ell_{yes}}+e^{\ell_{no}})=\sigma(\ell_{yes}-\ell_{no})\), a sigmoid of the log-probability difference. Log-sum-exp enters when a label has several surface forms: \(P(\text{yes-class})=\sum_{v\in\{\text{yes, Yes, YES}\}}e^{\ell_v}\), computed stably as \(\mathrm{LSE}(\ell_v)=\max\ell+\log\sum e^{\ell_v-\max\ell}\). Two subtleties follow. First, this probability conditions on the answer being one of the label tokens; if the model puts most mass on "Maybe" or a preamble, the renormalised \(P(yes)\) can look confident while the raw label mass is tiny — always inspect total label mass as an abstention signal. Second, the score inherits the prompt's prior: few-shot examples with 80% yes answers shift \(\ell_{yes}-\ell_{no}\) upward for every input, a bias term you can estimate and subtract using content-free inputs. Calibration then maps the raw score to empirical frequency, via temperature scaling \(\sigma((\ell_{yes}-\ell_{no})/T)\) or Platt scaling \(\sigma(a\cdot s+b)\), fitted on held-out labels; judge it with expected calibration error across bins, not accuracy alone. The decision threshold comes from costs: predict yes when \(p\cdot C_{FN}&gt;(1-p)C_{FP}\), i.e. \(p&gt;C_{FP}/(C_{FP}+C_{FN})\).</p>
+<div class="math-display">\[P(yes)=\sigma(\ell_{yes}-\ell_{no}), \qquad p^*=\frac{C_{FP}}{C_{FP}+C_{FN}}\]</div>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, a moderation classifier where a false negative (missed abuse) costs 10 units and a false positive (wrongly flagging) costs 1. The threshold is \(p^*=1/11\approx0.09\): flag anything with even a 9% calibrated probability. If instead this is a medical triage flag where false alarms consume scarce clinician time at cost 5 and misses cost 10, \(p^*=5/15\approx0.33\). Now the sensitivity that matters: if the score is miscalibrated by a temperature factor — raw \(p=0.09\) actually corresponds to a true frequency of 0.03 — you flag roughly three times too aggressively at the margin, and precision collapses even though ranking (AUC) is unchanged. The crossover for abandoning the LLM classifier: if labelled data reaches the point where a fine-tuned small encoder matches AUC at, say, one hundredth the per-call cost, volume decides; below a few thousand calls a day the LLM's zero-training advantage usually wins, above it the distilled model pays for itself — compute it from your actual per-call price rather than asserting it.</p>
+<p>Probes: "The API only returns top-5 log-probs and 'no' is missing" — treat missing as a floor value with care, or constrain the prompt so labels dominate; a missing label usually means very low probability, but the floor you choose moves the score. "Multi-token labels like 'not applicable'" — score full sequences by summing token log-probs, then correct for length bias. "Prompt changes silently broke calibration" — version prompts like models and re-fit calibration on every change; a single reworded instruction can shift the logit gap distribution. "Class balance shifted in production" — recalibrate the intercept \(b\) on fresh labelled samples; ranking survives prior shift, thresholds do not.</p>
+<p>Decision rules: if total label-token mass is low, then abstain or re-prompt rather than trusting the renormalised score. If calibration error on held-out data exceeds your tolerance, then fit temperature or Platt scaling before choosing any threshold. If error costs are asymmetric, then set the threshold from the cost ratio, never default to 0.5. If prompt, model version or label wording changes, then treat calibration as invalid until re-measured. If volume times per-call cost exceeds the cost of training and serving a small classifier at equal quality, then distil.</p>
+<p>Report ranking and calibration separately in the interview: AUC tells you the score orders cases well, expected calibration error tells you the number means what it claims, and the cost-derived threshold only behaves if the second holds. A model can win on AUC while being unusable for thresholded decisions until recalibrated.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1706.04599">On Calibration of Modern Neural Networks</a></li>
+<li><a href="https://arxiv.org/abs/2102.09690">Calibrate Before Use: Improving Few-Shot Performance of Language Models</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -229,7 +279,7 @@ Volume grows -&gt; fine-tune/distil a small classifier</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is normalising label-token log-probs into a calibrated score. I would start by score = logprob(' yes') vs logprob(' no') at the answer position; softmax over the two (log-sum-exp normalisation) gives P(yes). I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0039-debug-a-grpo-training-loop.html'>&larr; Debug a GRPO training loop</a><a class='next' href='0041-top-k-top-p-decoding-in-numpy.html'>Top-k / top-p decoding in NumPy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

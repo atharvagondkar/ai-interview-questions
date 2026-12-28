@@ -58,6 +58,39 @@ Containment: citations required + confidence routing
 Contract: SLA on measured rate + remediation, not zero
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Zero is a claim about sample size, not about the model
+
+Suppose the customer demands proof of zero hallucinations. If you grade $n$ representative answers and observe no failures, the 95% upper confidence bound on the true failure rate is approximately the rule of three,
+
+$$ p_{\text{upper}} \approx \frac{3}{n} $$
+
+so a clean run of 300 answers only bounds the rate below about 1%, and bounding it below 0.1% needs roughly 3,000 consecutive clean, representative, independently graded answers — per use-case slice, not in aggregate. That arithmetic reframes the negotiation: the question becomes which bounded rate, for which severity class, verified on how much evidence, with what containment when (not if) an error escapes. Severity weighting is essential, because a wrong internal draft suggestion and a fabricated regulatory citation are both "hallucinations" but differ by orders of magnitude in loss. Define a severity-weighted rate $R = \sum_c w_c p_c$ over classes $c$ — unsupported claim, wrong citation, stale fact, invented entity — with weights agreed with the customer, and set thresholds on $R$ plus a hard cap on the highest-severity class alone. Abstention then becomes a control knob: the system should answer only when its estimated probability of being wrong sits below a cost-derived cutoff, trading coverage for safety explicitly.
+
+### Hypothetical sensitivity: pricing abstention and review
+
+Hypothetical example, invented numbers: on a 600-answer golden set for customer-facing replies, you observe 9 unsupported claims (1.5%) and 1 fabricated citation (0.17%). The fabricated-citation rate's 95% upper bound is roughly 0.8%, so promising "under 0.1%" on this evidence would be dishonest; you would need about 3,000 clean answers to claim that bound. Now price containment: routing the lowest-confidence 12% of 5,000 weekly answers to human review at \$2.40 per review costs $600 \times \$2.40 = \$1{,}440$ per week. If review catches 85% of errors that would otherwise cost \$60 each in rework and goodwill, and the routed slice contains 4% errors, avoided loss is $600 \times 0.04 \times 0.85 \times \$60 \approx \$1{,}224$ — slightly below review cost, so break-even error concentration in the routed slice is about 4.7%. Sensitivity: if a single escaped fabricated citation triggers a compliance incident costed at \$5,000 rather than \$60, the same review pays for itself many times over, which is why thresholds must be set per severity class with the customer's risk owner, not averaged into one rate.
+
+### Probes interviewers use here
+
+- "A competitor promised zero." Ask what sample size and severity definition backs their promise; offer your measured bound and containment instead of matching an unverifiable claim.
+- "Legal wants the threshold in the contract." Contract on the measurement process — golden-set composition, grading rubric, sampling rate, remediation timelines — plus a rate bound, because a bare number without a measurement protocol is unenforceable for both sides.
+- "Users complain the system says 'I don't know' too often." That is the coverage side of the trade; report answered-rate alongside error rate so the customer chooses the operating point knowingly.
+- "Hallucinations spiked after a document update." Stale or contradictory sources manufacture unsupported claims; version-pin sources, expire superseded documents, and re-run the golden set on every corpus change.
+
+### Decision rules
+
+- If the highest-severity class has any observed failures in grading, then customer-facing rollout waits until containment (citation verification or human routing) is live, whatever the aggregate rate says.
+- If the golden set for a slice is under 300 answers, then quote only the rule-of-three bound for that slice, never a point estimate of zero.
+- If abstention exceeds the agreed coverage floor (say answers below 80% of in-scope questions), then revisit retrieval quality before loosening the error threshold.
+- If production sampling shows the severity-weighted rate breaching the bound for two consecutive weeks, then the pre-agreed remediation — rollback, tighter routing, or scope reduction — triggers automatically.
+
+### Sources
+
+- [Ji et al., Survey of Hallucination in Natural Language Generation](https://arxiv.org/abs/2202.03629)
+- [NIST AI 600-1, Artificial Intelligence Risk Management Framework: Generative AI Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

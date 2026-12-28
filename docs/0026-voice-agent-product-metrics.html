@@ -4,6 +4,9 @@
 <title>Voice agent product metrics · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="voice-agent-product-metrics">Voice agent product metrics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>Voice agent product metrics</span></nav><div class='page-meta'>AI Product Manager · 1,396 words · ~7 min read</div><article><h1 id="voice-agent-product-metrics">Voice agent product metrics</h1>
 <blockquote>Category: Voice / metrics · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Caller -&gt; [Voice agent] -&gt; resolution without human?
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">Caller</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Voice agent]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">resolution without human?</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">CSAT, cost/resolved call</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Latency: response gap ~&lt;800ms, barge-in handled</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Slices: accent / language / intent</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Warm handoff: transcript + summary, no repeating</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Guardrails: complaints, repeat calls within 7 days</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Caller -&gt; [Voice agent] -&gt; resolution without human?
               |                    |
               |                    v
               |             CSAT, cost/resolved call
@@ -189,7 +218,21 @@
               |
               v
    Warm handoff: transcript + summary, no repeating
-Guardrails: complaints, repeat calls within 7 days</code></pre>
+Guardrails: complaints, repeat calls within 7 days</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Voice metrics fail when teams import chat metrics into a medium where time, interruption and trust dominate. A caller cannot skim, scroll back or quietly retry; silence feels like failure, talking over the agent feels like rudeness, and repeating information after handoff feels like the company was not listening. Resolution rate therefore has to be decomposed into containment quality: a call deflected to a dead end is not resolved, and a warm handoff that solves the problem may be better product than forced automation. Latency is a quality metric, not an engineering vanity number, because response gaps beyond natural turn-taking ranges change caller behaviour — they repeat themselves, interrupt, or hang up — which then corrupts transcripts and downstream intent classification.</p>
+<p>A defensible primary metric is cost per genuinely resolved contact, with resolution verified by no repeat contact for the same issue within a window:</p>
+<div class="math-display">\[\text{CPRC} = \frac{C_{\text{telephony}} + C_{\text{ASR/TTS}} + C_{\text{LLM}} + C_{\text{handoff labour}} + C_{\text{repeat contacts}}}{N_{\text{resolved, no repeat in 7 days}}}\]</div>
+<p>Guardrails sit beside it: complaint rate, abandonment, CSAT by language and accent slice, disclosure compliance, and handoff rate by intent. Latency should be reported as a distribution of end-of-speech to start-of-response gaps, with the tail that callers actually feel, because a good mean can hide a miserable \(p95\) on complex intents. Barge-in success — stopping promptly when interrupted — belongs in the same dashboard, since an agent that talks through corrections trains callers to shout or disengage.</p>
+<p>Hypothetical sensitivity example: \(200{,}000\) calls monthly. Human handling costs $$7.50$ per call. The voice agent fully resolves $55\%\(at\)$0.90$ serving cost, hands off $35\%\(after\)3\(minutes (agent cost\)$0.45\(plus human\)$5.50$), and $10\%$ abandon or repeat, costing $$0.60\(plus a later\)$7.50$ human call. Expected cost per initial call is $0.55(0.90)+0.35(5.95)+0.10(8.10)=0.495+2.0825+0.81\approx$3.39$, saving about $$4.11$ per call or $$822{,}000$ monthly before platform costs. Break-even resolution: holding handoff and repeat mix proportional, savings vanish only if agent serving cost rises implausibly, so the binding constraint is quality, not cost. Sensitivity: if repeat rate doubles to $20\%$ by stealing from resolution ($45\%\(resolved), cost becomes\)0.45(0.90)+0.35(5.95)+0.20(8.10)=0.405+2.0825+1.62\approx$4.11$ and, more importantly, caller trust erodes — repeat-contact rate is the early-warning metric that containment theatre cannot fake.</p>
+<p>Edge cases interviewers probe: accented speech, code-switching and noisy environments must be sliced, because average word-error rate hides exactly the callers most likely to be failed and least likely to complain through official channels. Payment or identity verification over voice raises recording, consent and fraud issues, including voice cloning, so authentication design cannot be an afterthought. Vulnerable callers — bereavement, financial distress, medical urgency — need fast human paths even when the agent could technically continue. Synthetic callers are useful for regression, but they share the design team's assumptions; sampled real calls graded weekly remain the ground truth.</p>
+<p>Decision rules: if repeat-contact rate rises while containment rises, then containment is being gamed and autonomy shrinks; if \(p95\) response gap breaches the naturalness budget on an intent, then that intent is not launch-ready regardless of resolution; if handoff requires the caller to repeat information, then the handoff design fails its core promise. Expand intents only when resolution, CSAT and complaint guardrails hold per language slice, not merely in aggregate.</p>
+<p>Voice identity and disclosure rules vary by jurisdiction and use case, so the product needs a policy matrix — when the agent must announce it is AI, when calls are recorded, how consent is captured — implemented as configuration rather than hard-coded scripts. Test disclosure comprehension with real callers, because a legally sufficient announcement delivered at machine speed in the first two seconds may satisfy counsel while leaving callers genuinely deceived. Trust metrics should include whether callers felt misled, asked in post-call surveys by slice.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Whisper speech recognition paper: https://arxiv.org/abs/2212.04356</li>
+<li>OpenAI speech-to-text guide: https://platform.openai.com/docs/guides/speech-to-text</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -229,7 +272,7 @@ Guardrails: complaints, repeat calls within 7 days</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is voice = latency + trust + resolution, in that order. I would start by primary: resolution rate without human, CSAT, cost per resolved call; guardrails: complaint rate, repeat-call rate within 7 days. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0025-mcp-as-a-product-strategy.html'>&larr; MCP as a product strategy</a><a class='next' href='0027-multimodal-search-quality.html'>Multimodal search quality &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

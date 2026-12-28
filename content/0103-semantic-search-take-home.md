@@ -56,6 +56,25 @@ recall@k / MRR vs BM25 baseline; failure cases analysed
 Present: demo + metrics + next week (rerank, feedback, ACLs)
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A strong take-home shows you understand why each component exists. Embeddings place query and chunk in a shared vector space where cosine similarity, $\cos\theta = (q\cdot d)/(\lVert q\rVert\lVert d\rVert)$, proxies semantic relatedness; with normalised vectors this reduces to a dot product, which is what makes approximate nearest-neighbour indexes fast. Lexical BM25 scores term matches with saturation and length normalisation:
+
+$$\text{BM25}(q,d)=\sum_{t\in q} \text{IDF}(t)\,\frac{f(t,d)(k_1+1)}{f(t,d)+k_1\left(1-b+b\frac{|d|}{\text{avgdl}}\right)}$$
+
+The two fail differently: embeddings miss exact identifiers, rare names and negation; BM25 misses paraphrase. Hybrid retrieval with reciprocal rank fusion, $\text{RRF}(d)=\sum_{\text{rankers}} 1/(60+\text{rank}(d))$, combines them without needing comparable score scales — a detail worth naming because naive score averaging is a common take-home bug. Chunking is a bias–variance trade: chunks that are too small lose the context that disambiguates them (a pronoun, a table header), chunks that are too large dilute the embedding across topics and waste the reader's attention; overlap and attaching document title/section metadata to each chunk are cheap mitigations. Evaluation needs the same rigour: recall@$k$ asks whether the right chunk is retrieved at all, MRR rewards ranking it first, and nDCG handles graded relevance. With only $40$ labelled queries, a recall@10 difference of $0.80$ versus $0.85$ is two queries — report a confidence interval or bootstrap, and slice failures by type (exact-match, paraphrase, multi-hop, no-answer) rather than quoting one average. Approximate indexes add their own recall ceiling: measure ANN recall against brute-force exact search on a sample, or you cannot tell index error from model error.
+
+**Hypothetical worked example (invented figures).** Corpus: $120{,}000$ support documents chunked into $480{,}000$ chunks; traffic $25{,}000$ queries/day. BM25 alone: recall@10 $=0.71$ on your labelled set. Dense alone: $0.78$. Hybrid RRF: $0.84$. Adding a cross-encoder reranker over the top $50$ lifts nDCG@10 from $0.62$ to $0.69$ but adds $180$ ms p50 latency and, at a hypothetical $\$0.0009$ per reranked query, costs $25{,}000\times0.0009=\$22.50$/day, about $\$8{,}200$/year. Is it worth it? Suppose each query that ends in a successful self-serve resolution saves $\$4.10$ of support handling, and the reranker's ranking improvement converts an extra $1.1\%$ of queries to resolutions: $275$ extra resolutions/day $\times\$4.10=\$1{,}127.50$/day of value against $\$22.50$ cost — overwhelmingly worth it. Break-even conversion lift is tiny: $\$22.50/(25{,}000\times4.10)=0.022\%$, i.e. about $6$ extra resolutions per day. The real constraint is latency, not money: if the product's p95 budget is $800$ ms and retrieval plus generation already consume $650$ ms, the reranker's $180$ ms p50 (say $320$ ms p95) breaks the budget, so the decision becomes reranking top $20$ instead of $50$, or a smaller reranker. Sensitivity: at $2{,}500$ queries/day instead of $25{,}000$, annual reranker cost falls to about $\$820$ and break-even is under one extra resolution per day — cost arguments against reranking rarely survive arithmetic; latency and operational complexity are the honest objections.
+
+Probes: "Your demo query worked; what breaks?" Show your failure slice table unprompted — interviewers trust candidates who bring their own bad examples. "Why not embed whole documents?" Dilution plus context-window cost at answer time; demonstrate with an ablation if time permits. "Documents update hourly." Incremental indexing, deletion handling and stale-chunk eviction; a take-home that only does batch ingestion should say so. "Some documents are permission-restricted." Filter by ACL at retrieval time, not after generation, or snippets leak. "No relevant document exists." A calibrated no-answer path beats returning the least-bad chunk with confidence.
+
+Decision rules: if hybrid recall@10 does not beat the better single ranker by at least $3$ points on labelled queries, then simplify and debug fusion before adding components; if exact-identifier queries exceed roughly $15\%$ of traffic, then BM25 (or a keyword boost) is mandatory regardless of embedding quality; if reranker p95 latency pushes total p95 over budget, then cut rerank depth before cutting the reranker entirely; if labelled queries number under $30$, then present metrics as directional with intervals, and spend remaining time on failure analysis instead of chasing another point of recall.
+
+### Sources
+
+- Thakur et al., BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models: https://arxiv.org/abs/2104.08663
+- BEIR benchmark code and datasets (UKP Lab): https://github.com/UKPLab/beir
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

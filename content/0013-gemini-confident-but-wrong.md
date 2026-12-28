@@ -55,6 +55,29 @@ User question -> [Retrieval grounding + freshness check]
 Headline harm metric: confident-wrong rate
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Confident wrongness is a calibration failure with a harm multiplier: users rationally allocate verification effort according to how sure the assistant sounds, so fluent certainty suppresses exactly the checking that would catch the error. The headline metric is therefore not raw accuracy but the confident-wrong rate, $P(\text{wrong} \mid \text{high expressed confidence})$, tracked by topic and stakes. Calibration can be summarised by comparing stated or implied confidence $q$ with empirical accuracy in bins:
+
+$$
+ECE=\sum_b \frac{n_b}{N}\,\bigl|\text{acc}(b)-\text{conf}(b)\bigr|
+$$
+
+but ECE alone hides the tail: a system can be well calibrated on trivia and dangerously overconfident on medical, financial or legal questions. Slice by stakes and by query type — volatile facts (prices, office-holders), contested topics, personal data, multi-hop reasoning — because each has a different fix: retrieval with freshness dates, multiple perspectives, refusal/clarification, or step-by-step verification respectively.
+
+Interventions form a stack. Grounding: retrieve and cite sources the user can open, with the claim tied to the cited span, not decorative links. Abstention: reward “I don't know” in evals so the model is not trained to always answer; tune the abstention threshold by stakes, accepting lower coverage where error cost is high. Self-consistency and verifier models catch a subset of reasoning slips, at latency and cost. UX: uncertainty must be legible at reading speed — a visible “sources disagree” or “last verified” marker beats a footnote — and correction must be one tap, feeding evals. Tone is a safety feature: hedging language should track actual uncertainty, which means training and prompting against uniform fluency.
+
+**Hypothetical sensitivity example.** Hypothetically, 10 million answers monthly, 88% accurate overall. In the high-confidence slice, 6 million answers, accuracy is 91%, so confident-wrong answers number $6{,}000{,}000\times0.09=540{,}000$. Suppose citations plus an abstention threshold move 4% of high-confidence answers (240,000) to hedged/abstained, and those were disproportionately error-prone at 35% wrong: errors removed $\approx84{,}000$, cutting confident-wrong to about 456,000, a 16% harm reduction for a 4% coverage cost in that slice. If instead you chase overall accuracy from 88% to 89% on easy queries, confident-wrong barely moves. Break-even framing for a medical slice: if a wrong answer's expected harm is 100x the value of a correct one, you should answer only when $P(\text{correct}) > 100/101 \approx 99\%$ in that slice, otherwise abstain and route to a professional — a threshold that looks like “low coverage” and is in fact correct product judgement. Sensitivity: halving harm weight to 50x still demands about 98%.
+
+Probes: “Users hate hedging and churn to a confident competitor.” Test it: measured trust and retention after a visible error usually punish false confidence more than calibrated caution, and segment by stakes rather than assuming one preference. “Citations can be fabricated too.” Verify citation entailment automatically and sample-audit; a citation that does not support the claim counts as a confident-wrong answer. “The model is right but the user believes a falsehood.” Show sources, acknowledge the dispute, and do not mirror the user's error for rapport — sycophancy is confident wrongness with good manners. “Freshness?” Date-stamp volatile answers and retrieve at answer time; a correct answer from last year is a wrong answer today.
+
+Decision rules: if confident-wrong rate in a high-stakes slice exceeds its pre-set ceiling, then raise abstention there even at coverage cost. If expressed confidence and accuracy diverge by more than about 10 points in any major slice, then tone/hedging is recalibrated before new capability launches. If citations fail entailment checks above a small threshold, then citations are suppressed rather than shown decoratively. If user corrections cluster on a topic, then that topic enters the golden set within the week and answers are hedged until it passes.
+
+### Sources
+
+- On calibration of modern neural networks: https://arxiv.org/abs/1706.04599
+- TruthfulQA, measuring truthfulness in generation: https://arxiv.org/abs/2109.07958
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

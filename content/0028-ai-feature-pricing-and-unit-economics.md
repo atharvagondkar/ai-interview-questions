@@ -54,6 +54,29 @@ Watch: gross margin/cohort, power-user concentration,
        downgrades when caps bite
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+AI add-on pricing breaks the SaaS assumption that marginal cost per seat is near zero. Inference cost varies by orders of magnitude between a seat that asks two questions monthly and an agent workflow running all day, so a flat seat price creates adverse selection: heavy users adopt enthusiastically, light users subsidise them, and gross margin becomes a function of your most expensive customers' imagination. Pricing must therefore do three jobs at once — capture a share of value created, bound cost variance, and remain simple enough that buyers can predict the bill. Value-based anchoring sets the headline price; pooled credits, fair-use caps and model routing defend the margin; packaging decides whether the feature is a revenue line or a churn shield inside the top tier.
+
+Seat-level margin is
+
+$$M_s = P - \sum_{t} q_{s,t}\, c_t - C_{\text{support},s}$$
+
+where $P$ is seat price, $q_{s,t}$ is usage of task type $t$ by seat $s$ and $c_t$ is inference cost per task after routing. The distribution of $M_s$, not its mean, is the product problem: if the top $5\%$ of seats consume $60\%$ of inference, caps and overage pricing are existential, while if usage is tight, simplicity wins and metering only adds friction. Routing cheap tasks to small models and reserving frontier models for hard tasks compresses $c_t$ variance without users noticing, provided quality per task type is evaluated rather than assumed.
+
+Hypothetical sensitivity example: price is $\$25$ per seat monthly across $10{,}000$ seats, revenue $\$250{,}000$. Usage cohorts: $70\%$ light seats cost $\$1.50$ inference, $25\%$ medium cost $\$8$, $5\%$ heavy cost $\$70$. Blended inference cost per seat is $0.7(1.50)+0.25(8)+0.05(70)=1.05+2.00+3.50=\$6.55$, total $\$65{,}500$, gross margin before support about $74\%$. But heavy seats each lose $\$45$ monthly, totalling $500 \times 45=\$22{,}500$ of cross-subsidy. Break-even heavy-seat share, holding light/medium mix, solves roughly when blended cost reaches, say, a $70\%$ margin ceiling of $\$7.50$ per seat: moving one percentage point from medium to heavy adds $0.01 \times (70-8)=\$0.62$ per seat, so only about $1.5$ extra points of heavy share breach the ceiling. Sensitivity: routing $60\%$ of heavy-seat tasks to a model at one-fifth cost cuts heavy cost to $0.4(70)+0.6(14)=\$36.40$, restoring margin headroom and delaying caps that users hate.
+
+Edge cases interviewers probe: a customer demanding unlimited usage in an enterprise contract needs pooled credits with true-up, not a blank cheque denominated in tokens. Downgrade behaviour when caps bite mid-month can destroy trust, so soft caps, admin alerts and grace pools beat hard cutoffs for knowledge-work tools. Competitor bundling may force inclusion in the top tier even at thin margin; then the metric shifts from add-on revenue to churn and expansion defence, measured with holdouts rather than asserted. Price increases as models improve are hard to justify when inference costs fall, so anchor renewals to measured hours saved per account.
+
+Decision rules: if the top $5\%$ of seats drive margin below target, then introduce pooled credits and routing before raising headline price; if value evidence shows hours saved worth under twice the price, then the price, not the marketing, is wrong; if bundling defends more expansion revenue than add-on sales create, then bundle and measure churn honestly. Never sell unlimited inference at a fixed seat price without a contractual fair-use boundary.
+
+Metering design is a trust surface: admins need real-time usage visibility by team, alerts before caps bite, and invoices that map credits to recognisable tasks rather than raw tokens nobody can budget. Publish the routing policy in plain language — which tasks use which model class and what quality difference to expect — because discovering silent downgrades during a renewal negotiation costs more trust than any cap. Predictability, not cheapness, is what enterprise buyers repeatedly pay a premium for.
+
+### Sources
+
+- OpenAI API pricing: https://openai.com/api/pricing/
+- Anthropic pricing: https://www.anthropic.com/pricing
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

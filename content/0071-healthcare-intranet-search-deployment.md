@@ -56,6 +56,39 @@ Refuse: patient-specific advice / PHI beyond access
 Audit every query; 2 pilot depts; top-50 eval; weekly report
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Permission correctness is a probability you must bound
+
+In a hospital intranet, the catastrophic failure is not a mediocre answer; it is surfacing a restricted document — an HR investigation, a peer-review file, patient-adjacent material — to staff without rights. If the per-query probability of an ACL leak is $\varepsilon$ and the network runs $Q$ queries per week, expected leaks per week are $Q\varepsilon$, and the chance of at least one leak is
+
+$$ P(\text{at least one leak}) = 1 - (1-\varepsilon)^{Q} \approx 1 - e^{-Q\varepsilon} $$
+
+At $Q = 30{,}000$ weekly queries, even $\varepsilon = 10^{-4}$ gives roughly a 95% chance of a leak each week. This drives three design choices. First, enforce permissions at retrieval time against mirrored source ACLs — filter before ranking and generation, never ask the model to politely omit restricted text it has already seen, because anything in context can leak through paraphrase. Second, negative testing needs scale: by the rule of three, 3,000 clean negative tests (users querying for documents they must not find) bound $\varepsilon$ only below about $10^{-3}$, so combine synthetic ACL-diff tests on every sync with sampled human review. Third, freshness of ACLs matters as much as freshness of content: a revoked permission that syncs nightly leaves a day-long window, so revocation latency belongs in the governance report beside answer quality.
+
+### Hypothetical sensitivity: sequencing connectors by value per risk
+
+Hypothetical example, invented numbers: policies and protocols search serves 6,500 staff queries per week, saves a measured 4 minutes per successful query against the old intranet, and succeeds 78% of the time, worth $6{,}500 \times 0.78 \times (4/60) \approx 338$ staff-hours weekly. Governance, connector maintenance and weekly quality review cost 25 hours weekly, so break-even success rate is $25 / (6{,}500 \times 4/60) \approx 5.8\%$ — the wedge pays back almost immediately, and the real risk is safety, not ROI. Contrast a clinical-notes connector: hypothetical saving is larger per query, but if it raises $\varepsilon$ from $10^{-5}$ to $10^{-4}$ across 30,000 queries, expected leaks rise from 0.3 to 3 per week, and a single confirmed PHI exposure can halt the whole programme. Sensitivity: halving query volume halves expected leaks but does not change the ordering — sequence connectors by value density divided by leak exposure, which puts policies first, wikis second, and anything patient-adjacent last behind separate clinical and privacy review. Present that ordering, with these numbers labelled as planning assumptions, to the governance board in week one.
+
+### Probes interviewers use here
+
+- "A nurse asks for dosing guidance for a specific patient." Refuse patient-specific advice, surface the approved protocol document if she has access, and escalate to clinical resources; intranet search must not drift into unvalidated clinical decision support.
+- "Two protocol versions contradict each other." Rank by effective date and owning department, show version and date in every citation, and flag conflicts to document owners rather than silently synthesising an average.
+- "A department wants its restricted folder indexed 'just for convenience'." Convenience indexing without mirrored ACLs is exactly how leaks happen; require the source ACL to be correct first, then index.
+- "Audit asks who saw a sensitive policy." Query-level audit logs must answer this without exposing query content more broadly than necessary; agree retention and access rules for the logs themselves with privacy officers up front.
+
+### Decision rules
+
+- If a connector cannot mirror source ACLs and propagate revocations within one hour, then it does not join the index, regardless of demand.
+- If negative ACL tests find even one leak in pre-launch testing, then launch pauses for that connector until the cause is fixed and the full negative suite re-runs clean.
+- If a query is patient-specific, then the system refuses and escalates; no confidence score overrides this rule.
+- If pilot departments do not reach the agreed top-50 question success bar by day 30, then expansion to further departments waits, even if usage numbers look enthusiastic.
+
+### Sources
+
+- [U.S. Department of Health and Human Services, HIPAA Security Rule guidance](https://www.hhs.gov/hipaa/for-professionals/security/index.html)
+- [U.S. Food and Drug Administration, Clinical Decision Support Software guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

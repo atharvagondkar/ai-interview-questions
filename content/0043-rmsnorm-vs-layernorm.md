@@ -53,6 +53,27 @@ Compute norm in fp32 even in bf16 models
 Placement (pre- vs post-norm) drives stability
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Write both normalisers in terms of the same statistics and the difference becomes precise. For a vector $x$ of width $d$, LayerNorm computes $\mu=\frac{1}{d}\sum x_i$ and $\sigma^2=\frac{1}{d}\sum(x_i-\mu)^2$, then $y_i=g_i(x_i-\mu)/\sqrt{\sigma^2+\epsilon}+b_i$. RMSNorm computes $\mathrm{RMS}=\sqrt{\frac{1}{d}\sum x_i^2}$ and $y_i=g_i x_i/\mathrm{RMS}$. The link: $\frac{1}{d}\sum x_i^2=\sigma^2+\mu^2$, so RMSNorm's denominator is $\sqrt{\sigma^2+\mu^2}$ — it normalises by total magnitude including the mean, rather than removing the mean first. Invariances follow. LayerNorm is invariant to shifting $x$ by a constant and to positive rescaling; RMSNorm is invariant only to positive rescaling, and a large mean component passes through, scaled. Whether that matters is empirical: the original RMSNorm work argued re-centering is not the source of LayerNorm's benefit, re-scaling is, and modern decoder models largely agree in practice. The compute saving is real but modest — one reduction instead of two, no bias add — and in a fused kernel the dominant cost is reading $x$ from HBM anyway, so the honest claim is "slightly cheaper and simpler, similar quality", not a dramatic speedup. Placement usually matters more than the variant: pre-norm, $x+\mathrm{Sublayer}(\mathrm{Norm}(x))$, keeps an unnormalised residual stream whose magnitude grows with depth but whose gradient path is clean, which is why deep stacks train stably with it; post-norm normalises after each residual add and historically needed careful warmup. Precision: compute the reduction in fp32 even when activations are bf16, because $\sum x_i^2$ over thousands of dimensions loses small contributions in low precision and the denominator error scales every output.
+
+$$
+\mathrm{RMSNorm}(x)_i=\frac{g_i x_i}{\sqrt{\frac{1}{d}\sum_j x_j^2+\epsilon}}, \qquad \frac{1}{d}\sum_j x_j^2=\sigma^2+\mu^2
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, $d=4096$ and one outlier dimension carries value $40$ while the rest are roughly unit scale. Then $\sum x_j^2\approx1600+4095=5695$, RMS $\approx\sqrt{5695/4096}\approx1.18$, so typical dimensions shrink by about 15% and the outlier maps to $40/1.18\approx34$ before gain. LayerNorm behaves similarly here since $\mu\approx0.01$ is negligible; the variants diverge when the mean is large. Take instead $x_i=5+\text{noise of std }1$: RMS $=\sqrt{25+1}\approx5.1$, outputs cluster near $5/5.1\approx0.98$ with variation $1/5.1\approx0.2$ — the signal is compressed fivefold. LayerNorm removes the 5 and returns unit-variance variation. The crossover: when $|\mu|/\sigma$ exceeds roughly 1, RMSNorm increasingly spends its dynamic range representing the mean; architectures tolerate this because learned gains and the residual stream adapt during training, but bolting RMSNorm onto a LayerNorm-trained checkpoint, or vice versa, breaks exactly here.
+
+Probes: "Why no bias term?" — the following linear layer can supply offsets, and empirically the bias adds little; removing it also removes a mean-shifting degree of freedom RMSNorm deliberately lacks. "Epsilon placement?" — inside the square root as written; moving it outside changes behaviour for near-zero inputs. "QK-norm, then?" — applying RMSNorm to queries and keys per head bounds attention logits, a stability trick in several recent models, distinct from block-level norm choice. "Does norm choice affect quantisation?" — yes: outlier dimensions surviving normalisation widen activation ranges, which is why activation quantisation cares about where norms sit.
+
+Decision rules: if training a modern decoder from scratch, then pre-norm RMSNorm is the default and deviations need evidence. If swapping norm type in an existing checkpoint, then expect to retrain or at least recalibrate — invariances differ. If activations are bf16, then still reduce in fp32 inside the norm. If loss spikes correlate with growing residual-stream magnitude, then inspect norm placement and gains before blaming the optimiser. If someone claims RMSNorm is dramatically faster, then ask for kernel-level numbers; memory traffic, not arithmetic, dominates.
+
+A final practical check is gain initialisation: gains start at one so the norm is initially a pure rescaling, and watching learned gains per layer during training reveals which dimensions the model wants amplified — a small window into where representation magnitude concentrates as depth increases.
+
+### Sources
+
+- [Root Mean Square Layer Normalization](https://arxiv.org/abs/1910.07467)
+- [Layer Normalization](https://arxiv.org/abs/1607.06450)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

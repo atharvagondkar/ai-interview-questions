@@ -4,6 +4,9 @@
 <title>Batched multi-head attention with causal mask · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="batched-multi-head-attention-with-causal-mask">Batched multi-head attention with causal mask</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Batched multi-head attention with causal mask</span></nav><div class='page-meta'>AI Engineering · 1,594 words · ~8 min read</div><article><h1 id="batched-multi-head-attention-with-causal-mask">Batched multi-head attention with causal mask</h1>
 <blockquote>Category: Coding / model internals · Difficulty: medium · Company: Mistral AI / Google (reported across) · Status: multi-source reported · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>X -&gt; Q,K,V  [batch, heads, seq, head_dim]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">X</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">Q,K,V [batch, heads, seq, head_dim]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Scores = Q K^T / sqrt(d_k) [batch, heads, seq, seq]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">causal mask (upper triangle = -inf)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">padding mask (variable lengths)</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">softmax</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="374" text-anchor="middle">Weights x V</text>
+<line class="dg-arrow" x1="258" y1="370" x2="306" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">concat heads</text>
+<line class="dg-arrow" x1="554" y1="370" x2="602" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="374" text-anchor="middle">output projection</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Verify vs reference; scores memory O(seq^2 * d)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Production: flash attention, not hand-rolled</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>X -&gt; Q,K,V  [batch, heads, seq, head_dim]
         |
         v
 Scores = Q K^T / sqrt(d_k)  [batch, heads, seq, seq]
@@ -191,7 +229,19 @@ Scores = Q K^T / sqrt(d_k)  [batch, heads, seq, seq]
         v
 Weights x V -&gt; concat heads -&gt; output projection
 Verify vs reference; scores memory O(seq^2 * d)
-Production: flash attention, not hand-rolled</code></pre>
+Production: flash attention, not hand-rolled</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Start from shapes and let them dictate the code: \(X\) is \([B,T,d_{model}]\), projections give \(Q,K,V\) each \([B,T,H d_h]\), reshaped and transposed to \([B,H,T,d_h]\). Scores \(S=QK^\top/\sqrt{d_h}\) are \([B,H,T,T]\); softmax over the last axis; output \(SV\) is \([B,H,T,d_h]\), concatenated back to \([B,T,H d_h]\) and passed through the output projection. The FLOP count follows: \(QK^\top\) costs \(2BH T^2 d_h=2BT^2d_{model}\) and \(SV\) the same again, so attention mixing is \(4BT^2d_{model}\) FLOPs, while the four projections cost \(8BTd_{model}^2\). Their ratio is \(T/(2d_{model})\): attention dominates compute only when sequence length exceeds about twice the model width, a crossover worth deriving because it tells you when long-context optimisation matters versus projection efficiency. Memory is the sharper constraint — materialising \(S\) costs \(BHT^2\) elements, quadratic in \(T\), which is precisely what FlashAttention avoids by tiling and recomputing softmax statistics online rather than storing the matrix. The causal mask adds \(-\infty\) (in practice a large negative number, or a boolean mask before softmax) to positions \(j&gt;i\); combining with a padding mask means a key position is visible only if it is both not future and not padding, an AND of conditions candidates often OR by mistake. Fully masked rows — a padding query position attending to nothing — produce NaN under softmax; either zero those outputs afterwards or ensure at least the diagonal is visible and discard padding outputs.</p>
+<div class="math-display">\[\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_h}}+M\right)V, \qquad M_{ij}=-\infty\ \text{for } j&gt;i\]</div>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, \(B=8\), \(H=32\), \(d_{model}=4096\) (\(d_h=128\)), bf16. At \(T=4096\), scores hold \(8\cdot32\cdot4096^2\approx4.3\times10^9\) elements, about 8.6 GB for one layer's score matrix if materialised — already untenable as a transient. At \(T=1024\) it is \(2.7\times10^8\) elements, roughly 0.54 GB, merely wasteful. Compute crossover: mixing FLOPs \(4BT^2d\) versus projections \(8BTd^2\) are equal at \(T=2d=8192\); below that, projections dominate arithmetic even while scores dominate memory. So the sensitivity story splits: memory forces FlashAttention-style tiling from a few thousand tokens, but FLOP optimisation should target projections until context approaches \(2d_{model}\). Padding waste compounds this: a batch padded from mean length 600 to max 4096 does nearly seven times the necessary projection work, which is why packing or length-grouped batching beats micro-optimising the mask.</p>
+<p>Probes: "Why scale by \(\sqrt{d_h}\) and not \(\sqrt{d_{model}}\)?" — because each head's dot product sums \(d_h\) terms; variance grows with the head dimension actually summed. "Softmax in fp16?" — upcast scores to fp32 for the softmax, a standard stability move, especially with large negative mask values. "Cross-attention instead?" — \(Q\) length and \(K,V\) length differ, scores become \([B,H,T_q,T_k]\), and there is no causal mask, only padding. "Grouped-query attention?" — fewer KV heads than query heads; broadcast or repeat KV heads to match, and the score shape is unchanged. "Verify correctness" — compare against a naive loop over positions for tiny \(B,H,T\), and check row sums of attention weights equal one and future weights are exactly zero.</p>
+<p>Decision rules: if \(T\) is beyond a few thousand, then do not materialise scores; use a fused attention kernel. If batches contain padding, then combine masks with AND logic and zero padding outputs explicitly. If a row can be fully masked, then guard the softmax rather than debugging NaNs downstream. If \(T&lt;2d_{model}\), then profile projections before attention when chasing FLOPs. If implementing by hand for an interview, then state shapes at every line — most bugs are transpose errors wearing a mask costume.</p>
+<p>Mention dropout placement if the reference implementation has it: dropout on attention weights after softmax breaks row sums during training by design and must be disabled in eval, another classic source of mismatch when comparing against a framework module. Matching a reference means matching its training-mode behaviour too, not only its maths.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></li>
+<li><a href="https://arxiv.org/abs/2205.14135">FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -231,7 +281,7 @@ Production: flash attention, not hand-rolled</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is shape discipline and mask correctness. I would start by shapes: Q,K,V [batch, heads, seq, head_dim]; scores = QK^T/√d_k [batch, heads, seq, seq]. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0041-top-k-top-p-decoding-in-numpy.html'>&larr; Top-k / top-p decoding in NumPy</a><a class='next' href='0043-rmsnorm-vs-layernorm.html'>RMSNorm vs LayerNorm &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

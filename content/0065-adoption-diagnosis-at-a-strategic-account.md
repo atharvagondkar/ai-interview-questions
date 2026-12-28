@@ -57,6 +57,39 @@ Embed in tool    Fix top-20 queries  Champions+office hrs
 Weekly active operators + task success --> sponsor report
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Decompose 8% before you try to raise it
+
+Weekly usage is not one behaviour; it is a chain of conditional probabilities. Let $N$ be licensed operators, $p_a$ the share who can actually authenticate and see their data, $p_k$ the share who know which task the product is for, $p_t$ the share who try it in a real week, $p_s$ the share whose attempt succeeds well enough to finish the job, and $p_r$ the share who return the following week. Then
+
+$$ \mathrm{WAU} = N \cdot p_a p_k p_t p_s p_r, \qquad \ln \mathrm{WAU} = \ln N + \sum_i \ln p_i $$
+
+The logarithm matters operationally: a factor at 0.40 contributes $\ln 0.40 \approx -0.92$ of drag, while one at 0.90 contributes only $-0.11$, so the smallest conditional term, not the loudest complaint, caps the product. Measure each term with a different instrument — identity and permission logs for $p_a$, a five-person task-knowledge check for $p_k$, first-attempt telemetry for $p_t$, graded task completion for $p_s$, and cohort retention for $p_r$ — because a survey collapses all five into one opinion. Note also that 8% of licences can hide concentration: if one department is at 55% and four are near 2%, you have a replication problem (copy that department's workflow, champion and data), whereas a uniform 8% everywhere signals a product-level fit or trust problem. Always report the distribution across teams, never only the account mean.
+
+### Hypothetical sensitivity: what must the fix deliver?
+
+Hypothetical example, invented numbers: 2,400 licences, so 8% is 192 weekly actives. Suppose a four-week intervention — two embedded champions, office hours, and fixing the top failing queries — costs \$18,000 fully loaded, and each incremental weekly active operator saves a validated \$35 per week in handling time. Break-even incremental actives are $\$18{,}000 / (\$35 \times 4) \approx 129$, i.e. usage must reach about 321 actives (13.4%) within the month merely to cover the intervention, before licence value is counted. Sensitivity: if realised saving is only \$20 per active-week, break-even rises to 225 extra actives (17.4% usage); if champions lift $p_t$ but $p_s$ stays at 0.45 because answers on this account's documents are weak, extra trials churn and you will see a week-one spike decaying by week three — the signature that spend should move from enablement to retrieval quality. Present this arithmetic to the sponsor in week one so "adoption improved" has a pre-agreed numeric meaning.
+
+### Probes interviewers use here
+
+- "Usage doubled after training — did you succeed?" Answer: only if $p_s$ and $p_r$ held; check task success and week-4 retention of the trained cohort against an untrained control team, since novelty inflates trials.
+- "The sponsor wants a mandate from leadership." A mandate raises $p_t$ while masking low $p_s$; propose mandating the workflow outcome (e.g. tickets drafted with citations) rather than tool logins, and keep an opt-out path that surfaces failures.
+- "Power users love it; everyone else ignores it." Inspect whether power users have cleaner data, broader permissions or a different job; the gap often sits in $p_a$, invisible from the buyer side.
+- "What if usage is low because the task is monthly, not weekly?" Then weekly actives is the wrong denominator; redefine activation per task cycle before judging the account.
+
+### Decision rules
+
+- If $p_a < 0.85$, then fix access and permissions before any training spend; training people who cannot log in burns credibility.
+- If $p_s < 0.60$ on the account's own top-50 tasks, then pause rollout expansion and fund answer quality; more trials of a failing tool create detractors.
+- If one team exceeds 40% weekly usage while peers sit below 10%, then clone that team's workflow and champion model before designing anything new.
+- If by day 30 incremental actives are below the break-even line you agreed with the sponsor, then shrink the licence footprint or re-scope the wedge rather than asking for more enablement budget.
+
+### Sources
+
+- [Microsoft, Drive Microsoft 365 Copilot adoption throughout your organization](https://learn.microsoft.com/en-us/training/modules/implement-microsoft-365-copilot/8-drive-microsoft-365-copilot-adoption)
+- [NIST, AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

@@ -51,6 +51,27 @@ argmax        highest,               cumulative prob,
 Tests: sums to 1; greedy = top-k k=1; tiny p ~ greedy
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+All three decoders are operations on one distribution. Temperature rescales logits before softmax, $p_i(T)\propto e^{z_i/T}$; the odds between two tokens become $(p_i/p_j)^{1/T}$, so halving $T$ squares every odds ratio — a token at 0.6 versus 0.3 (odds 2) becomes odds 4, roughly 0.8 versus 0.2 after renormalisation over just those two. As $T\to0$ this tends to greedy argmax; as $T\to\infty$ it tends to uniform over the vocabulary, including garbage, which is why temperature alone is a blunt instrument. Top-$k$ truncates by rank: keep the $k$ largest probabilities and renormalise, $p'_i=p_i/\sum_{j\in S}p_j$ for $i\in S$. Its flaw is rank-blindness to shape — when the model is certain (top token 0.99), top-50 still admits 49 tokens sharing 1% that renormalisation inflates; when the model is genuinely uncertain across 200 tokens, top-50 amputates real options. Top-$p$ truncates by mass instead: sort descending, keep the smallest set whose cumulative probability reaches $p$, always including the token that crosses the threshold. The nucleus size adapts to entropy — one token when confident, many when not — which is the entire argument for nucleus sampling, and the implementation detail candidates fumble is the shift: keep token $i$ if cumulative probability before it is below $p$, equivalently remove tokens where $\text{cumsum}-p_i\ge p$. Getting this off by one either drops the crossing token (nucleus mass below $p$) or admits an extra tail token every step.
+
+$$
+p'_i=\frac{p_i}{\sum_{j\in S}p_j}\ \text{for } i\in S, \qquad S=\text{smallest set with } \sum_{j\in S}p_j\ge p
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, sorted probabilities $[0.50,0.25,0.12,0.06,0.04,0.03]$ and $p=0.9$. Cumulative sums run $0.50,0.75,0.87,0.93$, so the nucleus is the first four tokens, mass $0.93$, renormalised to $[0.538,0.269,0.129,0.065]$. Dropping $p$ to $0.85$ shrinks the nucleus to three tokens (cumulative $0.87$) and the top token rises to $0.50/0.87\approx0.575$. Now apply temperature $T=0.7$ first: odds sharpen, probabilities become roughly proportional to $p_i^{1/0.7}$, giving approximately $[0.61,0.23,0.09,0.04,\ldots]$, and the $p=0.9$ nucleus shrinks to three tokens — temperature and top-$p$ interact multiplicatively, so tuning both at once confounds experiments. The crossover to name: when top-1 probability already exceeds $p$, nucleus sampling is exactly greedy regardless of temperature above zero, so for factual extraction tasks the honest setting is greedy, not a low temperature pretending to be deterministic.
+
+Edge cases: $p=1$ must keep everything (floating-point cumulative sums may end at $0.9999999$, so compare with tolerance); $p$ tiny or $k=1$ must equal greedy; ties at the $k$-th position need a deterministic tie-break, usually lower token id, or tests flake across sort implementations; $-\infty$ logits (masked tokens) must stay excluded after temperature division, and all-$-\infty$ input should raise rather than return NaNs from softmax. Numerically, subtract the max logit before exponentiating. Sampling itself: draw $u\sim\mathrm{Uniform}(0,1)$ and walk the cumulative distribution, or use the Gumbel-max trick, $\arg\max_i(\log p'_i+g_i)$ with $g_i$ Gumbel noise — elegant, and a good probe answer for how batched sampling avoids explicit CDF search. Seeding: pass an explicit RNG so unit tests assert exact sequences, and test distribution properties (sums to one, support size) separately from sampled outcomes.
+
+Decision rules: if the task has one correct answer, then use greedy and say why sampling only adds variance. If nucleus size is routinely one, then your $p$ or temperature is doing nothing — retune or admit it is greedy. If you combine temperature with top-$p$, then fix one and sweep the other. If tests are flaky, then seed the RNG and assert on distributions, not draws. If logits contain $-\infty$ or NaN, then validate before softmax, because silent NaNs sample token zero forever.
+
+Implementation-wise, prefer argpartition over a full sort for top-$k$ when the vocabulary is large, since selecting $k$ of 128k logits is cheaper than sorting all of them every token; top-$p$ genuinely needs sorted order, but only until cumulative mass crosses $p$, which partial selection plus a small sort can exploit.
+
+### Sources
+
+- [The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751)
+- [Hugging Face Transformers generation documentation](https://huggingface.co/docs/transformers/v4.26.1/en/main_classes/text_generation)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

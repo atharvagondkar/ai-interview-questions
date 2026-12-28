@@ -57,6 +57,39 @@ Account C feature ----+    revenue at risk | segment value
               Cap account-driven roadmap %; escalate pattern
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Price each demand as expected value per scarce week
+
+Three strategic accounts each argue urgency; your job is to convert advocacy into comparable economics. For feature $i$, define $\Delta p_i$ as the change in renewal probability if it ships this quarter, $A_i$ as annual recurring revenue genuinely at risk (not total contract value), $S_i$ as spillover value from other accounts reusing it, $M_i$ as the present value of maintenance and support the feature creates, and $D_i$ as build duration in team-weeks. A defensible ranking statistic is
+
+$$ V_i = \frac{\Delta p_i A_i + S_i - M_i}{D_i} $$
+
+This is the logic behind cost-of-delay sequencing: value destroyed per week of delay, divided by job size. Two corrections separate a strong answer from a spreadsheet recital. First, $\Delta p_i$ must be elicited as a counterfactual — "what happens at renewal if this slips one quarter, given the workaround we will fund?" — because account teams systematically overstate churn risk for their own feature. Second, $S_i$ should be discounted by evidence: count only accounts that have asked for the same capability in writing or share the same workflow shape, multiplied by their own adoption probability, not the whole customer base. Bespoke work also carries a precedent cost: every one-off branch raises the price of every future upgrade, which belongs inside $M_i$ even when engineering cannot estimate it precisely.
+
+### Hypothetical sensitivity: when does the loudest account lose?
+
+Hypothetical example, invented numbers: Account A wants a bespoke export, $A_A = \$900{,}000$ at risk, $\Delta p_A = 0.10$, no spillover, $M_A = \$60{,}000$, $D_A = 6$ weeks, giving $V_A = (90{,}000 - 60{,}000)/6 = \$5{,}000$ per week. Account B wants configurable approval rules, $A_B = \$400{,}000$, $\Delta p_B = 0.15$, spillover from five similar accounts valued at \$150,000, $M_B = \$20{,}000$, $D_B = 5$ weeks, giving $V_B = (60{,}000 + 150{,}000 - 20{,}000)/5 = \$38{,}000$ per week. Account C's integration yields $V_C = \$12{,}000$ per week on the same basis. B wins decisively despite the smaller logo. Break-even check: A would need $\Delta p_A$ above $(38{,}000 \times 6 + 60{,}000)/900{,}000 \approx 0.32$ — a 32-point renewal swing from one export — before it beats B, which forces the conversation onto evidence for that claim rather than seniority of the requester. If B's spillover were zero, $V_B$ falls to \$8,000 per week and C wins, showing exactly which assumption to validate with the other five accounts before committing.
+
+### Probes interviewers use here
+
+- "The biggest account threatens to churn tomorrow." Separate deadline theatre from contractual reality: check renewal date, termination clauses and who signed the threat; offer a dated workaround and executive session, not an instant roadmap rewrite.
+- "All three features are 'must-haves'." Force ranking inside each account — ask each sponsor what they would trade away — because unranked must-haves carry no information.
+- "Sales already promised two of them." Name the governance failure, honour or renegotiate explicitly with the customers, and install a promise-approval gate; quietly absorbing both promises destroys the quarter.
+- "What about building a thin version of each?" Viable only if each thin slice independently unblocks renewal; three half-features that satisfy nobody is the worst cell in the matrix.
+
+### Decision rules
+
+- If a feature's spillover is claimed but fewer than three other accounts confirm the need in writing, then score $S_i = 0$ until they do.
+- If account-driven work would exceed roughly 30% of quarterly capacity, then escalate to product leadership with the $V_i$ table rather than deciding inside the account team.
+- If $\Delta p_i$ cannot be evidenced beyond one stakeholder's assertion, then cap it at 0.10 for ranking purposes.
+- If you decline an account, then deliver the no within one week, paired with a funded workaround and a named re-evaluation date; a slow no costs more trust than a fast one.
+
+### Sources
+
+- [Scaled Agile Framework, Weighted Shortest Job First](https://framework.scaledagile.com/wsjf/)
+- [Intercom, RICE prioritization framework for product managers](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

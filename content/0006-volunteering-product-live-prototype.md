@@ -51,6 +51,29 @@ NGO supply (verified opportunities)   Volunteer skills/time/place
 Prototype: seeded supply, real core loop, narrated cuts
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Volunteering looks like a matching problem and behaves like a two-sided reliability problem. Volunteers churn after one wasted trip; NGOs churn after two no-shows for a shift that needed six people. The prototype therefore has to prove a completed, confirmed shift, not a click on an opportunity card. Decompose the funnel multiplicatively:
+
+$$
+\text{Completed shifts} = V \times p_{\text{match}} \times p_{\text{commit}} \times p_{\text{show}} \times p_{\text{confirmed}}
+$$
+
+where $V$ is active volunteers. Each probability has a different owner: match quality is search/ranking, commit is clarity of time, place and role, show is reminders, travel friction and social commitment, confirmed is NGO-side tooling. A live prototype that polishes matching while ignoring $p_{\text{show}}$ demonstrates the wrong insight. Micro-volunteering (two-hour, skill-based, nearby) is a wedge precisely because it raises $p_{\text{commit}}$ and $p_{\text{show}}$ for first-timers, letting trust accumulate before asking for weekly commitments.
+
+Supply is the hard side, so seed it honestly: a small set of verified NGO shifts with real capacity, expiry times and a named coordinator, rather than scraped listings that may be stale. In the room, narrate what is faked — payments, identity checks, NGO verification back office — and what is real: the browse-to-commit loop, reminder timing, and the NGO confirmation step. Interviewers are scoring whether you protect the core hypothesis under time pressure: that a specific person will show up for a specific shift and both sides will want to repeat it.
+
+**Hypothetical sensitivity example.** Hypothetically, 2,000 volunteers see opportunities in a pilot month. With $p_{\text{match}}=0.5$, $p_{\text{commit}}=0.4$, $p_{\text{show}}=0.65$, $p_{\text{confirmed}}=0.9$, completed shifts $=2{,}000\times0.5\times0.4\times0.65\times0.9=234$. A reminder-plus-travel-time improvement lifting $p_{\text{show}}$ to 0.8 yields 288 shifts, +23%, with no new acquisition. If instead you double top-of-funnel to 4,000 but match quality dilutes to 0.35, you get $4{,}000\times0.35\times0.4\times0.65\times0.9\approx328$ — more shifts, but at double the support load and worse NGO experience per listing. Break-even thinking for an NGO: if coordinating a shift costs 45 minutes and a volunteer contributes 2 hours, you need expected shows per shift above roughly $0.75/2=0.375$ volunteers just to cover coordination, and practically at least 3 confirmed of 4 slots before the NGO calls it reliable. Sensitivity: $p_{\text{show}}$ and slot-fill reliability dominate; a beautiful recommendation model moving $p_{\text{match}}$ from 0.5 to 0.55 adds only about 23 shifts in the base case.
+
+Follow-up probes while building: “A volunteer wants to work with children.” Safeguarding is a gate, not a badge: identity verification, NGO attestation, no unsupervised contact by default, and exclusion from the prototype's instant-commit path. “NGOs do not update listings.” Design for decay — listings expire, coordinators confirm capacity with one tap, and stale supply is hidden rather than shown hopefully. “Why AI at all?” Only where it earns its place: skill extraction from a profile, matching explanations (“you teach maths, this is Saturday tuition 2 km away”), and reminder drafting; deterministic filters handle time and distance. “What do you cut when time runs out?” Cut profiles, gamification and impact dashboards before cutting commitment, reminder and confirmation, and say so out loud.
+
+Decision rules: if $p_{\text{show}}<0.6$ in the pilot, then fix reminders, travel clarity and overbooking policy before adding categories. If an NGO's confirmed-slot rate falls below 80%, then pause its listings until capacity data is fresh. If a role involves vulnerable beneficiaries, then verification gates override growth targets, always. If repeat volunteering within 60 days is below about 25% of first-shift completers, then the experience, not acquisition, is the product problem. In the prototype, if a feature does not move one funnel probability visibly, then park it on a written cut list.
+
+### Sources
+
+- Idealist, volunteering and nonprofit opportunities: https://www.idealist.org/
+- United Nations Volunteers programme: https://www.unv.org/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

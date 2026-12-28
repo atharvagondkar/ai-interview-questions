@@ -50,6 +50,29 @@ Decode: HBM-bound. Prefill: compute-bound. Compare
 arithmetic intensity vs machine balance; batch flips it.
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Count from the matmul. An FFN with model width $d$ and hidden width $d_{ff}$ has, in the classic two-matrix form, $P=2dd_{ff}$ parameters; SwiGLU uses three matrices (gate, up, down), so $P=3dd_{ff}$ with a correspondingly smaller $d_{ff}$ for the same budget. Forward FLOPs per token are about $2P$ — one multiply and one add per parameter — and training forward-plus-backward is roughly $6P$ per token, since backward costs about twice forward. The roofline question compares arithmetic intensity $I$, FLOPs per byte moved, against machine balance $B^*$, peak FLOPs divided by HBM bandwidth. In decode with batch $B_{tok}$ tokens, weights are read once and reused across the batch, so bytes $\approx2P$ (bf16) while FLOPs $\approx2PB_{tok}$, giving
+
+$$
+I = \frac{2PB_{tok}}{2P} = B_{tok}\ \text{FLOP/byte}
+$$
+
+which is the cleanest derivation in this whole interview: decode intensity equals batch size. A hypothetical accelerator at 900 TFLOP/s and 3 TB/s has balance $B^*=300$ FLOP/byte, so decode stays HBM-bound until batch approaches a few hundred tokens — far beyond typical latency-sensitive batching. Prefill, processing thousands of prompt tokens at once, sits on the compute side of the same line. Sharding adds a third roof: tensor-parallel FFN splits the hidden dimension, each rank computes a partial output, and an all-reduce of size $B_{tok}d$ elements per layer restores the full vector; ring all-reduce moves about $2\frac{n-1}{n}B_{tok}d\cdot2$ bytes per rank, which must be compared against interconnect, not HBM, bandwidth.
+
+**Hypothetical sensitivity example.** Take, hypothetically, $d=4096$, $d_{ff}=11008$, SwiGLU: $P=3\cdot4096\cdot11008\approx135$M parameters, 270 MB in bf16 per layer. Decode at batch 1 reads 270 MB to do 270 MFLOPs; at 3 TB/s that is $90\ \mu$s of memory time versus $0.3\ \mu$s of compute at 900 TFLOP/s — memory-bound by a factor of 300, exactly the balance ratio. At batch 64, weight reads amortise to about 4.2 MB per token while activations grow: the $d_{ff}$ intermediate is $64\cdot11008\cdot2\approx1.4$ MB per matrix output, still small beside weights, and intensity $I=64$ remains below $B^*=300$. Crossover to compute-bound needs batch near 300 tokens, at which point activation traffic and the all-reduce term, $2\cdot\frac{7}{8}\cdot300\cdot4096\cdot2\approx4.3$ MB per layer over, say, 400 GB/s effective NVLink, costs about $11\ \mu$s — comparable to the $90\ \mu$s weight read shared across the batch, so sharding overhead becomes visible precisely when batching finally fixes the HBM problem.
+
+Probes: "Why not shard the FFN by rows instead?" — column-parallel then row-parallel is the standard pairing precisely so only one all-reduce per block is needed; other splits add collectives. "Does quantising weights to fp8 change the regime?" — it halves bytes, doubling intensity to $2B_{tok}$, moving the crossover batch to about 150, but adds dequantisation work. "Where do activations bind?" — in training with large micro-batches and no checkpointing, saved $d_{ff}$ activations across layers can exceed weight bytes; that is an activation-memory, not bandwidth, wall. "Is $2P$ FLOPs exact?" — it ignores biases, norms, attention and the elementwise gate, all small beside the matmuls at these widths; state the approximation.
+
+Decision rules: if decode batch is far below machine balance, then optimise bytes — quantisation, GQA-style parameter cuts, kernel fusion — not FLOPs. If prefill dominates latency, then chunked prefill and compute utilisation matter more than weight size. If all-reduce time exceeds roughly 10% of layer time, then reduce tensor-parallel degree or keep the FFN on fewer ranks. If activation memory, not weights, caps micro-batch, then enable activation checkpointing and accept the roughly one-third extra forward compute. If someone quotes peak TFLOP/s for a decode workload, then ask for achieved bytes per second instead.
+
+Do not forget the elementwise work between the matmuls: the SwiGLU gate multiplies two $d_{ff}$-wide activations, and if that intermediate spills to HBM instead of staying in SRAM or registers, it adds traffic proportional to $B_{tok}d_{ff}$ that naive FLOP counting misses entirely. Kernel fusion of gate, activation and down-projection input is therefore a bandwidth optimisation disguised as an implementation detail.
+
+### Sources
+
+- [Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism](https://arxiv.org/abs/1909.08053)
+- [Efficiently Scaling Transformer Inference](https://arxiv.org/abs/2211.05102)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

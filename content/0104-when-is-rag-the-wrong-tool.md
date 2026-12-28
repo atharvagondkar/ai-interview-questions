@@ -53,6 +53,25 @@ Eval each candidate on the customer's own cases
 State RAG's forever cost: indexing pipeline + maintenance
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Decompose end-to-end correctness before arguing about architecture. For a retrieval-augmented answer to be right, retrieval must surface the needed evidence and the generator must use it faithfully, so approximately:
+
+$$P(\text{correct}) \approx P(\text{evidence retrieved})\times P(\text{faithful use}\mid\text{retrieved}) + P(\text{correct from parametric knowledge})$$
+
+Each factor has a different fix, and RAG only moves the first. If evaluation shows retrieval recall@k is $0.95$ but answers are still wrong, the bottleneck is generation, prompting or reasoning, and a bigger index buys nothing. Conversely, if the knowledge is already in the model's weights and the failures are format, tone or refusal behaviour, fine-tuning or prompt work is the lever and retrieval adds latency and a maintenance surface for zero gain. Data shape decides other cases. Structured questions ("total refunds by region last quarter") need aggregation over all rows; retrieval returns a sample of similar-looking rows and the model hallucinates a total, whereas text-to-SQL over a governed schema computes the exact answer. Exact-match compliance lookups (a policy clause, a dosage table) need deterministic search with versioning, because a near-miss chunk is a wrong answer with high confidence. Tiny, stable corpora invert the usual logic: if the whole corpus fits in context, long-context prompting removes the retrieval failure mode entirely, at per-query token cost. Freshness cuts the other way — knowledge that changes daily and must be cited is precisely where RAG earns its keep, because fine-tuning bakes in a snapshot and long context still needs the documents fetched from somewhere. Permissions are a hard constraint, not a feature: if document-level ACLs cannot be enforced at retrieval time, RAG over a mixed-permission corpus is a data-leak design, whatever its accuracy.
+
+**Hypothetical worked example (invented figures).** A customer has $400$ policy documents totalling about $1.6$M tokens and $300$ questions/day. Option A, long context: assume a curated $120{,}000$-token pack per query at a hypothetical blended input price of $\$3$ per million tokens, costing $\$0.36$/query or $\$108$/day. Option B, RAG: indexing pipeline and vector store cost a hypothetical $\$900$/month amortised, plus retrieval and a $4{,}000$-token context per query costing about $\$0.012$/query, i.e. $\$3.60$/day plus $\$30$/day fixed $=\$33.60$/day. RAG is cheaper at this volume. Break-even query volume: long-context cost is $0.36Q$ per day; RAG is $30+0.012Q$. Setting equal, $Q=30/0.348\approx86$ queries/day. Below roughly $86$ queries/day, long context wins on cost and simplicity; above it, RAG's fixed cost amortises. Sensitivity: halving input prices raises break-even to about $172$ queries/day; a $40{,}000$-document daily-updated corpus collapses the curated-pack assumption entirely. Accuracy break-even matters too: if long-context answers score $4$ points higher on the customer's eval set and each wrong answer costs $\$25$ in rework, at $300$ queries/day that is $0.04\times300\times25=\$300$/day of error cost, dwarfing the $\$74.40$/day serving saving — so the cheaper architecture is the expensive one until retrieval quality closes the gap.
+
+Probes: "Our board already bought a vector database." Acknowledge the sunk cost, then propose a two-week bake-off on their own labelled cases with pre-agreed metrics; evidence depoliticises the argument. "Fine-tune on our documents so it just knows." Explain that fine-tuning teaches behaviour and style far more reliably than facts, and facts learned that way cannot be cited, updated or deleted on demand. "RAG worked in the vendor demo." Ask for recall@k on adversarial, permissioned, multi-hop cases from real tickets, not demo questions. "What if we do both?" Hybrid is often right: SQL for aggregates, deterministic lookup for clauses, RAG for unstructured explanation — routing by question class, with the router itself evaluated.
+
+Decision rules: if the corpus fits in context and query volume is below your computed break-even $Q^*$, then start with long context and skip the index; if questions require aggregation, joins or exact totals, then route to SQL/analytics and never let retrieval approximate arithmetic; if failures persist when gold evidence is placed directly in the prompt, then fix generation or fine-tune — retrieval investment cannot help; if documents change faster than you can re-index and verify, or ACLs cannot be enforced per chunk, then do not ship RAG until those are solved, regardless of demo quality.
+
+### Sources
+
+- Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401
+- Thakur et al., BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models: https://arxiv.org/abs/2104.08663
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

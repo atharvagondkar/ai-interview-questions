@@ -4,6 +4,9 @@
 <title>Copy 500 GB of weights to 1,000 GPUs · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="copy-500-gb-of-weights-to-1-000-gpus">Copy 500 GB of weights to 1,000 GPUs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Copy 500 GB of weights to 1,000 GPUs</span></nav><div class='page-meta'>AI Engineering · 1,647 words · ~8 min read</div><article><h1 id="copy-500-gb-of-weights-to-1-000-gpus">Copy 500 GB of weights to 1,000 GPUs</h1>
 <blockquote>Category: Inference / infra maths · Difficulty: hard · Company: Anthropic · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Maths: 500 GB ≈ 4×10^12 bits. ÷10^10 bps = 400 s ≈ 6.7 min floor per worker. From one source to 1,000 workers naively = 500 TB through one link ≈ 4.6 days — hence tree broadcast depth log2(1000)≈10 hops.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>500 GB weights; per worker floor 4,000 Gb / 10 Gbps = 400 s
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">500 GB weights; per worker floor 4,000 Gb / 10 Gbps = 400 s</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Shared source uplink? 1000 workers = 500 TB total</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Tree / peer broadcast: torrent-style, NCCL broadcast]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">source</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">few peers</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">fan out peer-to-peer</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Chunked + checksummed + resumable; hash before load</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Pre-staged node caches; delta updates; stream layers</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">while rest downloads; stagger to avoid thundering herd</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>500 GB weights; per worker floor 4,000 Gb / 10 Gbps = 400 s
         |
         v
 Shared source uplink? 1000 workers = 500 TB total
@@ -191,7 +223,19 @@ Shared source uplink? 1000 workers = 500 TB total
         v
 Chunked + checksummed + resumable; hash before load
 Pre-staged node caches; delta updates; stream layers
-while rest downloads; stagger to avoid thundering herd</code></pre>
+while rest downloads; stagger to avoid thundering herd</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Three lower bounds compete, and the real answer is their maximum. First, each worker must ingest \(S=500\) GB over its own 10 Gbps link: \(8S/10^{10}=400\) s, regardless of topology. Second, whatever the source side can emit: if one origin with a 10 Gbps uplink feeds everyone naively, it must send \(1000S\), giving \(1000\cdot400=400{,}000\) s, about 4.6 days. Third, any bisection cut of the network: if the fleet sits behind aggregate cross-rack bandwidth \(B_{bis}\), at least the bytes destined across that cut divided by \(B_{bis}\) must elapse. Tree broadcast defeats the second bound by turning receivers into senders: in a binary tree the source sends each chunk once to a few children, who forward it, so source egress stays near \(S\) while depth grows as \(\log_2 1000\approx10\). But a naive store-and-forward tree multiplies latency by depth; the fix is pipelining — split weights into chunks and forward each chunk as soon as it arrives, so total time approaches</p>
+<div class="math-display">\[T \approx \frac{8S}{B_{link}} + \text{depth}\cdot\frac{8C}{B_{link}}\]</div>
+<p>for chunk size \(C\), where the second term is pipeline fill. With \(C=64\) MB, each hop adds about \(0.05\) s, so ten hops add half a second against a 400 s transfer: negligible. Shrink chunks too far, though, and per-chunk overhead (hashing, scheduling, TCP/NCCL setup) dominates; grow them and a straggler or failed node wastes more re-sent work. This is the same latency–bandwidth product reasoning as any bulk-transfer system, and saying so shows the interviewer you see the general shape.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, links deliver only 70% of line rate after protocol overhead and contention, so effective bandwidth is 7 Gbps and the per-worker floor rises to about \(400/0.7\approx571\) s. If instead each rack of 32 GPUs shares a 100 Gbps uplink, the rack must ingest \(32\cdot500\) GB \(=128\) Tb through that uplink, taking \(128{,}000/100=1{,}280\) s even with perfect peer exchange inside the rack — the bisection bound now dominates the per-worker bound by more than a factor of two. The crossover: rack uplink stops binding when it reaches \(32\cdot10=320\) Gbps, i.e. when aggregate uplink matches the sum of worker links. Below that, buying faster worker NICs changes nothing; above it, the 400 s floor rules and only compression, delta updates, or pre-staging help. Delta updates change \(S\) itself: if a new checkpoint differs in 5% of bytes, effective \(S\) falls to 25 GB and every bound scales down twentyfold, which is why version-to-version diffing beats topology cleverness when it applies.</p>
+<p>Probes: "One worker dies at 90%" — chunk-level checksums and resumable manifests mean only missing chunks are re-fetched, ideally from a peer in the same rack. "Weights must be live by a deadline, not eventually" — stream layer by layer and start serving with early layers resident only if the runtime supports it; otherwise prioritise a subset of workers to full readiness rather than all workers to 90%. "Can we compress?" — bf16 weights are near-entropy; expect little from generic compression, more from quantised distribution with on-device dequantisation if quality allows. "Why not object storage for everyone?" — that just moves the source bound to the storage service's aggregate egress and your bill; it works if that egress is provisioned, which is a cost question, not a physics escape.</p>
+<p>Decision rules: if source egress divided by fleet size is below per-worker link speed, then tree or peer broadcast is mandatory. If a rack or availability-zone cut binds, then seed at least one full copy inside each such domain first. If chunk transfer time approaches per-chunk overhead, then increase chunk size; if failure re-send cost dominates, then shrink it. If checkpoints update frequently with small diffs, then invest in delta distribution before faster links. If the deadline is below the per-worker floor of 400 s, then say so plainly: pre-stage or shrink the payload, because no topology beats ingestion bandwidth.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.nvidia.com/deeplearning/nccl/archives/nccl_2292/user-guide/docs/api/colls.html">NCCL collective communication functions, including broadcast</a></li>
+<li><a href="https://pytorch.org/docs/stable/distributed.html">PyTorch distributed communication package</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -231,7 +275,7 @@ while rest downloads; stagger to avoid thundering herd</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is bandwidth arithmetic and broadcast topology. I would start by per-worker floor: 500 GB = 4,000 Gb; at 10 Gbps dedicated → 400 s floor per worker if link is truly per-worker. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0036-fix-the-transformer-add-a-kv-cache.html'>&larr; Fix the transformer, add a KV cache</a><a class='next' href='0038-ffn-flops-bytes-and-sharding.html'>FFN FLOPs, bytes and sharding &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

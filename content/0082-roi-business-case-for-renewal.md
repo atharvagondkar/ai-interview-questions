@@ -55,6 +55,27 @@ Compare: hire | outsource | do nothing
 Ops + finance co-author numbers before renewal meeting
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Finance does not dispute usage; it disputes attribution. Build the case as a counterfactual: what would volume, handling time, error rate, and revenue have been without the system, holding demand mix constant? Decompose gross benefit into $B = V \cdot \Delta t \cdot w \cdot \alpha + V \cdot \Delta e \cdot c_e + \Delta R \cdot m$, where $V$ is completed volume, $\Delta t$ minutes saved per item, $w$ loaded wage per minute, $\alpha \in [0,1]$ the fraction of saved time actually redeployed or removed from rosters, $\Delta e$ the error-rate reduction, $c_e$ cost per error, $\Delta R$ incremental revenue, and $m$ gross margin. The $\alpha$ term is where renewal cases die: fragmented minutes saved across many staff are capacity, not cash, unless overtime, contractor spend, backlog, or headcount plans visibly change. Report hard savings ($\alpha$ evidenced by roster or invoice changes) separately from soft capacity, and total cost must include licences, inference, integration maintenance, internal review time, and the customer's own change effort, discounted if the term exceeds a year.
+
+$$\mathrm{ROI} = \frac{B - C}{C}, \qquad \alpha^{*} = \frac{C - V \Delta e \, c_e - \Delta R \, m}{V \Delta t \, w}$$
+
+Solving for $\alpha^{*}$ gives finance a single auditable question: what fraction of saved time must be real for this to pay back?
+
+**Hypothetical sensitivity (invented numbers, distinct from the example above).** Suppose 180,000 invoices yearly, $\Delta t=4$ minutes, $w=$ ₹9/minute, error rate falls $1.8$ points with $c_e=$ ₹1,400, no revenue claim, and total annual cost $C=$ ₹52 lakh. Gross time value is $180{,}000 \times 4 \times 9 =$ ₹64.8 lakh; error value is $180{,}000 \times 0.018 \times 1{,}400 \approx$ ₹45.4 lakh. Break-even $\alpha^{*}=(52-45.4)/64.8 \approx 0.10$, so even if only 10% of saved minutes become real capacity, renewal clears. Stress it: if $\Delta t$ is really 2.5 minutes and error gain halves, time value falls to ₹40.5 lakh and error value to ₹22.7 lakh, pushing $\alpha^{*}$ to $(52-22.7)/40.5 \approx 0.72$ — a claim finance should reject without roster evidence. Present that downside table before they construct it themselves.
+
+Edge cases: volume growth inflates benefits unless you normalise per 1,000 items; a concurrent process redesign or ERP upgrade confounds attribution, so use a staggered rollout or matched non-user teams as control; quality gains may shift errors downstream, so measure end-to-end rework, not first-pass acceptance; wage rates must be loaded and role-specific, not a blended executive rate; churn-risk or compliance benefits belong in a separate risk line with probability weights, never blended into hard ROI.
+
+Freeze the baseline before renewal talks begin: extract twelve months of volume, handling time, and rework from the customer's systems of record, agree the query definitions with their operations analyst, and store the snapshot so neither side can quietly re-cut history later. Then present a tornado-style sensitivity ranking showing which assumption moves ROI most — usually $\alpha$ or $\Delta t$ — and spend meeting time only on those two inputs. Finance teams trust a case whose authors volunteer its weakest assumption and quantify exactly how wrong it must be before the decision flips.
+
+Decision rules: if $\alpha^{*}>0.60$, then do not lead with time savings — reprice, narrow scope to the highest-volume workflow, or evidence roster change first; if payback exceeds 12 months on hard savings alone, then offer a shorter term or outcome-linked pricing; if the customer's finance owner has not co-signed inputs two weeks before renewal, then delay the commercial ask and run a joint baseline review; if soft capacity exceeds 70% of claimed benefit, then label the case productivity, not savings, in every slide; if a control group exists, then report difference-in-differences and drop pre/post claims entirely.
+
+### Sources
+
+- [U.S. GAO Cost Estimating and Assessment Guide (GAO-20-195G)](https://files.gao.gov/assets/gao-20-195g.pdf)
+- [OMB Circular A-94: Benefit-Cost Analysis](https://whitehouse.gov/wp-content/uploads/2025/12/a094.pdf)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

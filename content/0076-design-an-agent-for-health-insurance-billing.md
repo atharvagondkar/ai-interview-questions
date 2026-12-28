@@ -55,6 +55,24 @@ Member --> identity verification --> billing agent (scoped)
 Metrics: resolution w/o repeat contact | payment completion
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A billing agent's core risk is asymmetric: a fluent but wrong number costs far more than a slow correct one, because members act on it — they pay, delay care, or miss an assistance deadline. So the architecture separates language from arithmetic: the model may explain, summarise, and ask, but every figure must be copied from a tool call into the billing system of record, with the source field logged. Formally, treat each turn as choosing an action $a$ from {explain, fetch, escalate, refuse} to minimise expected loss $\mathbb{E}[L] = \sum_s P(s\mid x)\,L(a,s)$ over member states $s$ including distress, dispute, and vulnerability; when the posterior on a high-loss state crosses a threshold, escalation dominates any resolution attempt. Identity verification is a hard gate, not a confidence score: no account-specific data before authentication, and minimum-necessary disclosure thereafter, because a billing balance plus a procedure name is protected health information in effect even when it looks like mere finance.
+
+$$\mathbb{E}[L(a)] = \sum_s P(s\mid x)\,L(a,s), \qquad \text{escalate if } P(\text{distress or dispute}\mid x) > \tau$$
+
+Eligibility pre-screening needs the same discipline: the agent can collect income and household inputs and indicate likely programmes, but the determination belongs to the plan's rules engine or a human, and the wording must preserve that distinction — "you may qualify, here is how to apply" rather than a promise. Payment actions require explicit confirmation of amount, method, and date, read back verbatim, because a misheard digit in voice creates a real financial transaction.
+
+**Hypothetical worked example (illustrative only).** Suppose the agent handles 60,000 billing contacts a month, a human contact costs a hypothetical ₹650 fully loaded, and the agent costs ₹90 per contact including model, telephony, and QA sampling. If it fully resolves a fraction $r$ without repeat contact within 14 days, monthly saving is $60{,}000\,(r \times 650 - 90)$ after accounting for escalated contacts still needing humans — more precisely, break-even needs $r \times 650 = 90 + (1-r)\times 0$ in the simplest framing, giving $r^* \approx 14\%$. But add harm: if 0.3% of agent contacts state a wrong figure and each generates a complaint, rework, and goodwill cost of ₹8,000, expected harm is $60{,}000 \times 0.003 \times 8{,}000 = $ ₹14.4 lakh a month, wiping out savings at $r=30\%$ ($60{,}000 \times (195-90)=$ ₹63 lakh gross, so still positive, but at $r=18\%$ gross saving is ₹16.2 lakh and harm nearly cancels it). Sensitivity: cutting wrong-figure rate to 0.05% via tool-grounded numbers reduces harm to ₹2.4 lakh, which is worth more than raising resolution by several points — accuracy investment dominates containment investment.
+
+Edge cases: a member disputes a charge that may fall under surprise-billing protections — the agent must not adjudicate, but should recognise the pattern, avoid demanding payment, and route to the disputes team with the timeline captured. A caller is a spouse or adult child, not the member — personal-representative rules govern what can be disclosed, so verify authority before discussing specifics. A member signals inability to pay for medication — that is a vulnerability and possibly clinical-risk signal; offer assistance screening and a human, never a payment-plan sales pitch. Non-English speakers and low-literacy members need language coverage and plain-language summaries, measured as separate quality slices.
+
+Decision rules: if figure-grounding cannot be guaranteed for a data source, then that intent stays human-only until the API exists. If QA-graded accuracy on any language slice falls below 98% for stated figures, then pause that slice, not just retrain. If repeat-contact rate within 14 days exceeds the human baseline, then containment is fake and the intent returns to design. If distress-classifier precision is low, then bias $\tau$ toward escalation anyway; a needless handoff costs minutes, a missed crisis costs trust and possibly safety.
+
+### Sources
+- [HHS — HIPAA minimum necessary standard](https://www.hhs.gov/hipaa/for-professionals/faq/minimum-necessary/index.html)
+- [CMS — The No Surprises Act at a Glance](https://www.cms.gov/files/document/nsa-at-a-glance.pdf)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

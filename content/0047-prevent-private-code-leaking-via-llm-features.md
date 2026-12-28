@@ -53,6 +53,25 @@ Tenant code -> [Per-tenant context; caches keyed
 Evidence: data-flow diagram security teams can verify
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Leakage is a set of channels, and each needs its own control because closing one says nothing about the others. Channel one is context contamination: retrieval, caches or session state mixing tenants. A prompt cache keyed only by token prefix is a cross-tenant channel by construction — a cache hit reveals that some other tenant submitted the same prefix, and timing side channels can confirm guesses about private code token by token. Keys must therefore include tenant identity, and shared-prefix caching across tenants should be treated as a disclosure, not an optimisation. Channel two is retention: prompts in logs, traces, abuse-review queues and backups are copies of private code with their own access lists and lifetimes; zero-retention has to cover every store, and deletion must propagate to indexes and derived embeddings, which can partially reconstruct source text. Channel three is training: code in training data can be memorised and regurgitated, with extraction risk rising for duplicated, distinctive sequences — hence no training on customer code by default, deduplication and memorisation testing if training is ever opted into. Channel four is the model as exfiltration path: a malicious repository can contain prompt injection that instructs the assistant to emit another file's contents or encode secrets into a suggested commit, so tool egress and output filtering are security boundaries, not quality features. Detection maths: plant canary strings unique per tenant; if each audit probe has probability $q$ of surfacing a leak that exists, $n$ independent probes detect with probability $1-(1-q)^n$, which tells you how much red-teaming buys.
+
+$$
+P(\text{detect}) = 1-(1-q)^n, \qquad \text{cache key} = (\text{tenant},\ \text{prefix hash},\ \text{policy version})
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, a canary-probe campaign where any single probe has $q=0.02$ chance of eliciting a planted canary if a leak path exists. With $n=50$ probes, detection probability is $1-0.98^{50}\approx0.64$; with $n=150$, $1-0.98^{150}\approx0.95$. The sensitivity is brutal at small $q$: halving $q$ to $0.01$ doubles the probes needed for the same confidence, so probe quality (targeting plausible channels) beats probe volume. Cache economics cut the other way: suppose cross-tenant prefix sharing would raise cache hit rate from 30% to 38% on, hypothetically, 10 million requests a month, saving meaningful compute — the crossover calculation still loses, because a single confirmed cross-tenant disclosure costs enterprise trust that dwarfs inference savings; this is a case where the decision rule is categorical, not marginal, and saying so explicitly is the senior answer. Within-tenant caching keeps most of the benefit anyway, since repeated prefixes usually come from the same codebase.
+
+Probes: "Embeddings are just numbers, surely safe to retain?" — embedding inversion can recover substantial text, so embeddings inherit the source's classification. "The model provider says zero retention" — verify contractually and architecturally: which subprocessors, which logs, what abuse-monitoring exceptions, and can you route through your own VPC or dedicated deployment. "A user pastes a secret into chat" — secret scanning on input and output, with redaction before logging. "Support needs to debug a tenant's session" — break-glass access with approval, time bounds and audit, never standing access. "Fine-tune per tenant for quality?" — then the adapter itself becomes tenant data: isolation, deletion and extraction testing apply to the weights.
+
+Decision rules: if a cache, index or session store is not keyed by tenant, then it does not ship. If retention cannot be enumerated store by store, then assume code persists there and fix the inventory first. If training on customer code is proposed, then it requires explicit opt-in plus memorisation and extraction testing. If tools can reach the network, then egress is allow-listed and outputs are scanned for secrets. If a canary ever surfaces across a tenant boundary, then treat it as a security incident with disclosure obligations, not a bug ticket.
+
+### Sources
+
+- [Extracting Training Data from Large Language Models](https://arxiv.org/abs/2012.07805)
+- [OWASP Top 10 for Large Language Model Applications](https://owasp.org/projects/top-10-for-large-language-model-applications)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

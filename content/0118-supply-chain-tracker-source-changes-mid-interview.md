@@ -54,6 +54,27 @@ Batch reality in UI: freshness labels, wider ETA uncertainty,
 exception detection on stale data
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+The source swap is really a change in the information process, and the design must make that visible rather than pretending the tracker is unchanged. Separate three clocks for every shipment: event time when something physically happened, ingestion time when you learned it, and display time when a user acts. A live API keeps ingestion lag near minutes; a daily batch makes data age $A$ roughly uniform between the batch cut-off and 24 hours later, so expected staleness is about 12 hours plus processing delay. ETA uncertainty must widen accordingly. If transit-time variance is $\sigma_{\text{transit}}^2$ and staleness adds independent variance $\sigma_{\text{stale}}^2$, then:
+
+$$\sigma_{\text{ETA}}^2=\sigma_{\text{transit}}^2+\sigma_{\text{stale}}^2,\qquad E[A]\approx\frac{\Delta_{\text{batch}}}{2}+T_{\text{process}}$$
+
+Showing a point ETA computed from day-old positions without that widened interval is a correctness bug, not a cosmetic issue. The adapter pattern protects the core: both sources emit the same canonical events — shipment, leg, location, status, event time, source sequence — into an idempotent store keyed by a deterministic event identity. Replaying a batch file, receiving duplicates, or backfilling a missed day must converge to the same state. Order events by event time with source sequence as tie-breaker, keep superseded records for audit, and never let a late-arriving older event overwrite a newer status without a reconciliation rule.
+
+Exception detection also changes character. With live data you alert on movement anomalies; with batch data you alert on absence — a shipment that should have produced a scan in yesterday's file but did not — and every alert must carry its data-as-of timestamp.
+
+**Second worked example (hypothetical).** Imagine, hypothetically, 38,000 active shipments and a batch arriving at 02:00 covering the prior day. Average staleness at the 10:00 operations review is about 20 hours for events just after cut-off, versus 15 minutes under the old API. Suppose each stale-driven false exception costs 6 minutes of operator time and the batch creates 900 false exceptions daily, costing $900\times6/60=90$ operator-hours. Adding freshness labels, absence-based rules, and widened ETA bands costs 5 engineer-weeks hypothetically and cuts false exceptions by 70%, saving 63 hours daily. Break-even against a loaded operator cost of ₹600 per hour: daily saving is $63\times600=₹37{,}800$, so a ₹6,00,000 build pays back in about $600{,}000/37{,}800\approx15.9$ days. Sensitivity: if false exceptions are only 200 daily, payback stretches beyond 70 days and a cheaper labelling-only fix wins.
+
+**Edge cases and probes.** If the batch file silently drops a carrier, row-count and checksum reconciliation against a manifest must fail loudly before users trust the board. Time zones and daylight-saving transitions corrupt naive timestamps; store UTC with the source's local offset preserved. A shipment splitting into multiple legs, or merging into a consolidated load, breaks one-row-per-shipment models — model legs and parent-child relationships from the start. Interviewers may ask how customers see the change: freshness badges, “last updated” per shipment, and ETA ranges instead of false minute-level promises. If the API returns later, the same canonical events let you run both sources and reconcile discrepancies during cutover.
+
+**Decision rules.** If data age exceeds the decision window for an exception type, then suppress that alert or relabel it as a data-quality alert. If duplicate or out-of-order events exceed 1% of a batch, then quarantine the file and notify the provider before publishing. If ETA interval width exceeds the customer's planning tolerance, then show the range and the reason, never a single time. If a source cannot supply event time distinct from file time, then treat all its statuses as lower confidence in ranking and display. If backfill changes a status a customer already acted on, then emit a correction event with an audit trail rather than silently rewriting history.
+
+### Sources
+
+- [GS1 — EPCIS and CBV standards](https://www.gs1.org/standards/epcis)
+- [Apache Kafka Documentation](https://kafka.apache.org/documentation/)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

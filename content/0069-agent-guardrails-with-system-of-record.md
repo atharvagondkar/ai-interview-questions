@@ -55,6 +55,39 @@ Audit log: agent + approver + evidence --> one-click revert
 Rollout: shadow --> approve-to-write --> auto low-risk only
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Set autonomy by expected loss, not by confidence theatre
+
+For each write class, compare the saving from autonomy against the expected cost of an undetected error. Let $s$ be human review time saved per write, $p_e$ the agent's error probability for that class measured in shadow mode, $L$ the loss when a wrong write lands (rework, customer impact, compliance exposure), and $d$ the probability downstream checks catch it before harm. Autonomous writing is justified only when
+
+$$ s > p_e \cdot L \cdot (1 - d), \qquad\text{equivalently}\qquad p_e < \frac{s}{L(1-d)} $$
+
+This single inequality explains the whole tiering design: additive notes have small $L$ and high $d$ (a human reads them), so they clear the bar at modest accuracy; status or owner changes misroute work, so $L$ grows and confirmation is required; deletes and merges have near-irreversible $L$ and low $d$, so no plausible $p_e$ qualifies them for autonomy. Two mechanisms keep the inequality honest over time. Idempotency keys and compare-and-swap checks on record version prevent a retried or stale-context agent from double-writing or overwriting a human's newer edit — concurrency, not model quality, causes many real corruption incidents. And the audit record must capture the evidence snapshot the agent saw, because "the model decided" is not an accountable actor when a customer disputes a changed record three months later.
+
+### Hypothetical sensitivity: where the approval line sits
+
+Hypothetical example, invented numbers: the agent proposes 9,000 CRM writes per week. Human confirmation takes 90 seconds at a loaded \$40 per hour, so $s = \$1.00$ per write. For status changes, shadow mode measures $p_e = 0.03$, a wrong status costs $L = \$120$ in misrouted follow-up, and downstream detection $d = 0.5$; expected loss per autonomous write is $0.03 \times 120 \times 0.5 = \$1.80$, exceeding the \$1.00 saving, so confirmation stays. Break-even error rate is $1.00/(120 \times 0.5) \approx 1.7\%$: only when measured $p_e$ falls below that, sustained over several thousand shadow proposals, does auto-write pay. Sensitivity: if review is redesigned to a 20-second diff view, $s$ falls to about \$0.22 and break-even tightens to 0.37% — cheaper review paradoxically argues for keeping humans in the loop longer, a point worth making when a customer demands full autonomy to save labour. For additive notes with $L = \$8$ and $d = 0.8$, break-even is $1.00/(8 \times 0.2) = 62\%$, so autonomy there is safe almost immediately.
+
+### Probes interviewers use here
+
+- "The agent was manipulated by text inside a ticket." Treat record content as untrusted input: instructions come only from the operator and system policy, tool calls are allow-listed per write class, and injected instructions in retrieved text must never widen permissions.
+- "Approvers rubber-stamp everything." Measure approval latency and overturn rate; if median review is under three seconds, your confirmation tier is fictional — sample audits and rotate approvers, or admit the class is autonomous and price the risk.
+- "A wrong write already reached the customer." Rollback must be one click and rehearsed, with a blast-radius query listing every record the agent touched in the window; untested revert paths fail under pressure.
+- "Whose permissions does the agent use at 2 a.m.?" If it acts unattended, it needs its own scoped service identity with narrower rights than any human, never a borrowed admin token.
+
+### Decision rules
+
+- If a write is irreversible or merges identities, then it is never autonomous, at any measured accuracy.
+- If shadow-mode $p_e$ for a class exceeds its break-even rate $s/[L(1-d)]$, then the class stays in confirm mode and the gap is reported weekly.
+- If approver overturn rate falls below 0.5% while review time collapses, then audit the approvers before expanding autonomy.
+- If any write lacks attached source evidence and a revert path, then it does not ship, however accurate the demo looked.
+
+### Sources
+
+- [OWASP, Top 10 for Large Language Model Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [OpenAI Agents SDK, Guardrails documentation](https://openai.github.io/openai-agents-python/guardrails/)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

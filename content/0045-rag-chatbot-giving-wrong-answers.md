@@ -54,6 +54,27 @@ Generation: faithfulness, citations, abstention
 Fix by failure share -> regression eval per slice
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Attribute before fixing, because end-to-end accuracy factorises. A correct grounded answer needs the right evidence retrieved and then used faithfully, so roughly $P(\text{correct}) \approx P(\text{evidence in context}) \cdot P(\text{faithful} \mid \text{evidence})$, plus a small term for answers the model knows without retrieval. This factorisation gives you an oracle experiment for each factor: feed the golden chunk directly and measure generation accuracy — if it stays low, no retriever improvement will save you; conversely, measure recall@$k$ of golden chunks to bound what generation could ever achieve. The failure taxonomy then maps to fixes with different costs. Not-retrieved failures implicate chunking (evidence split across boundaries), embedding mismatch (query and document phrasing far apart, where hybrid BM25 catches exact identifiers vectors miss), or filters silently excluding the source. Retrieved-but-buried failures implicate ranking: evidence at position 9 of 10 suffers the lost-in-the-middle effect, so reranking and smaller $k$ with better precision often beat larger $k$. Retrieved-and-used-wrongly implicates generation: the model blends prior knowledge over the chunk, misreads a table, or answers a neighbouring question. Stale-source failures implicate the pipeline, not the model at all. Quantify each class on a labelled failure set sampled from real wrong answers — proportions, not anecdotes — because fixing a 5% class while a 50% class stands is the standard way teams burn a quarter. Sample size matters: estimating a failure share to within $\pm5$ points at 95% confidence needs roughly $n\approx1.96^2\cdot0.25/0.05^2\approx384$ labelled failures worst-case.
+
+$$
+P(\text{correct}) \approx \underbrace{P(\text{evidence retrieved})}_{\text{recall@}k}\cdot \underbrace{P(\text{faithful}\mid\text{evidence})}_{\text{oracle-chunk test}}
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, 400 labelled failures split as: 45% evidence not in top-10, 20% evidence present but ranked below position 5, 25% evidence top-5 yet answer wrong, 10% stale source. End-to-end accuracy is 60%. A reranker that promotes buried evidence could recover much of the 20% class; if it fixes half, accuracy rises about $0.4\cdot0.10=4$ points. Doubling $k$ from 5 to 10 attacks the 45% class only if recall@10 materially exceeds recall@5 — say recall rises 0.78 to 0.84 — but the extra context may depress faithfulness from 0.85 to 0.80, giving $0.84\cdot0.80=0.672$ versus $0.78\cdot0.85=0.663$: a wash, and the crossover is exactly where faithfulness loss eats recall gain. Fixing chunking to lift recall@5 itself to 0.86 at unchanged faithfulness yields $0.86\cdot0.85\approx0.73$, the biggest lever, matching its 45% failure share. The numbers are invented; the discipline — multiply the factors before funding a fix — is the point.
+
+Probes: "Just use a bigger model?" — test it on the oracle-chunk set; if faithfulness is already 0.95 there, the bigger model buys little and retrieval is the wall. "Users say answers got worse after the embedding upgrade" — slice by query type; identifier-heavy queries often regress under pure vector search, arguing for hybrid retrieval. "The chunk contains the answer but also a contradictory older paragraph" — that is a corpus hygiene and versioning problem surfacing as generation error. "How do you stop it answering from memory?" — require citations, verify entailment, and abstain below an evidence threshold; measure abstention correctness separately so the system does not game accuracy by refusing everything.
+
+Decision rules: if oracle-chunk accuracy is low, then fix generation, prompting or the model before touching retrieval. If recall@$k$ is the binding factor, then fix chunking, hybrid search and filters before reranking cosmetics. If raising $k$ does not raise the product of recall and faithfulness on the golden set, then keep $k$ small. If a failure class is under roughly 10% of labelled failures, then defer it regardless of how interesting it is. If a fix ships, then the regression set must include the other classes, because retrieval and generation fixes routinely trade places.
+
+Keep a small set of questions whose answers changed recently as a canary slice: they detect stale-index and version-ranking failures that static golden sets, built from stable documents, systematically miss. Freshness failures otherwise hide inside the generation-error bucket and send the team debugging the wrong component.
+
+### Sources
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [RAGAS: Automated Evaluation of Retrieval Augmented Generation](https://arxiv.org/abs/2309.15217)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

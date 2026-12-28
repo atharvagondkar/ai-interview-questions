@@ -54,6 +54,29 @@ Metric: % reaching production, lift vs prompted baseline,
         cost per successful task after distillation
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Fine-tuning does not primarily buy knowledge; it buys a changed conditional distribution $P(y \mid x)$ with fewer tokens spent steering it at inference time. Prompting and retrieval change the conditioning context, so their cost recurs on every call and their reliability depends on the model attending to instructions buried among retrieved text. A fine-tune instead moves behaviour into weights, which is why its durable niches are format discipline, tone, tool-call syntax, refusal style and distillation into a smaller model, while facts that change weekly still belong in retrieval. The PM derivation is therefore an amortisation argument: a fixed cost of data curation, training and evaluation is traded against per-call savings in prompt tokens, retries and human repair, plus any quality delta that prompting cannot reach at any reasonable prompt length.
+
+Write monthly value for one customer workload as
+
+$$V = N\left[(c_p-c_f) + (e_p-e_f)h\right] - (D+T+E)$$
+
+where $N$ is calls per month, $c_p$ and $c_f$ are prompted and fine-tuned inference costs per call, $e_p$ and $e_f$ are error rates needing human repair, $h$ is repair cost, and $D$, $T$, $E$ are amortised data, training and evaluation costs. Adoption grows only where $V>0$ repeatedly, so the platform roadmap should attack whichever term blocks the median customer: usually $D$, because assembling clean input-output pairs is slower than the training run itself. That is the mechanism behind investing in failure mining from production logs, deduplication, label-consistency checks and automatic golden-set generation rather than in more hyperparameter knobs.
+
+Hypothetical sensitivity example: a support-triage customer runs $N=400{,}000$ calls monthly. Prompting a large model costs $c_p=\$0.018$ per call with $e_p=6\%$ repairs at $h=\$0.40$; a distilled fine-tune costs $c_f=\$0.004$ with $e_f=4\%$. Monthly saving is $400{,}000[(0.014)+(0.02 \times 0.40)] = 400{,}000 \times 0.022 = \$8{,}800$. If curation plus training plus evaluation amortise to $\$3{,}000$ monthly, net value is $\$5{,}800$. Break-even volume is $3{,}000/0.022 \approx 136{,}364$ calls monthly; below that, honestly recommending prompting wins. Sensitivity: if the next base model halves $c_p$ to $\$0.009$ and cuts $e_p$ to $4.5\%$, saving per call falls to $0.005+0.002=\$0.007$, break-even jumps to about $428{,}571$ calls, and this customer should churn back to prompting unless re-distillation restores the gap. Naming that threshold in the interview shows you would cannibalise your own feature when arithmetic says so.
+
+Edge cases interviewers probe: catastrophic forgetting, where format improves but general reasoning or safety behaviour regresses, handled by holding out capability and refusal slices, not only task accuracy. Data leakage between training pairs and the golden set inflates lift, so splits must be by customer, time or entity, never random rows from the same conversation. A customer demanding fine-tuning on 200 examples of changing policy text is really asking for retrieval; say so. Another probe is who owns the resulting weights and whether a fine-tune memorises personal data, which forces deletion, provenance and export answers before enterprise sales can close.
+
+Decision rules: if the gap is knowledge freshness, then choose retrieval; if the gap is repeatable behaviour, format or unit cost at volume above break-even, then fine-tune; if quality lift over a strong prompted baseline is under a pre-agreed margin on a leakage-free golden set, then do not ship the fine-tune as production. If more than a third of new fine-tunes never reach production, then freeze model features and fund data tooling, because the funnel says curation, not training, is the constraint.
+
+One more platform-specific lever is reuse across customers: a fine-tune recipe that works for legal clause extraction should become a template with its dataset schema, eval slices and failure modes attached, so the next customer starts at day-three quality rather than day-one confusion. Track template reuse rate and time-to-first-production-fine-tune as leading indicators; if templates do not shorten that path, the platform is selling compute, not accumulated know-how, and competitors with cheaper training will win the workloads you educated.
+
+### Sources
+
+- OpenAI fine-tuning guide: https://platform.openai.com/docs/guides/fine-tuning
+- LoRA paper: https://arxiv.org/abs/2106.09685
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

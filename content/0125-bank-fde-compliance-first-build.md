@@ -56,6 +56,27 @@ audit, bias/quality evals on bank cases
 RM champions; embedded in CRM workflow; time saved + quality
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Ninety days is a critical-path problem disguised as a building problem.** Model risk, infosec, data governance and conduct approvals each have lead times; run sequentially they sum, run in parallel the programme waits only for the longest chain plus integration points:
+
+$$T_{\text{launch}} = \max_i\, T_i + T_{\text{integrate}} \quad\text{(parallel)} \qquad\text{vs}\qquad \sum_i T_i \quad\text{(sequential)}$$
+
+That is why week one produces approval artefacts — intended-use statement, data inventory, control mapping — before features: every week an approval starts late moves launch a week, while a week of feature delay usually does not. Scope is the other lever, because approval depth scales with risk tier. Expected loss framing keeps the wedge honest: for a failure mode with probability $p$ per interaction, impact $I$, and $N$ interactions, expected loss is $p \cdot I \cdot N$, and controls are justified by how much they cut $p$ or $I$, not by how reassuring they sound. An internal knowledge assistant over approved documents keeps $I$ low — a wrong internal answer wastes RM time — whereas generated customer advice raises $I$ by orders of magnitude through conduct and suitability exposure, so it belongs in a later tier with its own validation, however eager stakeholders are.
+
+**Hypothetical sensitivity (invented numbers).** Suppose 140 relationship managers each ask 9 questions per day, saving 7 minutes per answered question against searching policy documents, at a loaded ₹1,100 per hour. Full-adoption value is $140 \times 9 \times (7/60) \times 1{,}100 \approx ₹161{,}700$ per day. Suppose the programme — FDE time, platform, controls, training — costs ₹1.9 million per month, roughly ₹86,000 per working day. Break-even adoption is $86{,}000/161{,}700 \approx 53\%$ of RMs using it daily at that saving. Sensitivity: if real saving is 3 minutes rather than 7, full-adoption value drops to about ₹69,300 per day and break-even adoption exceeds 100%, meaning the wedge as scoped cannot pay — the correct response is to widen the document corpus or embed deeper in the CRM workflow to raise minutes saved, not to push adoption harder. Measuring minutes saved per query in the pilot is therefore a go/no-go input, not a vanity metric.
+
+**Probes interviewers add.** "An RM pastes a client's full portfolio and asks what to recommend?" Answer: PII and advice-boundary detection routes this to a refusal-plus-safe-completion, logs the event for conduct review, and the assistant never crosses into personalised advice in v1. "The approved document was superseded yesterday?" Answer: corpus ingestion is versioned with effective dates, answers cite document version, and superseded sources are withdrawn from retrieval the same day. "The vendor swaps the underlying model?" Answer: that is a model change under the bank's validation policy, triggering re-evaluation on bank cases before production use — silent upgrades are contractually excluded. "Quality differs by client language or segment?" Answer: slice evals by language and segment from the start, because aggregate quality can hide exactly the disparity conduct teams will ask about.
+
+Adoption mechanics belong in the control design too: champions in each RM team, answers embedded where RMs already work rather than in a separate portal, and feedback buttons whose submissions visibly change the corpus — because a compliant system nobody uses delivers neither value nor the usage evidence validators need for the next tier.
+
+**Decision rules.** If any approval track has not started by end of week two, then launch date moves day-for-day and stakeholders hear it that week, not in week ten. If a use case generates customer-facing advice, then it exits the v1 tier automatically, whatever its revenue promise. If pilot adoption is below 35% of target RMs by day 60, then fix workflow embedding before adding features. If measured saving falls below 4 minutes per query, then re-scope the wedge or stop, per the break-even arithmetic.
+
+### Sources
+
+- [Federal Reserve SR 11-7 — Supervisory Guidance on Model Risk Management](https://www.federalreserve.gov/boarddocs/srletters/2011/sr1107a1.pdf)
+- [FCA Consumer Duty](https://www.fca.org.uk/firms/consumer-duty)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

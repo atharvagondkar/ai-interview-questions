@@ -53,6 +53,25 @@ Golden set from customer cases gates every change
 Report cost per successful task; quality/cost tiers priced
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Split the bill before touching the model. For one request, let $n_{in}$ and $n_{out}$ be input and output tokens, $p_{in}$ and $p_{out}$ their unit prices, $h$ the cached fraction of the prefix, $d$ the cached-token discount, and $r$ the retry multiplier (1 plus the retry rate, roughly, if retries repeat the whole call). Cost per *successful* task, the only denominator a customer should accept, divides by the task success rate $s$:
+
+$$C_{success} = \frac{r\,[\,n_{in}p_{in}(1-hd) + n_{out}p_{out}\,] + C_{tools} + C_{review}}{s}$$
+
+This exposes three non-obvious facts. First, a cheaper model that drops $s$ from 0.90 to 0.80 can raise $C_{success}$ even while the token bill falls, because retries and human review re-enter the numerator. Second, prefix caching only discounts the *shared, byte-identical* prefix: putting a timestamp, user name, or retrieved chunk before the static instructions destroys the hit, so prompt layout is a billing decision. Third, latency decomposes differently from cost: $T = T_{queue} + T_{prefill}(n_{in}) + n_{out}/v_{decode} + T_{tools}$, where prefill is parallel and fast per token while decode is serial, so output length usually dominates tail latency even though input tokens dominate many invoices. Amdahl's law then caps each lever: halving a stage that is 20% of p95 latency buys at most 10% end-to-end.
+
+**Hypothetical sensitivity (illustrative numbers only).** Suppose 50,000 requests/day, a large model at ₹1.80/request and a small model at ₹0.30, with 65% of traffic routable to the small model and 8% of routed requests escalating back to the large one after a failed quality check. Saving per routed request is $1.50 - 0.08 \times 1.80 = ₹1.356$, i.e. about ₹44,070/day. If building and evaluating the router costs a hypothetical ₹9,00,000 all-in, break-even is $9{,}00{,}000 / 44{,}070 \approx 20.4$ days. Pure arithmetic says escalation could rise to $1.50/1.80 = 83\%$ before savings vanish, but quality binds far earlier: if escalation signals small-model failure, $s$ in the denominator is already degrading. On latency, if p95 is 9.0s (queue 1.2s, prefill 2.8s, decode 4.6s at ~150 tokens/s, tools 0.4s), trimming output from 700 to 450 tokens saves $250/150 \approx 1.7$s, whereas trimming 2,000 input tokens might save under 0.5s of prefill — so cap output first when users complain about speed, trim context first when finance complains about spend.
+
+Edge cases interviewers probe: "What if the customer is on a fixed-price contract, so savings accrue to you, not them?" — answer with shared-savings or tiered pricing, and note the incentive to over-trim. "Cache hit rate is 90% but cost barely moved?" — check whether the cached prefix is short relative to uncached retrieved context, and whether retries bypass the cache. "p50 is fine, p95 is terrible?" — look for queueing at peak concurrency, one slow tool, or a long-output slice; report latency by segment, not one percentile. "Self-host to cut cost?" — demand utilisation: an idle GPU at 15% utilisation is usually dearer per token than an API, and you inherit on-call.
+
+Decision rules: if cached prefix is under 30% of input tokens, restructure prompt order before negotiating prices. If output tokens exceed 40% of request cost, impose output caps and stop sequences before switching models. If a lever moves golden-set success by more than 1 percentage point downward, reject it regardless of saving, unless the customer explicitly buys the cheaper tier. If sustained utilisation would exceed ~60% for at least six months, model self-hosting; below that, stay on API. If p95 latency breaches the workflow's decision window (say 10s for a chat surface), fund decode-side fixes before prefill-side ones. Finally, re-baseline monthly: provider price cuts and model refreshes move every break-even above, so a routing table tuned in January can quietly become the expensive option by June if nobody re-runs the arithmetic.
+
+### Sources
+
+- OpenAI, prompt caching guide: https://platform.openai.com/docs/guides/prompt-caching
+- Kwon et al., PagedAttention / vLLM (arXiv:2305.04869): https://arxiv.org/abs/2305.04869
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

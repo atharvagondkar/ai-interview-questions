@@ -53,6 +53,29 @@ Leading: time-to-first-production-agent
 Governance: permissions, cost attribution, model routing
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+An internal AI platform is a tax-or-multiplier question. Every team can already call a model API; the platform earns its existence only if the paved road — identity, tool registry, evals, observability, guardrails, cost attribution — gets a safe agent into production faster than the do-it-yourself path, without quietly lowering the safety bar. The one metric should therefore count outcomes on the paved road, for example weekly successful task completions by platform-built agents serving real users, with success defined per use case and audited. Decompose it so gaming is visible:
+
+$$
+M = A_{\text{prod}} \times T_{\text{per agent}} \times s
+$$
+
+where $A_{\text{prod}}$ is agents with real traffic, $T$ tasks per agent, and $s$ the verified success rate. Registrations inflate $A$ without traffic; raw API calls inflate $T$ without success; self-reported success inflates $s$. Reporting the three factors beside $M$ makes each gaming strategy legible. Time-to-first-production-agent is the leading indicator, $M$ is the outcome, and policy-violation rate plus cost per successful task are guardrails that can veto a good-looking $M$.
+
+Strategy follows from where teams actually stall. Most do not stall on prompt cleverness; they stall on tool permissions, data access approvals, eval design, and “who is paged when the agent emails a customer wrongly?” So the platform's roadmap is a sequence of unblockings: scoped tool credentials, a registry with owners and risk tiers, eval templates per domain, trace replay, and a launch review that is fast for read-only agents and rigorous for money-moving ones. Opinionated defaults with escape hatches: a team may bring its own model or framework, but it may not bring its own unaudited permission model.
+
+**Hypothetical sensitivity example.** Hypothetically, 60 teams attempt agents in a quarter. Without the platform, 18 reach production, each completing 800 tasks weekly at $s=0.82$: $M=18\times800\times0.82=11{,}808$ successful tasks weekly. With paved roads, 34 reach production, tasks average 650 (smaller teams now included), $s=0.86$: $M=34\times650\times0.86\approx19{,}006$, up 61%. If platform overhead instead slows teams so only 22 launch and $s$ is unchanged, $M=22\times800\times0.82=14{,}432$ — still up, but the platform team should ask why launch conversion, not quality, is limiting. Break-even: at 650 tasks and $s=0.86$, the platform needs more than $11{,}808/(650\times0.86)\approx21.1$, i.e. 22 production agents, to beat the DIY baseline. Sensitivity: a 5-point success-rate gain on 34 agents is worth about $34\times650\times0.05=1{,}105$ weekly successes, comparable to adding two whole agents — evals and guardrails are growth levers, not compliance drag.
+
+Probes: “A flagship team refuses the platform.” Treat it as data: interview for the missing capability, offer migration help, and let them run if they meet the same audit/permission bar; mandating adoption before value is proven creates shadow agents. “Finance wants cost per team.” Attribute inference, tool and human-review cost per successful task, and show teams their own bill before finance does. “A platform agent causes an incident.” Blast radius is bounded by scoped grants and kill switches; the post-mortem must distinguish platform defect from team misuse, or trust collapses for both. “Why not just buy a vendor?” Buy commodity layers, build the permission/eval/audit layer that encodes your company's risk — that is the part no vendor can know.
+
+Decision rules: if time-to-first-production does not fall quarter over quarter, then the platform is a tax and its roadmap must be re-cut around the top stall. If $M$ grows while $s$ or policy-violation guardrails degrade, then freeze new high-risk launches until quality recovers. If a capability is used by fewer than three teams after two quarters, then deprecate it into an escape hatch. If a team needs an exception to permission scoping, then it needs a named risk owner and an expiry date, not a permanent waiver.
+
+### Sources
+
+- Model Context Protocol, open tool/context standard: https://modelcontextprotocol.io/
+- Backstage, internal developer platform: https://backstage.io/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

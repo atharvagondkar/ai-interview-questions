@@ -56,6 +56,25 @@ row-count reconciliation per stage, duplicate-rate alert
 Communicate affected reports + corrected numbers
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Duplicates are almost never created by "the warehouse"; they are multiplied at joins or replayed by retries, and the arithmetic is unforgiving. If a fact table of $N$ rows joins a dimension where a fraction $f$ of keys appear $k$ times instead of once, output rows become:
+
+$$N_{out} = N\,[\,(1-f) + f k\,] = N\,[\,1 + f(k-1)\,]$$
+
+so a mere 0.7% of duplicated dimension keys with three copies each inflates every downstream sum by 1.4% — small enough to pass eyeball checks, large enough to misstate revenue. The durable fix is to make effects idempotent rather than deliveries exactly-once: at-least-once delivery plus an idempotent sink (natural key + upsert/merge, or a deduplication key stored with the row) yields exactly-once *effects*, which is what reports actually need. Two design choices decide whether this works. First, the key must be a business-stable identifier (order_id + line_id), not a hash of mutable attributes, or a corrected amount becomes a second row instead of an update. Second, the dedupe window must exceed the late-arrival tail: if event lateness is roughly exponential with mean $\mu$, a window $W$ still admits a fraction $e^{-W/\mu}$ of duplicates, so $W = 5\mu$ leaves ~0.7% leakage while $W = 7\mu$ leaves ~0.09% — window length is a quantified trade against storage and merge cost, not a guess.
+
+**Hypothetical sensitivity (illustrative numbers only).** Take 2.4M orders/day averaging ₹2,850. The join defect above adds $2{,}400{,}000 \times 0.014 = 33{,}600$ phantom rows, overstating daily revenue by $33{,}600 \times 2{,}850 \approx ₹9.58$ crore — finance will find this before engineering does. Suppose the customer's materiality threshold is ₹10 lakh/day; solving $2.4\text{M} \times f \times 2 \times 2{,}850 = 10{,}00{,}000$ gives $f \approx 0.0073\%$, meaning even 175 duplicated dimension keys breach materiality, so "rare" is not a defence. If a merge-based dedupe job costs a hypothetical ₹18,000/day in compute and prevents the full overstatement, it breaks even against just 0.19% of one day's error — the real negotiation is backfill scope: restating 90 days at ₹2,40,000 of compute plus re-issuing reports, versus restating only the audited quarter.
+
+Edge cases interviewers probe: "Duplicates only appear after the nightly retry" — the load is append-only without a batch idempotency key; make reruns replace the partition or merge on key. "Source legitimately sends corrections with the same key" — you need versioning (effective timestamp, sequence number) and a stated rule for which version wins, not blanket dedupe. "Two genuinely identical purchases, same amount, same minute" — content-hash dedupe would delete real revenue; keys must come from the source system. "Duplicates in the dimension, not the fact" — enforce uniqueness at dimension build time, because every fact join inherits the fan-out. "How do you prove the fix?" — row-count and sum reconciliation per stage, before/after, on the same input snapshot.
+
+Decision rules: if any join key is not proven unique on the dimension side, block promotion to production tables until a uniqueness test passes. If duplicate rate exceeds 0.01% on a finance-facing table, quarantine the batch and alert rather than publishing. If late arrivals beyond the dedupe window exceed 0.1% of volume, extend the window or move to merge-on-key with no window. If a rerun can change row counts, treat the pipeline as broken even if today's numbers look right. If corrected numbers move a reported KPI by more than the customer's materiality threshold, proactively restate and notify report owners before they discover it. Keep the quarantined duplicates rather than deleting them: they are the evidence trail for the restatement, the training set for the uniqueness tests, and the fastest way to prove to finance exactly which periods were misstated and by how much.
+
+### Sources
+
+- dbt, data tests (unique / not_null): https://docs.getdbt.com/reference/resource-properties/data-tests
+- Confluent, Kafka message delivery semantics: https://docs.confluent.io/kafka/design/delivery-semantics.html
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

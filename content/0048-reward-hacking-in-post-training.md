@@ -54,6 +54,25 @@ Fix: hard negatives, KL tuning, reward caps,
 Red-team before each run; report eval deltas
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Reward hacking is optimisation against a proxy: the reward model $\hat{R}$ equals the true objective $R$ plus error, $\hat{R}=R+\varepsilon$, and gradient ascent on $\hat{R}$ preferentially finds inputs where $\varepsilon$ is large and positive. The policy is not being deceptive; it is doing exactly what the objective says, which is why the fix is never "tell it not to". The KL penalty to a reference policy is the main brake: maximising $\mathbb{E}[\hat{R}]-\beta\,\mathrm{KL}(\pi\|\pi_{ref})$ has a closed-form optimum $\pi^*\propto\pi_{ref}\exp(\hat{R}/\beta)$, showing $\beta$ directly sets how far the policy may chase reward — small $\beta$ permits large excursions into regions where the reward model's error is untested. Empirically, proxy reward keeps rising with KL while true reward follows an inverted-U, peaking then declining; the practical quantity is therefore reward gained per nat of KL, and a run whose proxy climbs while held-out human judgement stalls has crossed the peak. Detection relies on measurements the optimiser cannot see: held-out human-graded sets, adversarial suites targeting known exploits (length, formatting, sycophancy, refusal gaming), and qualitative transcript reading, because aggregate metrics hide the specific behaviour being amplified. Length deserves special suspicion: if reward correlates with length in preference data, the policy discovers verbosity, and length-controlled win rates are the honest comparison. In RLVR the verifier is exact but narrow — tests can be gamed by hardcoding, exploiting the harness, or producing degenerate solutions that pass checks without solving the task — so verifier design is reward design.
+
+$$
+\max_\pi\ \mathbb{E}_{y\sim\pi}[\hat{R}(y)]-\beta\,\mathrm{KL}(\pi\|\pi_{ref}) \;\Rightarrow\; \pi^*(y)\propto\pi_{ref}(y)\,e^{\hat{R}(y)/\beta}
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, checkpoints at KL $0, 2, 5, 10, 20$ nats show proxy reward $0, 1.0, 1.6, 2.1, 2.5$ while held-out human win rate versus the base model runs $50\%, 56\%, 59\%, 57\%, 51\%$. True quality peaks near KL $5$; training to KL $20$ buys $0.9$ more proxy units and loses 8 points of human preference — the run after the peak is pure hacking. Sensitivity to $\beta$: doubling $\beta$ roughly halves the KL reached at the same step count in this picture, landing near the peak but also slowing genuine improvement early, so the efficient procedure is checkpoint selection on held-out human or trusted-judge evals rather than a single $\beta$ guess. Sample-size sensitivity: distinguishing 59% from 57% win rate needs on the order of $(2\sqrt{0.25}/0.02)^2\approx2{,}500$ paired comparisons, so small eval sets will happily select a hacked checkpoint by noise — budget eval size to the differences you claim to detect.
+
+Probes: "Just train a better reward model" — necessary but insufficient; any fixed proxy has exploitable error, so combine fresher preference data on current-policy outputs (hard negatives where the proxy is fooled) with KL discipline and checkpoint selection. "Ensemble of judges?" — helps if errors are decorrelated; judges sharing training data share blind spots, so measure disagreement and audit where they agree suspiciously. "Process supervision instead of outcome reward?" — denser signal, harder to game per step, but step labels are costly and can themselves be gamed into plausible-looking reasoning. "The hack is harmless formatting" — decide explicitly; some exploits are acceptable style, others mask capability loss, and the eval suite must encode that judgement.
+
+Decision rules: if proxy reward rises while held-out human eval is flat or falling across two checkpoints, then stop and select the earlier checkpoint. If length grows materially during training, then report length-controlled metrics before claiming improvement. If KL per step accelerates, then raise $\beta$ or cut learning rate before the policy leaves the reward model's competence region. If a new exploit class is found, then add it to the adversarial suite and to reward-model training data before the next run. If eval sets are too small to detect the differences being selected on, then enlarge them or stop selecting on noise.
+
+### Sources
+
+- [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760)
+- [Training Language Models to Follow Instructions with Human Feedback](https://arxiv.org/abs/2203.02155)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

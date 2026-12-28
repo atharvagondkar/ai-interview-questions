@@ -4,6 +4,9 @@
 <title>vLLM serving design · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vllm-serving-design">vLLM serving design</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>vLLM serving design</span></nav><div class='page-meta'>AI Engineering · 1,697 words · ~8 min read</div><article><h1 id="vllm-serving-design">vLLM serving design</h1>
 <blockquote>Category: Inference / vLLM · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical: 8B bf16 weights 16GB on 80GB GPU → ~60GB for KV. At ~128KB/token (GQA) → ~470k tokens ≈ 57 concurrent 8k-context requests. Concurrency is a memory equation, not a hope.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Requests -&gt; [vLLM scheduler: continuous batching]
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Requests</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[vLLM scheduler: continuous batching]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[Prefill</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">decode; chunked prefill]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[PagedAttention: KV cache in blocks, near-zero</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">fragmentation; prefix sharing for system prompts]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Capacity: weights + KV/token x context x concurrency</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">max concurrent sequences from HBM budget</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Tuning: max_num_seqs, speculative decoding,</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">AWQ/FP8 quantisation (quality eval each)</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">Ops: autoscale on queue + TTFT; canary; drain failures</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Requests -&gt; [vLLM scheduler: continuous batching]
         |
         v
 [Prefill -&gt; decode; chunked prefill]
@@ -192,7 +230,18 @@ Capacity: weights + KV/token x context x concurrency
   -&gt; max concurrent sequences from HBM budget
 Tuning: max_num_seqs, speculative decoding,
   AWQ/FP8 quantisation (quality eval each)
-Ops: autoscale on queue + TTFT; canary; drain failures</code></pre>
+Ops: autoscale on queue + TTFT; canary; drain failures</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>PagedAttention's insight is to manage KV cache like virtual memory: split each sequence's cache into fixed-size blocks (commonly 16 tokens), allocate physical blocks on demand from a pool, and keep a per-sequence block table mapping logical to physical blocks. Contiguous allocation wastes memory two ways — internal fragmentation from reserving max length up front, and external fragmentation from variable-sized holes — and the vLLM paper reports only 20–40% of KV memory actually holding tokens under prior systems. With paging, waste is bounded by one partially-filled block per sequence: at most 15 tokens per sequence, so utilisation rises above ~96% for typical lengths. Capacity planning then becomes arithmetic. KV bytes per token:</p>
+<p><span class="math-display">\[2\ (\text{K and V}) \times L_{\text{layers}} \times n_{\text{kv heads}} \times d_{\text{head}} \times \text{bytes}\]</span> For a hypothetical 8B-class model with 32 layers, 8 KV heads (GQA), head dim 128, FP16: \(2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\) bytes \(\approx\) 128 KB/token. On an 80 GB GPU with 16 GB weights and ~4 GB runtime/activations, the KV pool is ~60 GB, holding \(60\ \text{GB} / 128\ \text{KB} \approx 480{,}000\) tokens. Max concurrency is then pool tokens divided by mean sequence length in flight — and this, not compute, is usually the binding constraint, which is the sentence the interviewer is listening for. Prefix caching hashes each full block's tokens (chained with prior blocks) so sequences sharing a system prompt or document prefix share physical blocks copy-on-write; the saving is prefill compute and pool space proportional to shared prefix length. When the pool fills, the scheduler preempts: either recompute (discard blocks, re-prefill later — cheap when prompts are short) or swap to CPU memory (cheap when sequences are long and PCIe bandwidth suffices); choose by comparing re-prefill FLOPs against swap bytes.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> Using the numbers above: mean in-flight length 2,000 tokens gives concurrency \(\approx 480{,}000/2{,}000 = 240\) sequences; if a product change doubles mean context to 4,000 (longer RAG stuffing), concurrency halves to 120 and throughput roughly halves at fixed step time — context length is a capacity decision, not just a quality one. FP8 KV cache halves bytes/token to 64 KB, doubling pool tokens to ~960k and concurrency back to 240, at a small quality risk that must be eval'd per task. Prefix caching sensitivity: if every request shares a 1,000-token system prompt and mean total length is 2,000, caching saves half the prefill tokens; but if the shared prefix is 200 tokens of a 4,000-token prompt, saving is 5% — measure prefix hit rate before tuning around it. Crossover for speculative decoding: it wins when batch size is small (bandwidth-bound, spare compute to verify drafts) and loses its edge as concurrency saturates compute; enable it for latency-tier deployments, disable or shrink draft length for throughput-tier. Quantised weights (AWQ/FP8) free HBM for KV pool — halving 16 GB weights to 8 GB adds ~60k pool tokens (~12% concurrency) — sometimes worth more than the speed gain itself.</p>
+<p><strong>Edge cases and probes.</strong> "Set max_num_seqs to 1024" — meaningless if KV pool supports 240; the scheduler will queue or preempt, and preemption thrash (repeated recompute of the same sequences) can collapse goodput, so cap sequences near the memory-derived number and shed load at the gateway instead. Long-tail contexts: one 100k-token request consumes the pool of fifty 2k requests; per-tenant context caps and separate pools/queues for long-context traffic prevent starvation. Prefix cache is a side channel: timing differences reveal whether a prefix was cached, a real concern in multi-tenant settings — mitigate with per-tenant cache namespacing if threat model demands. Chunked prefill tuning trades TTFT against inter-token latency; state which SLO you are optimising. Autoscaling signals: queue depth and TTFT, not GPU utilisation, which sits near 100% in any healthy continuous-batching system and tells you nothing. Model rollout: drain sequences (stop admitting, let in-flight finish) rather than killing, since KV state is not portable across model versions.</p>
+<p><strong>Decision rules.</strong> Size deployments from the KV equation: pool tokens \(\geq\) target concurrency \(\times\) p95 in-flight length, with 20% headroom for fragmentation and bursts. Enable prefix caching when measured shared-prefix fraction exceeds ~15% of prompt tokens; namespace it per tenant if cross-tenant timing leakage matters. Adopt FP8 KV or weight quantisation only after task evals show no slice regressing beyond a pre-set delta (e.g. 0.5 points), and bank the freed memory as concurrency. Set max_num_batched_tokens to bound decode stall (smaller for latency tier, larger for throughput tier) and max_num_seqs near the memory bound. Alert on preemption rate above ~1% of sequences and on queue-wait p95, not on GPU utilisation.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: https://arxiv.org/abs/2309.06180</li>
+<li>vLLM documentation, Performance and Tuning: https://docs.vllm.ai/en/v0.4.2/models/performance.html</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -232,7 +281,7 @@ Ops: autoscale on queue + TTFT; canary; drain failures</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is KV-cache memory is the concurrency limit. I would start by pagedAttention: KV cache in blocks, near-zero fragmentation, sharing for common prefixes (system prompts). I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0053-batching-100-inputs-on-one-gpu.html'>&larr; Batching 100 inputs on one GPU</a><a class='next' href='0055-mcp-tool-server-design.html'>MCP tool server design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

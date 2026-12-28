@@ -53,6 +53,25 @@ Start with 2 sources covering ~80% of questions
 eval retrieval per source; failure slices set cleanup order
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Ingestion quality multiplies, it does not average. If extraction, normalisation, deduplication, and permission-tagging each preserve a fraction of records correctly, the usable fraction of the corpus is their product:
+
+$$Y = y_{extract} \times y_{normalise} \times y_{dedupe} \times y_{acl}$$
+
+Four stages at a respectable 95% each yield $0.95^4 \approx 81\%$ usable data, and retrieval recall can never exceed that ceiling no matter how good the embedding model is — which is why ingestion deserves the same eval rigour as generation. Each source type fails in its own dialect: PDFs lose table structure and reading order, spreadsheets hide meaning in merged cells, colour, and the second tab nobody mentions, legacy databases encode business rules in status codes and nulls, and email duplicates the same thread with diverging attachments. The architecture that survives this is boring on purpose: land raw bytes immutably with provenance (source, owner, timestamp, ACL) before any parsing, parse into a common chunk schema that carries that provenance through, quarantine failures with reasons instead of dropping them, and sync incrementally with deletion propagation — a deleted or re-permissioned document that remains retrievable is a security incident, not a data-quality footnote. Entity resolution across sources (is this spreadsheet row the same customer as that DB record?) should be precision-first: a false merge leaks one customer's data into another's answer, while a false split merely duplicates a chunk.
+
+**Hypothetical sensitivity (illustrative numbers only).** Suppose 180,000 PDFs totalling 900,000 pages, where premium OCR costs a hypothetical ₹2.10/page more than the basic extractor — ₹18.9 lakh extra — but lifts extraction yield from 88% to 96%. With downstream yields of 0.96, 0.98, and 0.99, overall usable corpus rises from $0.88 \times 0.932 \approx 82.0\%$ to $0.96 \times 0.932 \approx 89.5\%$, recovering ~13,500 documents. If each recovered document avoids a manual fix costing ₹450 in analyst time, value is ~₹60.8 lakh against ₹18.9 lakh cost. Break-even: the premium pays if it recovers at least $18{,}90{,}000/450 = 4{,}200$ documents, i.e. a yield lift of only ~2.5 points instead of 8 — so even a pessimistic OCR improvement clears the bar, whereas spending the same money on a better embedding model cannot raise recall above the 82% ceiling at all. Sensitivity flips for born-digital PDFs, where basic extraction already yields 98% and the premium buys almost nothing; route by document type, not by blanket policy.
+
+Edge cases interviewers probe: "Spreadsheets are the real system of record" — version chaos means you need file-level lineage and a named owner per workbook, or answers cite last quarter's numbers. "Email contains the approvals" — thread reconstruction and attachment-to-message binding matter more than OCR quality. "Permissions differ per folder and change monthly" — capture ACLs at chunk level and re-sync them on the same cadence as content; test with a revoked-access account. "Legacy DB has no change feed" — snapshot diffing on hashes works, but budget for full-table scans and negotiate a read replica. "Customer wants everything ingested before launch" — show the yield product and question-coverage curve; two sources answering 80% of questions beat five sources at 60% yield each.
+
+Decision rules: if a source's end-to-end yield is under 85%, fix extraction before tuning retrieval on top of it. If deletion or ACL changes cannot propagate within the customer's security window (say 24 hours), do not ingest that source into a shared index. If quarantine exceeds 5% of a source's records, pause and fix the parser rather than letting silent gaps bias answers. If a source answers under 5% of sampled questions but costs over 20% of ingestion effort, defer it past launch. If provenance cannot be attached to every chunk, the chunk does not enter the index — un-citable content is a liability in an enterprise answer.
+
+### Sources
+
+- Unstructured, documentation: https://docs.unstructured.io/
+- Apache Tika, project documentation: https://tika.apache.org/
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

@@ -4,6 +4,9 @@
 <title>Top-k / top-p decoding in NumPy · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="top-k-top-p-decoding-in-numpy">Top-k / top-p decoding in NumPy</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Top-k / top-p decoding in NumPy</span></nav><div class='page-meta'>AI Engineering · 1,613 words · ~8 min read</div><article><h1 id="top-k-top-p-decoding-in-numpy">Top-k / top-p decoding in NumPy</h1>
 <blockquote>Category: Coding / sampling · Difficulty: medium · Company: Mistral AI · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Logits -&gt; divide by temperature -&gt; softmax (max-subtracted)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">Logits</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">divide by temperature</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">softmax (max-subtracted)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Greedy: Top-k: keep k Top-p: sort desc,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">argmax highest, cumulative prob,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">renormalise keep smallest set</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cum &gt;= p, renormalise</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Sample (seeded RNG in tests)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Tests: sums to 1; greedy = top-k k=1; tiny p ~ greedy</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Logits -&gt; divide by temperature -&gt; softmax (max-subtracted)
    |              |                       |
    v              v                       v
 Greedy:       Top-k: keep k          Top-p: sort desc,
@@ -189,7 +221,19 @@ argmax        highest,               cumulative prob,
                         |
                         v
                      Sample (seeded RNG in tests)
-Tests: sums to 1; greedy = top-k k=1; tiny p ~ greedy</code></pre>
+Tests: sums to 1; greedy = top-k k=1; tiny p ~ greedy</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>All three decoders are operations on one distribution. Temperature rescales logits before softmax, \(p_i(T)\propto e^{z_i/T}\); the odds between two tokens become \((p_i/p_j)^{1/T}\), so halving \(T\) squares every odds ratio — a token at 0.6 versus 0.3 (odds 2) becomes odds 4, roughly 0.8 versus 0.2 after renormalisation over just those two. As \(T\to0\) this tends to greedy argmax; as \(T\to\infty\) it tends to uniform over the vocabulary, including garbage, which is why temperature alone is a blunt instrument. Top-\(k\) truncates by rank: keep the \(k\) largest probabilities and renormalise, \(p'_i=p_i/\sum_{j\in S}p_j\) for \(i\in S\). Its flaw is rank-blindness to shape — when the model is certain (top token 0.99), top-50 still admits 49 tokens sharing 1% that renormalisation inflates; when the model is genuinely uncertain across 200 tokens, top-50 amputates real options. Top-\(p\) truncates by mass instead: sort descending, keep the smallest set whose cumulative probability reaches \(p\), always including the token that crosses the threshold. The nucleus size adapts to entropy — one token when confident, many when not — which is the entire argument for nucleus sampling, and the implementation detail candidates fumble is the shift: keep token \(i\) if cumulative probability before it is below \(p\), equivalently remove tokens where \(\text{cumsum}-p_i\ge p\). Getting this off by one either drops the crossing token (nucleus mass below \(p\)) or admits an extra tail token every step.</p>
+<div class="math-display">\[p'_i=\frac{p_i}{\sum_{j\in S}p_j}\ \text{for } i\in S, \qquad S=\text{smallest set with } \sum_{j\in S}p_j\ge p\]</div>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, sorted probabilities \([0.50,0.25,0.12,0.06,0.04,0.03]\) and \(p=0.9\). Cumulative sums run \(0.50,0.75,0.87,0.93\), so the nucleus is the first four tokens, mass \(0.93\), renormalised to \([0.538,0.269,0.129,0.065]\). Dropping \(p\) to \(0.85\) shrinks the nucleus to three tokens (cumulative \(0.87\)) and the top token rises to \(0.50/0.87\approx0.575\). Now apply temperature \(T=0.7\) first: odds sharpen, probabilities become roughly proportional to \(p_i^{1/0.7}\), giving approximately \([0.61,0.23,0.09,0.04,\ldots]\), and the \(p=0.9\) nucleus shrinks to three tokens — temperature and top-\(p\) interact multiplicatively, so tuning both at once confounds experiments. The crossover to name: when top-1 probability already exceeds \(p\), nucleus sampling is exactly greedy regardless of temperature above zero, so for factual extraction tasks the honest setting is greedy, not a low temperature pretending to be deterministic.</p>
+<p>Edge cases: \(p=1\) must keep everything (floating-point cumulative sums may end at \(0.9999999\), so compare with tolerance); \(p\) tiny or \(k=1\) must equal greedy; ties at the \(k\)-th position need a deterministic tie-break, usually lower token id, or tests flake across sort implementations; \(-\infty\) logits (masked tokens) must stay excluded after temperature division, and all-\(-\infty\) input should raise rather than return NaNs from softmax. Numerically, subtract the max logit before exponentiating. Sampling itself: draw \(u\sim\mathrm{Uniform}(0,1)\) and walk the cumulative distribution, or use the Gumbel-max trick, \(\arg\max_i(\log p'_i+g_i)\) with \(g_i\) Gumbel noise — elegant, and a good probe answer for how batched sampling avoids explicit CDF search. Seeding: pass an explicit RNG so unit tests assert exact sequences, and test distribution properties (sums to one, support size) separately from sampled outcomes.</p>
+<p>Decision rules: if the task has one correct answer, then use greedy and say why sampling only adds variance. If nucleus size is routinely one, then your \(p\) or temperature is doing nothing — retune or admit it is greedy. If you combine temperature with top-\(p\), then fix one and sweep the other. If tests are flaky, then seed the RNG and assert on distributions, not draws. If logits contain \(-\infty\) or NaN, then validate before softmax, because silent NaNs sample token zero forever.</p>
+<p>Implementation-wise, prefer argpartition over a full sort for top-\(k\) when the vocabulary is large, since selecting \(k\) of 128k logits is cheaper than sorting all of them every token; top-\(p\) genuinely needs sorted order, but only until cumulative mass crosses \(p\), which partial selection plus a small sort can exploit.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1904.09751">The Curious Case of Neural Text Degeneration</a></li>
+<li><a href="https://huggingface.co/docs/transformers/v4.26.1/en/main_classes/text_generation">Hugging Face Transformers generation documentation</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -229,7 +273,7 @@ Tests: sums to 1; greedy = top-k k=1; tiny p ~ greedy</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is correct nucleus truncation and renormalisation. I would start by greedy = argmax; temperature divides logits before softmax; top-k keeps k highest, renormalise. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0040-llm-as-binary-classifier-via-log-probs.html'>&larr; LLM as binary classifier via log-probs</a><a class='next' href='0042-batched-multi-head-attention-with-causal-mask.html'>Batched multi-head attention with causal mask &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

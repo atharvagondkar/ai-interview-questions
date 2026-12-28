@@ -53,6 +53,29 @@ Creator prompt + style/tempo/length
               Guardrail: rights complaints / takedowns
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A background track is not bought because it is beautiful in isolation; it is bought because it clears a clearance, loudness, loop-point and deadline test inside somebody else's video, game level or advertisement. That distinction drives the unit economics. Let $g$ be generations per exported track, $c_g$ the inference cost per generation, $m$ exported minutes, $p$ price per exported minute, and $r$ the expected rights-review and support cost allocated to that export. Contribution per export is not $p \times m$ but
+
+$$
+\pi_{\text{export}} = p m - g c_g - r - c_{\text{storage/delivery}}
+$$
+
+so the product variable that matters is generations-to-export, the inverse of a quality yield. If creators need twelve attempts to find a usable 30-second loop, a cheap model can still be an expensive product, and a nominally dearer model that halves $g$ may raise margin while also shortening time-to-publish. Regeneration rate therefore needs decomposition: regenerating the intro because the downbeat lands late is a controllability failure, regenerating everything because the genre is wrong is a prompt-understanding failure, and regenerating after export is often a client-revision event you can charge for. Lumping them hides which lever — conditioning, section editing, stem separation or a better sampler — actually moves $\pi$.
+
+Pricing per generation taxes exploration and teaches users to accept mediocre first outputs; pricing only per export invites unlimited GPU burn by the least decisive users. The usual resolution is a bundle: included generations tied to a plan, export/licence as the metered event, and a soft fair-use ceiling where marginal generations become credits. Licence scope must be a product field, not PDF prose: territory, term, media, exclusivity, resale of stems, and whether the buyer may register the track with a content-ID system. If two customers can both claim exclusive ownership of near-identical outputs, you have sold a dispute.
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, 4,000 paying creators each export 9 tracks monthly at ₹140 per track: revenue is $4{,}000 \times 9 \times 140 = ₹50.4$ lakh. Assume $g=14$, $c_g=₹3.2$, so inference per export is ₹44.8, plus ₹12 rights/support allocation; contribution before fixed costs is $36{,}000 \times (140-56.8)=₹29.95$ lakh. If a section-edit tool cuts $g$ from 14 to 8, inference falls to ₹25.6 and contribution rises by $36{,}000 \times 19.2 = ₹6.91$ lakh monthly, with no price increase. Break-even on a ₹18 lakh monthly fixed team-and-infra bill needs $18{,}00{,}000/83.2 \approx 21{,}635$ exports at the old yield, versus about 17,100 after the edit tool. Conversely, if a rights incident forces manual review costing ₹90 on even 20% of exports, average $r$ jumps by ₹18 and wipes out most of that gain — which is why provenance automation is margin, not compliance theatre.
+
+Edge cases interviewers probe: “A user prompts ‘in the style of’ a living artist.” Answer with a tiered policy — block named-artist imitation for commercial export, allow generic descriptors (tempo, instrumentation, era), log the transformation, and offer a licensed-artist programme only with consent and revenue share. “The output accidentally resembles a famous riff.” You need similarity screening against a reference corpus, a quarantine state before commercial licence issuance, human review for high-similarity exports, and a takedown/indemnity ladder that distinguishes background use from a chart single. “Why not consumers first?” Because novelty songs have high generation, low export and near-zero licence value; they are a later viral surface subsidised by creator margin, not the wedge. “What if quality is only 80% of a stock library?” For background use under voiceover, controllability and rights certainty can beat fidelity; for a hero brand anthem, they cannot, so segment by placement prominence.
+
+Decision rules: if median $g>10$ for paying creators after onboarding, then invest in editing/conditioning before buying acquisition. If export conversion is high but repeat export within 30 days is below, say, 35%, then the library is a one-off novelty and pricing/retention, not model quality, is the constraint. If rights complaints exceed 1 per 5,000 commercial exports or any verified artist-imitation export ships, then pause that style category until screening is retrained. If a segment's contribution $\pi_{\text{export}}<0$ at fair-use ceilings, then reprice that segment rather than raising prices for disciplined creators.
+
+### Sources
+
+- MusicGen / Simple and Controllable Music Generation: https://arxiv.org/abs/2306.05284
+- C2PA content provenance standard: https://c2pa.org/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

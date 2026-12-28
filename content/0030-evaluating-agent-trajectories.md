@@ -52,6 +52,29 @@ Task -> step 1 -> step 2 -> ... -> step 12 -> outcome
    Online: steps/success, cost/success, interventions
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Final-answer evaluation cannot distinguish a reliable agent from a lucky one, and luck does not survive distribution shift. A twelve-step trajectory contains separable failure surfaces — planning, tool selection, argument construction, retrieval quality, execution handling and stopping — each with different owners and fixes. If the agent searched the wrong database, recovered, and still answered correctly, outcome scoring records success while cost, latency and fragility all worsened. Trajectory evaluation assigns credit per step so the roadmap is driven by counted failure classes rather than memorable anecdotes. It also catches policy breaches that happen to end well, such as reading data the user never authorised, which outcome-only scoring would reward.
+
+Compounding explains why step quality dominates long-horizon reliability. If each step succeeds independently with probability $p$, end-to-end success over $n$ steps is
+
+$$P_{\text{task}} = p^n$$
+
+so at $p=0.95$ and $n=12$, success is $0.95^{12}\approx0.54$; at $p=0.98$, it rises to $0.98^{12}\approx0.78$. Small per-step improvements are therefore worth more than heroic final-answer prompting, and reducing unnecessary steps is a reliability feature, not merely a cost saving. Real steps are not independent — an early retrieval error poisons later reasoning — which makes first-divergence analysis valuable: find the earliest step where the trajectory left a viable path, because downstream steps often look wrong only by inheritance.
+
+Hypothetical sensitivity example: $1{,}000$ production trajectories weekly, $62\%$ task success, average $14$ steps and $\$0.42$ cost per trajectory, so cost per success is $0.42/0.62\approx\$0.68$. Failure taxonomy from graded traces: $38\%$ of failures are argument errors, $27\%$ retrieval misses, $20\%$ loops or redundant calls, $15\%$ stopping errors. Fixing argument validation to halve that class lifts success by $0.38 \times 0.38 \times 0.5 \approx 7.2$ percentage points to about $69\%$, cutting cost per success to $0.42/0.69\approx\$0.61$ even before step reduction. Break-even for an expensive model upgrade costing $30\%$ more per trajectory ($\$0.546$) is success above $0.546/0.68\approx80\%$ merely to hold cost per success flat — a high bar that targeted tool-schema fixes often clear more cheaply. Sensitivity: if loop removal cuts average steps from $14$ to $11$, serving cost falls roughly $21\%$ to $\$0.33$, and cost per success at unchanged $62\%$ drops to about $\$0.53$, showing why trajectory efficiency is a margin lever.
+
+Edge cases interviewers probe: model-graded trajectory rubrics need calibration against human graders and deterministic checks for tool names, schemas and policy rules, because a judge model may reward fluent but unauthorised paths. Replay with mutated steps — corrupting one tool result — tests recovery rather than memorised happy paths. Privacy and retention of traces matter, since trajectories contain user data and tool outputs; sampling, redaction and access control are part of eval design. After any model or prompt change, trajectory drift alerts on steps per success and intervention rate catch regressions that weekly outcome sampling would miss.
+
+Decision rules: if a failure class exceeds a quarter of graded failures, then it owns the next roadmap slot; if steps per success rises while success is flat, then treat it as a regression, not noise; if a trajectory breaches policy, then it fails regardless of final answer. Promote changes only when outcome, step efficiency and policy compliance move acceptably together on the same trace set.
+
+Trace sampling strategy determines whether evaluation sees reality: uniform random sampling over-represents easy, frequent tasks, so stratify by task type, stakes and outcome, and always retain traces involving policy checks, human intervention or unusually long trajectories. Retention limits and redaction must be designed with legal and security partners early, because the traces most valuable for debugging are exactly those containing sensitive tool outputs. An eval programme that cannot legally keep its evidence will quietly degrade into anecdote review.
+
+### Sources
+
+- ReAct paper: https://arxiv.org/abs/2210.03629
+- Reflexion paper: https://arxiv.org/abs/2303.11366
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

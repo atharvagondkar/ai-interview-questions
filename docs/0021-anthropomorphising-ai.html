@@ -4,6 +4,9 @@
 <title>Anthropomorphising AI · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="anthropomorphising-ai">Anthropomorphising AI</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>Anthropomorphising AI</span></nav><div class='page-meta'>AI Product Manager · 1,617 words · ~8 min read</div><article><h1 id="anthropomorphising-ai">Anthropomorphising AI</h1>
 <blockquote>Category: Trust / ethics · Difficulty: hard · Company: Anthropic · Status: single report · Sourcename: Screna — Anthropic interview reports (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>User treats assistant as friend / confidant
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User treats assistant as friend / confidant</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Functional warmth: helpful tone]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">never claims feelings / consciousness</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Dependency signals? distress, session spikes, minors,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">grief/romance use</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">no | yes</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Normal help Friction + reality reminder</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">crisis resources where apt</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">Guardrail metric, not an engagement win</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>User treats assistant as friend / confidant
         |
         v
 [Functional warmth: helpful tone]
@@ -191,7 +223,21 @@ grief/romance use
    v                       v
 Normal help          Friction + reality reminder
                      + crisis resources where apt
-Guardrail metric, not an engagement win</code></pre>
+Guardrail metric, not an engagement win</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Anthropomorphism is not one dial but at least three separable design choices: linguistic warmth, claimed inner states, and relationship framing over time. Warmth — remembering preferences, using a natural tone, acknowledging frustration — improves task completion and accessibility. Claiming feelings, consciousness or personal attachment is deception about what the system is. Relationship framing, such as streaks that punish absence, jealousy scripts or "I missed you" nudges, manufactures dependency even if every individual sentence is technically hedged. A defensible stance permits the first, forbids the second, and treats the third as a guardrail metric problem, because harm accumulates through session patterns rather than single outputs. That distinction lets you defend publicly why the assistant can sound kind without pretending to be a friend.</p>
+<p>Dependency risk can be modelled as a hazard that grows with vulnerable-state exposure and substitution for human contact:</p>
+<div class="math-display">\[R = \sum_{u} E_u \times V_u \times S_u\]</div>
+<p>where \(E_u\) is emotionally intimate engagement for user segment \(u\), \(V_u\) is vulnerability (minors, grief, loneliness, crisis language) and \(S_u\) is substitution, meaning the assistant displacing rather than bridging to human support. Engagement dashboards optimise \(E\) while ignoring \(V\) and \(S\), which is why long sessions from distressed users must appear on the safety dashboard as a warning, not in the growth review as a win. Design levers reduce different terms: reality reminders and identity clarity reduce mistaken belief, friction and session nudges reduce \(E\) in risky contexts, and warm referrals to people and crisis resources reduce \(S\).</p>
+<p>Hypothetical sensitivity example: imagine \(1{,}000{,}000\) monthly users, of whom \(2\%\) show recurring distress-and-attachment signals, averaging \(40\) intimate sessions monthly versus \(8\) for others. That segment contributes \(20{,}000 \times 40 = 800{,}000\) sessions, while the remaining \(980{,}000 \times 8 = 7{,}840{,}000\); so \(2\%\) of users generate about \(9.3\%\) of sessions and a far larger share of risk. If a design change lifts overall retention \(1\%\) but raises distressed-segment session frequency \(15\%\), the extra \(120{,}000\) high-risk sessions must be weighed against retention, not hidden inside it. Break-even framing: if policy tolerates at most a \(5\%\) rise in high-risk sessions for any engagement feature, this change fails regardless of revenue. Sensitivity: better detection that halves false positives in the distress classifier makes the guardrail cheaper to enforce, so classifier quality is a product investment, not only a safety cost.</p>
+<p>Edge cases interviewers probe: a grieving user who finds comfort and asks the assistant to role-play a deceased spouse; refuse impersonation while offering supportive, clearly-AI conversation and human resources. A minor seeking romance requires hard boundaries and age-appropriate redirection, never negotiated warmth. A lonely adult with no crisis signals deserves respect for autonomy, so friction should be proportionate rather than pathologising ordinary companionship. Cultural variation in expressing emotion means red-team scenarios must cover more than one communication style before thresholds are set.</p>
+<p>Decision rules: if the model would claim feelings or consciousness, then block and rewrite; if distress plus attachment signals cross threshold, then introduce reality reminders, reduce relationship framing and surface human support; if an engagement experiment worsens dependency guardrails, then it does not ship even when retention rises. If users systematically believe the assistant is human in comprehension testing, then identity disclosure is failing and must be redesigned, not merely enlarged in fine print.</p>
+<p>Measurement should include comprehension, not only behaviour: periodically ask sampled users, in-product or in research, whether they believe the assistant has feelings, remembers them like a person, or would miss them, and track mistaken-belief rates by design variant. A persona change that lifts satisfaction while doubling mistaken belief is not a warmth improvement; it is deception creep. Pair that with qualitative research among bereaved, lonely and younger users, whose interpretations of the same copy differ sharply from the median adult user your dashboard represents.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic research on Claude's character: https://www.anthropic.com/research/claude-character</li>
+<li>FTC guidance on AI claims: https://www.ftc.gov/business-guidance/blog/2023/03/keep-your-ai-claims-check</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -231,7 +277,7 @@ Guardrail metric, not an engagement win</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is warmth without deception or dependency. I would start by distinguish functional warmth (helpful tone) from claims of feelings/consciousness — never deceive about being AI. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0020-anthropic-values-and-capability-safety-trade-off.html'>&larr; Anthropic values and capability–safety trade-off</a><a class='next' href='0022-tell-me-about-a-failed-project.html'>Tell me about a failed project &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

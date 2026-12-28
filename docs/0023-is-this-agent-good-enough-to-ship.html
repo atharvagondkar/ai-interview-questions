@@ -4,6 +4,9 @@
 <title>Is this agent good enough to ship? · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="is-this-agent-good-enough-to-ship">Is this agent good enough to ship?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>Is this agent good enough to ship?</span></nav><div class='page-meta'>AI Product Manager · 1,655 words · ~8 min read</div><article><h1 id="is-this-agent-good-enough-to-ship">Is this agent good enough to ship?</h1>
 <blockquote>Category: Agents / launch · Difficulty: very hard · Company: Scale AI · Status: single report · Sourcename: InterviewBee — agentic AI PM reported questions</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>95% internal score -&gt; slice by intent x stakes x language
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">95% internal score</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">slice by intent x stakes x language</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">x customer tier (find the failing 5%)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Test validity: real distribution? leakage? adversarial?</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">Shadow mode</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">draft-only, human sends</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">auto only for low-stakes intents</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Daily failure review; kill switch ready</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Say no if: policy violations, wrong refunds, CSAT breach</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>95% internal score -&gt; slice by intent x stakes x language
         |              x customer tier (find the failing 5%)
         v
 Test validity: real distribution? leakage? adversarial?
@@ -190,7 +222,21 @@ Shadow mode -&gt; draft-only, human sends
         |
         v
 Daily failure review; kill switch ready
-Say no if: policy violations, wrong refunds, CSAT breach</code></pre>
+Say no if: policy violations, wrong refunds, CSAT breach</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A headline \(95\%\) is meaningless until you know the denominator, the grading rubric and the cost asymmetry inside the failing \(5\%\). Support errors are not exchangeable: a slightly terse password-reset answer and an incorrect refund promise differ by orders of magnitude in money, policy exposure and customer trust. So the first derivation is expected loss per ticket, decomposed by intent slice, rather than accuracy averaged over intents. The second is test-set validity: if internal cases were written by the same team that wrote prompts, graded by a model tuned to agree, or leaked into training examples, the \(95\%\) estimates familiarity, not production performance. Real ticket distribution, adversarial policy probes and human grading with inter-rater agreement are what convert a demo number into a launch argument.</p>
+<p>Expected loss per autonomous ticket is</p>
+<div class="math-display">\[L = \sum_i w_i \left[(1-a_i) c_i\right] + c_{\text{serve}}\]</div>
+<p>where \(w_i\) is share of intent \(i\), \(a_i\) is accuracy on that intent and \(c_i\) is cost of an error there, including refunds, escalations, churn and compliance review. Launch is justified slice by slice when \(L\) beats the human or draft-only baseline for that slice, not when the blended average looks impressive. This also dictates sequencing: password resets and order status may automate early, while refunds, account closure and vulnerability disclosures stay draft-only until their slice-level loss clears a stricter bar.</p>
+<p>Hypothetical sensitivity example: \(100{,}000\) tickets monthly; \(80\%\) are low-stakes with \(98\%\) accuracy and $$2\(error cost,\)15\%$ are billing with $90\%$ accuracy and $$25\(error cost,\)5\%$ are refunds/complaints with $78\%$ accuracy and $$120$ error cost. Blended accuracy is $0.8(98)+0.15(90)+0.05(78)=78.4+13.5+3.9=95.8\%$, matching the headline. Expected monthly error cost is $80{,}000(0.02)(2)+15{,}000(0.10)(25)+5{,}000(0.22)(120)=3{,}200+37{,}500+132{,}000=$172{,}700$, dominated by the smallest slice. If human handling costs $$6$ per ticket, full automation saves $$600{,}000$ gross but the refund slice alone burns $$132{,}000$; automating only low-stakes saves $80{,}000 \times 6 - 3{,}200 = $476{,}800$ with minimal risk. Break-even refund accuracy for automation versus $$6\(human cost is\)1-a &lt; 6/120\(, i.e.\)a&gt;95\%$ on that slice — far from $78\%$. Sensitivity: halving refund error cost to $$60\(still requires\)a&gt;90\%$, so sequencing, not optimism, is the answer.</p>
+<p>Edge cases interviewers probe: prompt injection inside a customer ticket instructing the agent to issue credit; tool permissions and approval limits must make that structurally impossible, not merely unlikely. A customer in distress or a legal threat needs immediate human routing regardless of intent confidence. Model-graded evals need calibration against human labels per slice, because a judge sharing the agent's blind spots certifies its own errors. Asked what makes you say no next week, answer with pre-committed thresholds: policy-violation rate, wrong-refund rate, CSAT floor and escalation latency.</p>
+<p>Decision rules: if a slice's expected loss exceeds human handling, then it stays draft-only; if grading is not human-calibrated, then the \(95\%\) cannot support launch; if shadow-mode disagreement with human agents concentrates in one intent, then that intent is excluded from autonomy. Expand autonomy only when a slice clears its bar on live traffic for a sustained window, with a kill switch rehearsed before it is needed.</p>
+<p>Shadow mode deserves emphasis because it resolves the argument between the test set and production without exposing customers: run the agent on live tickets, compare its proposed actions with human resolutions, and grade disagreements by slice for at least one full weekly cycle including weekends and peak campaigns. Disagreement is not automatically agent error — humans are inconsistent too — so adjudicate a sample to estimate who was right. That adjudicated disagreement rate, by intent, is the launch evidence a sceptical executive should actually be shown.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>MT-Bench and LLM-as-judge paper: https://arxiv.org/abs/2307.03172</li>
+<li>OWASP Top 10 for LLM Applications: https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -230,7 +276,7 @@ Say no if: policy violations, wrong refunds, CSAT breach</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is 95% average hides the 5% that refunds wrongly. I would start by slice the 95%: by intent, stakes, language, customer tier; the failing 5% may concentrate in refunds/complaints — the expensive tail. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0022-tell-me-about-a-failed-project.html'>&larr; Tell me about a failed project</a><a class='next' href='0024-when-would-you-not-use-ai.html'>When would you NOT use AI? &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

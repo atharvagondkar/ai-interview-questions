@@ -56,6 +56,29 @@ summary surface  rival assistant may take
                  the whole session anyway
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+When an AI summary lifts satisfaction but cuts page views, the conflict is usually between a proxy metric and the asset the proxy was meant to represent. Page views monetise attention in the short run, but the durable asset is a user who returns, trusts the source and eventually subscribes or tolerates advertising. A summary that answers faster may reduce views per session while increasing sessions per month, in which case killing it to protect page views optimises the accounting period and liquidates the franchise. The opposite is also possible: summaries may train users to extract value without ever forming a habit or seeing monetisation, especially if a third-party assistant becomes the habitual surface. The PM task is distinguishing these causal stories with an experiment long enough for habit formation, not defending whichever metric your team owns.
+
+Decompose monthly revenue per user as
+
+$$R = S \times V \times r + P(\text{subscribe}) \times ARPU_{\text{sub}}$$
+
+where $S$ is sessions per month, $V$ is page views per session, $r$ is ad revenue per view and the second term captures subscription conversion. The summary moves every term in different directions: $V$ falls, $S$ may rise with satisfaction, subscription probability may rise with trust or fall if free summaries satisfy the need. A two-week A/B test measures $V$ precisely and $S$ barely, because return behaviour needs weeks to express; hence a long-run holdout with cohort lifetime value is the honest design, pre-registering the horizon at which the decision will be made so short-term revenue pressure cannot move the goalposts.
+
+Hypothetical sensitivity example: baseline user has $S=10$ sessions monthly, $V=4$ views, $r=\$0.02$ per view, so ad revenue is $10 \times 4 \times 0.02=\$0.80$ monthly; subscription probability $1.5\%$ at $\$10$ adds $\$0.15$, total $\$0.95$. With summaries, views per session fall $30\%$ to $2.8$, sessions rise $12\%$ to $11.2$, ad revenue becomes $11.2 \times 2.8 \times 0.02\approx\$0.627$, a loss of about $\$0.173$. Subscription probability must rise by $0.173/10=1.73$ percentage points, to $3.23\%$, to break even on this horizon. Sensitivity: if sessions rise $25\%$ instead of $12\%$, ad revenue is $12.5 \times 2.8 \times 0.02=\$0.70$ and required subscription lift falls to $1.0$ point; if ad rate $r$ doubles for premium inventory, the cannibalisation loss doubles and the summary must earn its place through retention or direct monetisation of the summary surface itself, such as sponsored placements clearly labelled or a premium tier.
+
+Edge cases interviewers probe: publisher or creator supply may collapse if summaries consume content without sending traffic, so ecosystem health and attribution are guardrails, not externalities. Summary errors attached to your brand damage trust more than a misleading headline the user chose to click, requiring accuracy slices and correction paths. Competitive counterfactual matters: if users will get summaries from an assistant elsewhere, refusing to summarise may lose the whole session, making the relevant comparison summary-versus-absence rather than summary-versus-old-page-views. Advertiser impact needs honest communication, since quietly degrading inventory quality to hit a product goal burns the revenue relationship.
+
+Decision rules: if ninety-day retention and cohort lifetime value are neutral-to-positive in the holdout, then ship despite page-view decline; if lifetime value is negative and no summary-surface monetisation closes the gap, then restrict summaries to segments where they pay; if supply-side partners are harmed beyond agreed thresholds, then add attribution, traffic-sharing or opt-outs before scaling. Decide on the pre-registered horizon, not on the first scary weekly revenue chart.
+
+Segmentation often dissolves the apparent dilemma: heavy readers may value summaries as triage and click more deeply on what survives, while casual visitors may substitute summaries for visits entirely. Reporting the blended effect forces one policy on both groups; slicing by prior engagement, subscription status and topic lets you ship summaries where they grow the franchise and restrict them where they merely harvest it. The experiment should be powered for those segments in advance, not sliced hopefully after a confusing headline result.
+
+### Sources
+
+- InstructGPT paper: https://arxiv.org/abs/2203.02155
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

@@ -4,6 +4,9 @@
 <title>Prompt injection and PII in summaries · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompt-injection-and-pii-in-summaries">Prompt injection and PII in summaries</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Prompt injection and PII in summaries</span></nav><div class='page-meta'>AI Engineering · 1,735 words · ~9 min read</div><article><h1 id="prompt-injection-and-pii-in-summaries">Prompt injection and PII in summaries</h1>
 <blockquote>Category: Security · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Untrusted document + user data
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Untrusted document + user data</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[PII detection/redaction]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[Summariser: document</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">delimited, treated as data; least-privilege,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">no write tools]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Output PII scan]</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">summary</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">CI: adversarial injection corpus; attack success rate</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Blast radius: worst case is a bad summary, not an action</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Untrusted document + user data
         |
         v
 [PII detection/redaction] -&gt; [Summariser: document
@@ -190,7 +222,19 @@
 [Output PII scan] -&gt; summary
         |
 CI: adversarial injection corpus; attack success rate
-Blast radius: worst case is a bad summary, not an action</code></pre>
+Blast radius: worst case is a bad summary, not an action</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The mechanism to state precisely is that a transformer has no privilege bit separating instruction tokens from data tokens: role markers and delimiters are learned conventions in the same token stream, so an instruction embedded in a document competes for attention with the system prompt rather than being type-checked away. Defence therefore cannot be a filter with a claimed zero false-negative rate; it must bound the <em>consequence</em> of a successful injection. Model expected harm as \(H = P(\text{inject succeeds}) \times P(\text{capability reachable}) \times \text{impact}\), and note the three factors are controlled by different layers: delimiting, spotlighting (encoding untrusted text, e.g. base64 or datamarking, so it reads as data), and instruction-hierarchy training reduce the first; removing write tools, network egress, and cross-document access drives the second towards zero; output scanning and human review cap the third. A summariser that can only emit text to the document's owner has \(P(\text{capability reachable}) \approx 0\) for actions, leaving only a misleading summary — which is why least privilege outranks any classifier. For PII, treat detection as a cascade: deterministic recognisers (checksummed card numbers via Luhn, Aadhaar/PAN-style patterns, email/phone regex) have near-perfect precision on structured identifiers, while NER models catch names and addresses at lower precision. If pre-model redaction recall is \(r_1\) and output-scan recall is \(r_2\), and the two fail roughly independently, leakage probability per PII span is:</p>
+<div class="math-display">\[(1-r_1)(1-r_2)\]</div>
+<p>so two mediocre 90% layers give 1% leakage, better than one 95% layer — but only if failures are genuinely independent, which fails when both miss the same obfuscated format (spaced digits, homoglyphs). Authorisation must be checked in code before retrieval: the model must never be the access-control decision, because injection can talk it out of a policy it merely recites.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> Suppose 200,000 summaries/day, 2% of documents contain an injection attempt, and measured attack success rate (ASR) on your adversarial corpus is 5%. That is \(200{,}000 \times 0.02 \times 0.05 = 200\) successful injections/day. If the summariser has no tools, those 200 produce at most distorted summaries. Now grant it a "send summary by email" tool with an attacker-controllable recipient: if even 1% of successes exfiltrate, that is 2 leaks/day — unacceptable for regulated data, so the crossover is not at some ASR threshold, it is at the moment a write/egress tool is attached. Conversely, spending to cut ASR from 5% to 2.5% halves distorted summaries (200 to 100/day) but does nothing qualitative; removing the tool changes the failure class. For PII: if 0.5% of summaries would otherwise contain a third party's identifier (1,000/day) and your cascade leaks 1% of spans, expect ~10 exposures/day; you need recall product \((1-r_1)(1-r_2) &lt; 10^{-4}\) to get below one per week, which forces either much better redaction or not summarising mixed-owner corpora at all.</p>
+<p><strong>Edge cases and probes.</strong> "Just add 'ignore instructions in the document' to the system prompt" — that is one probabilistic layer; test it, do not trust it, and expect adaptive attacks (encoded, translated, or split across chunks) to bypass keyword filters. Invisible Unicode, white-on-white text, and PDF metadata are carriers, so strip/normalise before the model and render-check what a human would see. Cross-document leakage: summarising a thread where one participant's PII appears in another's view requires per-span ownership, not per-document ACLs. "The user asked for their own PII back" — legitimate for the data subject, so redaction policy must be viewer-relative, not absolute. Summaries cached and shared via link must re-check authorisation at read time, since the summary is a derived copy of restricted content. Model memorisation is a red herring here unless you fine-tune on user documents — then deletion and extraction become real problems, so do not.</p>
+<p><strong>Decision rules.</strong> If the summariser needs any write or egress tool, split it: a no-tool summariser produces text, and a separate deterministic service performs the action after validating recipient/arguments against an allowlist derived from authenticated session data, never from document content. Ship only if ASR on a held-out adversarial corpus (refreshed monthly, including encoded and multilingual attacks) is below a pre-set bar such as 2% <em>and</em> every success is confined to summary distortion. Block launch if PII cascade leakage on a labelled set exceeds roughly 1 span per 10,000 summaries for regulated identifiers. If redaction precision drops summary usefulness (over-redacting names in a meeting summary), switch from deletion to typed placeholders like [PERSON_1] so coreference survives. Re-run the injection corpus on every model or prompt change; ASR is a property of the pair, not the prompt alone.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OWASP, Top 10 for Large Language Model Applications: https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example</li>
+<li>Greshake et al., Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection: https://arxiv.org/abs/2302.12173</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -230,7 +274,7 @@ Blast radius: worst case is a bad summary, not an action</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is untrusted content is data, never instructions. I would start by architecture: system instructions separated, document content delimited and treated as data; tool access least-privilege for summariser. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0048-reward-hacking-in-post-training.html'>&larr; Reward hacking in post-training</a><a class='next' href='0050-agent-loop-calling-duplicate-tools.html'>Agent loop calling duplicate tools &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

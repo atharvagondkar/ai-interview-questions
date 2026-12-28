@@ -52,6 +52,29 @@ Daily failure review; kill switch ready
 Say no if: policy violations, wrong refunds, CSAT breach
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A headline $95\%$ is meaningless until you know the denominator, the grading rubric and the cost asymmetry inside the failing $5\%$. Support errors are not exchangeable: a slightly terse password-reset answer and an incorrect refund promise differ by orders of magnitude in money, policy exposure and customer trust. So the first derivation is expected loss per ticket, decomposed by intent slice, rather than accuracy averaged over intents. The second is test-set validity: if internal cases were written by the same team that wrote prompts, graded by a model tuned to agree, or leaked into training examples, the $95\%$ estimates familiarity, not production performance. Real ticket distribution, adversarial policy probes and human grading with inter-rater agreement are what convert a demo number into a launch argument.
+
+Expected loss per autonomous ticket is
+
+$$L = \sum_i w_i \left[(1-a_i) c_i\right] + c_{\text{serve}}$$
+
+where $w_i$ is share of intent $i$, $a_i$ is accuracy on that intent and $c_i$ is cost of an error there, including refunds, escalations, churn and compliance review. Launch is justified slice by slice when $L$ beats the human or draft-only baseline for that slice, not when the blended average looks impressive. This also dictates sequencing: password resets and order status may automate early, while refunds, account closure and vulnerability disclosures stay draft-only until their slice-level loss clears a stricter bar.
+
+Hypothetical sensitivity example: $100{,}000$ tickets monthly; $80\%$ are low-stakes with $98\%$ accuracy and $\$2$ error cost, $15\%$ are billing with $90\%$ accuracy and $\$25$ error cost, $5\%$ are refunds/complaints with $78\%$ accuracy and $\$120$ error cost. Blended accuracy is $0.8(98)+0.15(90)+0.05(78)=78.4+13.5+3.9=95.8\%$, matching the headline. Expected monthly error cost is $80{,}000(0.02)(2)+15{,}000(0.10)(25)+5{,}000(0.22)(120)=3{,}200+37{,}500+132{,}000=\$172{,}700$, dominated by the smallest slice. If human handling costs $\$6$ per ticket, full automation saves $\$600{,}000$ gross but the refund slice alone burns $\$132{,}000$; automating only low-stakes saves $80{,}000 \times 6 - 3{,}200 = \$476{,}800$ with minimal risk. Break-even refund accuracy for automation versus $\$6$ human cost is $1-a < 6/120$, i.e. $a>95\%$ on that slice — far from $78\%$. Sensitivity: halving refund error cost to $\$60$ still requires $a>90\%$, so sequencing, not optimism, is the answer.
+
+Edge cases interviewers probe: prompt injection inside a customer ticket instructing the agent to issue credit; tool permissions and approval limits must make that structurally impossible, not merely unlikely. A customer in distress or a legal threat needs immediate human routing regardless of intent confidence. Model-graded evals need calibration against human labels per slice, because a judge sharing the agent's blind spots certifies its own errors. Asked what makes you say no next week, answer with pre-committed thresholds: policy-violation rate, wrong-refund rate, CSAT floor and escalation latency.
+
+Decision rules: if a slice's expected loss exceeds human handling, then it stays draft-only; if grading is not human-calibrated, then the $95\%$ cannot support launch; if shadow-mode disagreement with human agents concentrates in one intent, then that intent is excluded from autonomy. Expand autonomy only when a slice clears its bar on live traffic for a sustained window, with a kill switch rehearsed before it is needed.
+
+Shadow mode deserves emphasis because it resolves the argument between the test set and production without exposing customers: run the agent on live tickets, compare its proposed actions with human resolutions, and grade disagreements by slice for at least one full weekly cycle including weekends and peak campaigns. Disagreement is not automatically agent error — humans are inconsistent too — so adjudicate a sample to estimate who was right. That adjudicated disagreement rate, by intent, is the launch evidence a sceptical executive should actually be shown.
+
+### Sources
+
+- MT-Bench and LLM-as-judge paper: https://arxiv.org/abs/2307.03172
+- OWASP Top 10 for LLM Applications: https://owasp.org/projects/top-10-for-large-language-model-applications?tab=example
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

@@ -55,6 +55,27 @@ Reference architecture per cloud: AWS | Azure | GCP
 private networking + customer-managed keys; priced shape
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Price the deployment shape as a stream of frictions, not a one-time architecture choice. Vendor-cloud delivery gets updates, observability, and model improvements at near-zero marginal effort; customer-VPC or on-prem delivery adds per-release packaging, compatibility testing against the customer's stack, delayed telemetry, and support across version skew. Model annual extra cost as $C_{\text{extra}} = f \cdot (p + t) + s \cdot d + o$, where $f$ is releases per year the customer actually accepts, $p$ packaging cost per release, $t$ customer-environment test cost, $s$ support incidents attributable to the deployment shape, $d$ cost per such incident, and $o$ the opportunity cost of features that cannot ship there. Version lag compounds: if the customer upgrades quarterly while you release weekly, they run code up to a quarter old, so every bug report first requires reproducing on their pinned version. The control-plane/data-plane split reduces $C_{\text{extra}}$ by keeping orchestration, licensing, and consented aggregate telemetry vendor-side while data and inference stay inside the boundary — but only if the customer's regulator accepts that metadata flow, which is a legal question before it is an engineering one.
+
+$$\text{Charge or concede if } \mathrm{ARR}_{\text{account}} \cdot \text{gross margin} > C_{\text{extra}} + \text{risk premium}$$
+
+If that inequality fails, VPC delivery is a subsidy; name it, cap it, or decline it.
+
+**Hypothetical sensitivity (invented numbers, distinct from the example above).** Suppose packaging plus environment testing costs ₹2.2 lakh per accepted release, the customer accepts 6 releases yearly, deployment-shape support adds 18 incidents at ₹35,000 each, and delayed features cost ₹4 lakh in expansion probability. Then $C_{\text{extra}} = 6 \times 2.2 + 18 \times 0.35 + 4 =$ ₹23.5 lakh yearly. On ₹90 lakh ARR at 75% gross margin, contribution is ₹67.5 lakh, so VPC delivery is affordable but consumes a third of margin — price a deployment fee near ₹24 lakh or accept it knowingly for a strategic logo. Break-even ARR at that margin is $23.5/0.75 \approx$ ₹31.3 lakh; below that, the account loses money before product costs. Sensitivity: if the customer accepts only 2 releases yearly, packaging falls but version-skew support plausibly doubles, giving $2 \times 2.2 + 36 \times 0.35 + 4 \approx$ ₹21 lakh — barely cheaper and much riskier, which argues for contractual upgrade windows rather than fewer releases.
+
+Edge cases: air-gapped on-prem removes even outbound telemetry, so you need customer-run diagnostics bundles and cannot promise proactive incident detection; customer-managed keys can be revoked or rotated badly, so key-loss behaviour must be designed and rehearsed; GPU capacity inside their VPC may be unavailable in their region, turning a compliance conversation into a capacity one; their change-freeze calendar can block security patches, so emergency-patch carve-outs belong in the contract; a reference architecture per cloud prevents every account becoming a snowflake, but Azure, AWS, and GCP identity and networking primitives differ enough that one abstraction leaks.
+
+Contract the operating model, not just the architecture: who patches the host, who owns certificate renewal, what log retention the customer provides, which named engineer on their side joins upgrade windows, and what happens when their environment drifts from the reference build. Offer an upgrade train — predictable monthly or quarterly windows with release notes, rollback images, and a pre-production soak — because predictability is what lets a cautious customer accept velocity. Track version lag across the fleet as a first-class metric; accounts more than two releases behind get a remediation plan before new feature discussions.
+
+Decision rules: if ARR is below the break-even derived above, then charge a deployment fee or offer vendor-cloud with private networking instead; if the customer will not commit to at least quarterly upgrades, then require a version-lag support premium and exclude old-version feature requests; if outbound telemetry is prohibited, then sell a diagnostics-bundle process and remove uptime commitments you cannot observe; if they demand a fourth deployment variant, then standardise or walk away from that variant; if data-residency is the real requirement, then test whether a regional vendor-cloud tenant with customer-managed keys satisfies it before building VPC delivery.
+
+### Sources
+
+- [AWS PrivateLink documentation](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html)
+- [NIST SP 800-207: Zero Trust Architecture](https://www.nist.gov/publications/zero-trust-architecture)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

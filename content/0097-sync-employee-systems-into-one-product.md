@@ -55,6 +55,25 @@ MVP: read-only unified profile + search (one dept pilot)
 Write-back later, only with field ownership rules
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Identity resolution is a classification problem disguised as plumbing. For a candidate pair of records from, say, HR and IT, each compared field $i$ (surname, date of birth, manager, location) either agrees or disagrees. In the Fellegi–Sunter formulation, let $m_i$ be the probability field $i$ agrees given the pair is truly the same person, and $u_i$ the probability it agrees given two different people. Assuming fields are conditionally independent, the log-likelihood-ratio weight is additive:
+
+$$W = \sum_i \left[ a_i \log_2\frac{m_i}{u_i} + (1-a_i)\log_2\frac{1-m_i}{1-u_i} \right]$$
+
+where $a_i=1$ on agreement. This derivation explains intuitions candidates often assert without proof: agreement on date of birth is strong evidence because $u_i$ is tiny (roughly $1/15000$ across a working-age span), whereas agreement on office city is weak because $u_i$ may be $0.4$. It also shows why a shared corporate email prefix derived from a common name must not be double-counted with the name itself — the independence assumption fails, so correlated fields need joint weights or one must be dropped. Blocking (only comparing pairs sharing, e.g., a birth year or surname key) is what makes this tractable: $50{,}000$ records imply about $1.25\times10^9$ naive pairs, but blocks of average size $20$ cut comparisons by roughly three orders of magnitude, at the price of missing any true pair whose blocking key itself contains a typo, which is why two overlapping blocking passes are standard. Survivorship is a separate, per-field decision: HR owns legal name and employment status, IT owns account state and last logon, the project system owns allocations. A single "most recent wins" rule silently lets a stale project roster resurrect a terminated employee, so freshness must be judged against each source's own change-data-capture lag, and deletions need tombstones that propagate faster than ordinary updates.
+
+**Hypothetical worked example (all figures invented for illustration).** Suppose $52{,}000$ HR records, $41{,}000$ IT accounts and $38{,}000$ project profiles. Deterministic matching on employee ID links $88\%$; probabilistic matching above a high threshold links another $9\%$; $3\%$ (about $1{,}560$ people) fall into a steward queue. At $12$ minutes per review and a loaded cost of $\$60$/hour, clearing that queue once costs $1{,}560 \times 0.2 \times 60 = \$18{,}720$. Now the break-even for lowering the auto-match threshold: assume each false merge (two people fused into one profile, with access consequences) costs $\$4{,}000$ in investigation and remediation, while each avoided manual review saves $\$12$. Auto-matching a marginal pair with true-match probability $p$ is worthwhile only when $(1-p)\times 4000 < 12$, i.e. $p > 0.997$. That arithmetic, not a round-number similarity score, should set the threshold — and it implies the queue is a feature, not a failure. Sensitivity: if false-merge cost were only $\$400$ (read-only directory, no access provisioning), the break-even drops to $p>0.97$, and far more aggressive automation is rational.
+
+Edge cases interviewers probe: "What about rehires and contractors converting to employees?" — answer with a persistent person ID distinct from any employment-episode ID, so history survives status changes. "Two employees share a name and birthdate?" — that is exactly the $u_i$ calculation; require a third discriminator before auto-merging. "HR is down for a week?" — serve last-known state with visible staleness timestamps, but never let the unified view claim someone is active based on a source older than its freshness SLA. "Who can see salary-adjacent fields?" — field-level authorisation enforced in the serving layer, because a unified profile concentrates exactly the data each source kept separate.
+
+Decision rules: if a field has a named owning system, then that system wins regardless of recency elsewhere; if match probability is below $0.997$ for access-bearing merges (or below your derived break-even), then route to a human steward rather than guessing; if a source's CDC lag exceeds its SLA (say $15$ minutes for terminations, $24$ hours for org-chart fields), then mark affected profiles stale instead of silently serving them; if write-back is requested before field ownership is signed off by each system owner, then refuse and ship read-only, because write-back without ownership creates sync loops.
+
+### Sources
+
+- IETF, RFC 7644, System for Cross-domain Identity Management (SCIM) Protocol: https://www.rfc-editor.org/info/rfc7644
+- Microsoft Learn, Understand how Application Provisioning in Microsoft Entra ID works: https://learn.microsoft.com/nb-no/entra/identity/app-provisioning/how-provisioning-works
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

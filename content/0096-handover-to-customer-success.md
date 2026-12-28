@@ -54,6 +54,26 @@ Named escalation path remains after FDPM exits
 Success: account renews/expands without you in the room
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Exit criteria should prove the system runs without heroics, statistically.** Four calm weeks can be luck. The FDPM's tacit knowledge — which alert matters, which customer stakeholder to call, which eval slice lies — must be converted into artefacts and drills before exit: runbooks that a named support engineer has actually executed in a game day, eval gates that block a bad release without a human remembering to check, and an escalation path tested end-to-end. Frame hypercare as insurance with a price. Keeping extra coverage costs $C_h$ per month and reduces the probability of a major incident or failed renewal event from $p_0$ to $p_1$, with loss $L$ if it occurs. Continued hypercare is justified only while
+
+$$C_h < (p_0 - p_1)\,L$$
+
+and the taper decision is simply re-evaluating that inequality as $p_0 - p_1$ shrinks with stability. Availability arithmetic supports the same point: an error budget that is barely consumed over a rolling quarter, with burn rate near zero, is evidence; a single quiet month after a chaotic launch is an anecdote. Handover quality also shows in queue behaviour — median time to first response, percentage of tickets resolved from runbooks without FDPM involvement, and repeat-incident rate — because those measure whether knowledge transferred, not whether documents were emailed.
+
+**Hypothetical sensitivity (invented numbers).** Suppose keeping the FDPM at 0.6 FTE costs ₹4.80 lakh a month, while the CS-plus-support model costs ₹1.90 lakh, so hypercare premium $C_h$ is ₹2.90 lakh monthly. A major incident or trust-breaking failure costs an estimated ₹18 lakh in credits, remediation, and renewal risk. Break-even requires hypercare to cut monthly major-incident probability by at least $2.90 / 18 \approx 16.1$ percentage points. If observed risk has fallen from 22% to 9% a month as the deployment stabilised, the reduction is 13 points — valuable, but no longer enough to justify 0.6 FTE; tapering to roughly 0.25 FTE of office-hours coverage, at about ₹1.20 lakh premium, restores the inequality with margin. The sensitivity gives the sponsor a respectful, numeric exit conversation instead of an abrupt disappearance or indefinite shadowing.
+
+**Probes interviewers add.** *The sponsor leaves a month after handover?* The handover pack must include the value story, baseline, and stakeholder map so CS can re-onboard a successor without the FDPM returning as archaeologist. *Eval gates are green but customers complain?* The golden set has drifted from production; add complaint-derived cases and re-baseline before exit, or hand over a known-blind instrument. *Support resolves tickets by escalating everything to engineering?* Runbook coverage is fictional; require a drill where support resolves the top five incident types unaided. *Expansion opportunity appears during taper?* Scope it as a new wedge with its own criteria rather than letting it silently extend hypercare forever.
+
+**Decision rules.** If adoption and quality hold within agreed bands for four consecutive weeks and error-budget burn stays below 25% of the monthly budget, then begin the taper. If support resolves fewer than 80% of sampled tickets from runbooks without FDPM help, then delay exit and fix the runbooks or training. If a severity-one incident occurs during taper, then step back one hypercare level and write a blameless postmortem with owned actions before resuming. If no named escalation owner is reachable in a tested drill, then handover is not complete regardless of document quality.
+
+Close with a dated re-entry trigger rather than a vague promise to stay close: for example, the FDPM rejoins for a defined fortnight if quality burn, ticket backlog, or sponsor escalation crosses named thresholds within two quarters. Written triggers protect CS autonomy in normal times while giving the customer confidence that exit is a transfer of ownership, not abandonment.
+
+### Sources
+- [Google SRE Book, Postmortem Culture: Learning from Failure](https://sre.google/sre-book/postmortem-culture/)
+- [NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations](https://doi.org/10.6028/NIST.SP.800-61r3)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

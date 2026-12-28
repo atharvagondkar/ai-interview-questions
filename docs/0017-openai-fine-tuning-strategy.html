@@ -4,6 +4,9 @@
 <title>OpenAI fine-tuning strategy · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="openai-fine-tuning-strategy">OpenAI fine-tuning strategy</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>OpenAI fine-tuning strategy</span></nav><div class='page-meta'>AI Product Manager · 1,648 words · ~8 min read</div><article><h1 id="openai-fine-tuning-strategy">OpenAI fine-tuning strategy</h1>
 <blockquote>Category: Strategy / platform · Difficulty: hard · Company: OpenAI · Status: single report · Sourcename: TopTechTransition — OpenAI PM reports (via research brief)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,42 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Customer need
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Customer need</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">&gt; Prompting / RAG enough? --yes</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">say so (trust)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">no: strict format, domain style, distillation,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">on-device / private deployment</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Data tools: curation, eval generation, failure mining]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="458" text-anchor="middle">[Fine-tune]</text>
+<line class="dg-arrow" x1="258" y1="454" x2="306" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">first success in a day</text>
+<line class="dg-arrow" x1="554" y1="454" x2="602" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="434" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="458" text-anchor="middle">production?</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Metric: % reaching production, lift vs prompted baseline,</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">cost per successful task after distillation</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Customer need
      |
      +--&gt; Prompting / RAG enough? --yes--&gt; say so (trust)
      |
@@ -192,7 +230,21 @@
 [Fine-tune] -&gt; first success in a day -&gt; production?
      |
 Metric: % reaching production, lift vs prompted baseline,
-        cost per successful task after distillation</code></pre>
+        cost per successful task after distillation</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Fine-tuning does not primarily buy knowledge; it buys a changed conditional distribution \(P(y \mid x)\) with fewer tokens spent steering it at inference time. Prompting and retrieval change the conditioning context, so their cost recurs on every call and their reliability depends on the model attending to instructions buried among retrieved text. A fine-tune instead moves behaviour into weights, which is why its durable niches are format discipline, tone, tool-call syntax, refusal style and distillation into a smaller model, while facts that change weekly still belong in retrieval. The PM derivation is therefore an amortisation argument: a fixed cost of data curation, training and evaluation is traded against per-call savings in prompt tokens, retries and human repair, plus any quality delta that prompting cannot reach at any reasonable prompt length.</p>
+<p>Write monthly value for one customer workload as</p>
+<div class="math-display">\[V = N\left[(c_p-c_f) + (e_p-e_f)h\right] - (D+T+E)\]</div>
+<p>where \(N\) is calls per month, \(c_p\) and \(c_f\) are prompted and fine-tuned inference costs per call, \(e_p\) and \(e_f\) are error rates needing human repair, \(h\) is repair cost, and \(D\), \(T\), \(E\) are amortised data, training and evaluation costs. Adoption grows only where \(V&gt;0\) repeatedly, so the platform roadmap should attack whichever term blocks the median customer: usually \(D\), because assembling clean input-output pairs is slower than the training run itself. That is the mechanism behind investing in failure mining from production logs, deduplication, label-consistency checks and automatic golden-set generation rather than in more hyperparameter knobs.</p>
+<p>Hypothetical sensitivity example: a support-triage customer runs \(N=400{,}000\) calls monthly. Prompting a large model costs $c_p=$0.018$ per call with $e_p=6\%\(repairs at\)h=$0.40$; a distilled fine-tune costs $c_f=$0.004$ with $e_f=4\%$. Monthly saving is $400{,}000[(0.014)+(0.02 \times 0.40)] = 400{,}000 \times 0.022 = $8{,}800$. If curation plus training plus evaluation amortise to $$3{,}000$ monthly, net value is $$5{,}800$. Break-even volume is $3{,}000/0.022 \approx 136{,}364$ calls monthly; below that, honestly recommending prompting wins. Sensitivity: if the next base model halves $c_p$ to $$0.009$ and cuts $e_p$ to $4.5\%$, saving per call falls to $0.005+0.002=$0.007$, break-even jumps to about $428{,}571$ calls, and this customer should churn back to prompting unless re-distillation restores the gap. Naming that threshold in the interview shows you would cannibalise your own feature when arithmetic says so.</p>
+<p>Edge cases interviewers probe: catastrophic forgetting, where format improves but general reasoning or safety behaviour regresses, handled by holding out capability and refusal slices, not only task accuracy. Data leakage between training pairs and the golden set inflates lift, so splits must be by customer, time or entity, never random rows from the same conversation. A customer demanding fine-tuning on 200 examples of changing policy text is really asking for retrieval; say so. Another probe is who owns the resulting weights and whether a fine-tune memorises personal data, which forces deletion, provenance and export answers before enterprise sales can close.</p>
+<p>Decision rules: if the gap is knowledge freshness, then choose retrieval; if the gap is repeatable behaviour, format or unit cost at volume above break-even, then fine-tune; if quality lift over a strong prompted baseline is under a pre-agreed margin on a leakage-free golden set, then do not ship the fine-tune as production. If more than a third of new fine-tunes never reach production, then freeze model features and fund data tooling, because the funnel says curation, not training, is the constraint.</p>
+<p>One more platform-specific lever is reuse across customers: a fine-tune recipe that works for legal clause extraction should become a template with its dataset schema, eval slices and failure modes attached, so the next customer starts at day-three quality rather than day-one confusion. Track template reuse rate and time-to-first-production-fine-tune as leading indicators; if templates do not shorten that path, the platform is selling compute, not accumulated know-how, and competitors with cheaper training will win the workloads you educated.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI fine-tuning guide: https://platform.openai.com/docs/guides/fine-tuning</li>
+<li>LoRA paper: https://arxiv.org/abs/2106.09685</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -232,7 +284,7 @@ Metric: % reaching production, lift vs prompted baseline,
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is fine-tuning's shrinking but real niche: behaviour, format, cost. I would start by niche: strict format/behaviour, domain style, small-model distillation for cost/latency, on-device/private deployment. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0016-zoom-cpo-strategy.html'>&larr; Zoom CPO strategy</a><a class='next' href='0018-launching-a-model-rollout.html'>Launching a model rollout &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

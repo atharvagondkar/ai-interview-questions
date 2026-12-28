@@ -56,6 +56,27 @@ One-pager signed by sponsor: problem, wedge,
 out-of-scope, pilot criteria
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+“AI dashboard” is a solution-shaped request hiding an unknown decision. Your first job is to inventory recurring decisions and price their errors, because a dashboard only earns its keep when it changes an action earlier or more accurately than the current workaround. For each candidate decision $i$, estimate frequency $f_i$, cost of a wrong or late call $c_i$, current error rate $e_i$, and the fraction of error a feasible system could remove $r_i$. Rank by expected recoverable value, then penalise data unreadiness:
+
+$$\text{Score}_i=\frac{f_i\,c_i\,e_i\,r_i}{1+\lambda D_i}$$
+
+where $D_i$ counts missing owners, unjoined keys, stale feeds, or unlabelled outcomes, and $\lambda$ reflects how much integration pain you will tolerate in a two-week discovery. This derivation prevents two classic failures: building the most requested chart rather than the most expensive decision, and choosing a glamorous model whose labels do not exist. Shadow users to observe workarounds — spreadsheets, chat messages, phone calls — because those artefacts reveal the real fields, thresholds, and exceptions. Prototype on real, permissioned data within days, even as a static table with three filters, so stakeholders react to concrete rows instead of adjectives.
+
+Value of information guides how long discovery should run. If a one-week prototype can distinguish between two wedges whose annual values differ by $\Delta V$, and the prototype costs $K$ in delayed delivery, it is worth building when the probability of changing the decision times $\Delta V$ exceeds $K$. That is the rigorous version of “iterate fast”: you are buying decision quality, not demonstrating speed.
+
+**Second worked example (hypothetical).** Suppose, hypothetically, shadowing finds 240 stock-out decisions weekly. Each late decision costs ₹1,800 in expedited freight, the current error rate is 18%, and a simple risk ranking could remove one-third of those errors. Gross weekly value is $240\times1800\times0.18\times(1/3)=₹25{,}920$. A two-person discovery and prototype sprint costs ₹90,000 hypothetically. Break-even is $90{,}000/25{,}920\approx3.5$ weeks of operation after launch. Sensitivity: if the true error rate is only 6%, weekly value falls to ₹8,640 and break-even stretches to about 10.4 weeks; if frequency is 80 rather than 240, the wedge should be rejected unless another decision shares the same data pipeline. Presenting that sensitivity tells the sponsor exactly which assumption to validate first.
+
+**Edge cases and probes.** If executives want a board-level view while operators need exception queues, build the operator wedge and derive the executive aggregate from it, not the reverse. If data owners cannot grant access in two weeks, prototype with synthetic or sampled data but label every conclusion provisional and make access the pilot gate. If users disagree on the definition of a metric, surface both definitions with row-level examples and force a named owner to choose. Interviewers may ask what you do on day one: answer with calendar-shaped specifics — stakeholder map, five shadowing sessions, decision inventory, data-readiness checks, and a day-10 readout. If the sponsor refuses to sign a one-pager, treat unsigned scope as a risk to price, not a detail to ignore.
+
+**Decision rules.** If a candidate decision occurs less than weekly and costs little when wrong, then deprioritise it regardless of executive curiosity. If no labelled outcome or proxy exists for the top decision, then choose the next decision whose success can be measured within one pilot cycle. If the prototype does not change any user action in observed sessions, then stop polishing visuals and revisit the decision. If data freshness is slower than the decision window, then redesign around batch planning or fix the feed before modelling. If two wedges score within 20% of each other, then pick the one with the named owner and accessible data.
+
+### Sources
+
+- [The Scrum Guide](https://scrumguides.org/scrum-guide.html)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

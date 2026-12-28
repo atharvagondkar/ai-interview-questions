@@ -54,6 +54,27 @@ Exit pack: production plan, gaps list,
 phase-two scope and pricing
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**A two-week POC is an experiment with a sample-size budget.** The scarcest resource is not engineering days but observed real cases: if the workflow sees $v$ cases per day and data access lands on day $d$, the evaluation sample is at most $v \times (10-d)$ weekday cases, and the detectable effect shrinks only with $\sqrt{n}$. For a handling-time improvement with standard deviation $\sigma$, the standard error of the mean is $\sigma/\sqrt{n}$, so a POC that starts measuring on day eight cannot statistically resolve small wins no matter how good the demo looks. Scope follows from the riskiest assumption: list the assumptions that would kill phase two — data quality, user trust, integration access, unit economics — and spend the fortnight retiring the cheapest-to-test fatal one first, in the spirit of alpha prototyping. Capacity arithmetic disciplines the feature list too: two engineers for ten days is twenty engineer-days, minus demos, access delays and evaluation, leaving perhaps twelve build days; anything not on the critical path to the agreed metric is explicitly parked. Faking is legitimate only where it does not touch the assumption under test — a stubbed SSO is fine, stubbed data quality is fraud against your own experiment.
+
+**Hypothetical sensitivity (invented numbers).** Suppose a claims-triage POC sees 260 real cases per day, data access arrives day three, and evaluation runs for the remaining seven weekdays: $n \approx 1{,}820$ cases. Baseline handling is 14 minutes per case; the POC measures 10.5 minutes, saving 3.5 minutes at a loaded ₹800 per hour, worth about ₹47 per case or $260 \times 47 \approx ₹12{,}200$ per day at full volume. Suppose phase two costs ₹2.6 million to productionise. Break-even is $2{,}600{,}000/12{,}200 \approx 213$ working days of full-volume saving — under a year, a defensible case. Sensitivity: if the true saving is only 1.5 minutes, daily value falls to roughly ₹5,200 and break-even stretches to about 500 working days, which should flip the recommendation to renegotiate scope or price. The POC report must therefore present the confidence interval on minutes saved, not just the point estimate, because the investment decision flips inside that interval.
+
+**Probes interviewers add.** "The customer cherry-picked clean cases for you?" Answer: sample from the live queue by rule, log exclusions, and report performance on the excluded slice separately. "Data access slips to day seven?" Answer: pre-agree the fallback — synthetic or historical sampled data with a written caveat — and shrink claims accordingly rather than pretending the proof held. "Executives love the demo and want it in production Monday?" Answer: the exit pack already lists the gaps — auth, audit, error handling, support — with effort, so enthusiasm converts into a funded phase two instead of an unsupported launch. "POC users are your friendliest team?" Answer: include at least one sceptical or high-volume team, or adoption evidence is worthless.
+
+Put the capacity constraint in the same units as the plan:
+
+$$\text{build days} \approx 20 - \text{demo, access and evaluation days} \approx 12$$
+
+so any feature estimated beyond that envelope is not descoped later, it is rejected on day one with the arithmetic shown to the sponsor.
+
+**Decision rules.** If the success metric and its measurement method are not signed by day two, then stop building and escalate — an unmeasured POC is theatre. If by day five the riskiest assumption is still untested, then cut features until it is. If the lower confidence bound on value implies break-even beyond 18 months, then recommend against phase two at the quoted price. If any faked component touches the assumption under test, then the POC result is declared invalid and rerun or rescoped.
+
+### Sources
+
+- [GOV.UK Service Manual — How the alpha phase works](https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works)
+- [GOV.UK Service Manual — Making prototypes](https://www.gov.uk/service-manual/design/making-prototypes)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

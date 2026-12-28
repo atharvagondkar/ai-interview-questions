@@ -4,6 +4,9 @@
 <title>Internal AI platform: strategy and one metric · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="internal-ai-platform-strategy-and-one-metric">Internal AI platform: strategy and one metric</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>Internal AI platform: strategy and one metric</span></nav><div class='page-meta'>AI Product Manager · 1,662 words · ~8 min read</div><article><h1 id="internal-ai-platform-strategy-and-one-metric">Internal AI platform: strategy and one metric</h1>
 <blockquote>Category: Platform / metrics · Difficulty: hard · Company: Not named in source (Exponent bank via Garage Labs) · Status: multi-source reported · Sourcename: Garage Labs — reported PM/AI PM question bank (2026)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Builder teams
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Builder teams</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Paved road: identity | tools/MCP registry | evals]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[ observability | guardrails ]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Agents in production serving real users]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Metric: successful task completions</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Leading: time-to-first-production-agent</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Governance: permissions, cost attribution, model routing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Builder teams
      |
      v
 [Paved road: identity | tools/MCP registry | evals]
@@ -191,7 +217,20 @@
      v
 Metric: successful task completions
 Leading: time-to-first-production-agent
-Governance: permissions, cost attribution, model routing</code></pre>
+Governance: permissions, cost attribution, model routing</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An internal AI platform is a tax-or-multiplier question. Every team can already call a model API; the platform earns its existence only if the paved road — identity, tool registry, evals, observability, guardrails, cost attribution — gets a safe agent into production faster than the do-it-yourself path, without quietly lowering the safety bar. The one metric should therefore count outcomes on the paved road, for example weekly successful task completions by platform-built agents serving real users, with success defined per use case and audited. Decompose it so gaming is visible:</p>
+<div class="math-display">\[M = A_{\text{prod}} \times T_{\text{per agent}} \times s\]</div>
+<p>where \(A_{\text{prod}}\) is agents with real traffic, \(T\) tasks per agent, and \(s\) the verified success rate. Registrations inflate \(A\) without traffic; raw API calls inflate \(T\) without success; self-reported success inflates \(s\). Reporting the three factors beside \(M\) makes each gaming strategy legible. Time-to-first-production-agent is the leading indicator, \(M\) is the outcome, and policy-violation rate plus cost per successful task are guardrails that can veto a good-looking \(M\).</p>
+<p>Strategy follows from where teams actually stall. Most do not stall on prompt cleverness; they stall on tool permissions, data access approvals, eval design, and “who is paged when the agent emails a customer wrongly?” So the platform's roadmap is a sequence of unblockings: scoped tool credentials, a registry with owners and risk tiers, eval templates per domain, trace replay, and a launch review that is fast for read-only agents and rigorous for money-moving ones. Opinionated defaults with escape hatches: a team may bring its own model or framework, but it may not bring its own unaudited permission model.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Hypothetically, 60 teams attempt agents in a quarter. Without the platform, 18 reach production, each completing 800 tasks weekly at \(s=0.82\): \(M=18\times800\times0.82=11{,}808\) successful tasks weekly. With paved roads, 34 reach production, tasks average 650 (smaller teams now included), \(s=0.86\): \(M=34\times650\times0.86\approx19{,}006\), up 61%. If platform overhead instead slows teams so only 22 launch and \(s\) is unchanged, \(M=22\times800\times0.82=14{,}432\) — still up, but the platform team should ask why launch conversion, not quality, is limiting. Break-even: at 650 tasks and \(s=0.86\), the platform needs more than \(11{,}808/(650\times0.86)\approx21.1\), i.e. 22 production agents, to beat the DIY baseline. Sensitivity: a 5-point success-rate gain on 34 agents is worth about \(34\times650\times0.05=1{,}105\) weekly successes, comparable to adding two whole agents — evals and guardrails are growth levers, not compliance drag.</p>
+<p>Probes: “A flagship team refuses the platform.” Treat it as data: interview for the missing capability, offer migration help, and let them run if they meet the same audit/permission bar; mandating adoption before value is proven creates shadow agents. “Finance wants cost per team.” Attribute inference, tool and human-review cost per successful task, and show teams their own bill before finance does. “A platform agent causes an incident.” Blast radius is bounded by scoped grants and kill switches; the post-mortem must distinguish platform defect from team misuse, or trust collapses for both. “Why not just buy a vendor?” Buy commodity layers, build the permission/eval/audit layer that encodes your company's risk — that is the part no vendor can know.</p>
+<p>Decision rules: if time-to-first-production does not fall quarter over quarter, then the platform is a tax and its roadmap must be re-cut around the top stall. If \(M\) grows while \(s\) or policy-violation guardrails degrade, then freeze new high-risk launches until quality recovers. If a capability is used by fewer than three teams after two quarters, then deprecate it into an escape hatch. If a team needs an exception to permission scoping, then it needs a named risk owner and an expiry date, not a permanent waiver.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Model Context Protocol, open tool/context standard: https://modelcontextprotocol.io/</li>
+<li>Backstage, internal developer platform: https://backstage.io/</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -231,7 +270,7 @@ Governance: permissions, cost attribution, model routing</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is platform value = other teams' shipped outcomes. I would start by one metric candidates: weekly active agents in production serving real users, or successful task completions by platform-built agents — pick outcome, not registrations/API calls. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0006-volunteering-product-live-prototype.html'>&larr; Volunteering product + live prototype</a><a class='next' href='0008-youtube-comments-up-watch-time-down.html'>YouTube comments up, watch time down &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

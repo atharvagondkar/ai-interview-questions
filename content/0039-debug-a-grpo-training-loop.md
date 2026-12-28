@@ -53,6 +53,27 @@ Debug: ratio distribution, clip fraction, reward vs KL,
 Stale rollouts -> ratios explode/vanish: fix freshness
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+GRPO replaces the learned value baseline with the group itself. For a prompt, sample $G$ completions from $\pi_{old}$, score rewards $R_i$, and set each completion's advantage to $A_i=(R_i-\bar{R})/\mathrm{std}(R)$ within the group. The policy-gradient term for a token then uses the importance ratio $r_t=\pi_\theta(a_t|s_t)/\pi_{old}(a_t|s_t)=\exp(\log\pi_\theta-\log\pi_{old})$, clipped to $[1-\epsilon,1+\epsilon]$ in the PPO-style surrogate $\min(r_tA_t,\ \mathrm{clip}(r_t)A_t)$. Two derivations explain most bugs. First, $r_t$ is exponential in the log-probability gap, so a modest per-token drift of $0.1$ nats gives $r\approx1.11$, but stale rollouts generated several updates ago can drift $1$ nat or more on some tokens, giving $r\approx2.7$ or $0.37$ — far outside the clip range, where the surrogate's gradient is exactly zero and those tokens teach nothing. Clip fraction is therefore a direct measurement of staleness, not a cosmetic metric. Second, the group baseline is only as good as its spread: if all $G$ completions earn identical reward (all correct, all wrong, or a binary reward saturated), $\mathrm{std}(R)=0$ and advantages vanish or blow up depending on the epsilon guard — the prompt contributes no signal while still costing generation. Length bias creeps in through token averaging: averaging the loss over tokens in a completion versus summing over the sequence changes whether long completions dominate the gradient, and implementations differ, so check which your loop does before blaming the reward.
+
+$$
+A_i=\frac{R_i-\bar{R}}{\mathrm{std}(R)}, \qquad r_t=\exp\!\big(\log\pi_\theta(a_t|s_t)-\log\pi_{old}(a_t|s_t)\big)
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, binary rewards and a prompt the current policy solves with probability $q=0.9$ per sample, $G=8$. The chance all eight succeed is $0.9^8\approx0.43$, and all fail is $0.1^8$, negligible — so about 43% of such prompts yield zero advantage and wasted rollouts. At $q=0.5$ the degenerate probability is $2\cdot0.5^8\approx0.008$, nearly every group teaches something. The crossover insight: GRPO signal concentrates on prompts near the policy's competence frontier, so as training succeeds, yesterday's good prompt mix becomes today's wasted compute unless difficulty is rebalanced or $G$ grows. Raising $G$ to 16 at $q=0.9$ cuts degeneracy to $0.9^{16}\approx0.19$ but doubles generation cost per prompt; filtering prompts by recent solve rate and keeping $q$ roughly in $[0.2,0.8]$ is usually the cheaper lever. Similarly, if clip fraction exceeds, say, 20–30% of tokens, halving rollout staleness (generate closer to the training step) recovers more gradient than widening $\epsilon$, which merely permits larger, riskier updates.
+
+Probes: "Reward is rising but evals are flat" — suspect length or format exploitation and inspect completions, not curves. "Entropy collapsed" — the policy sharpened too fast; check KL coefficient sign, learning rate, and whether advantages are normalised per group or per batch, since batch normalisation leaks cross-prompt scale. "KL term explodes" — confirm whether KL is computed against the reference policy per token with the correct estimator; a sign flip turns the penalty into a bonus for drifting. "Ratios are NaN" — log-probs of $- \infty$ from padding tokens included in the loss mask is the classic cause.
+
+Decision rules: if clip fraction is high, then fix rollout freshness before touching $\epsilon$ or learning rate. If a large share of groups have zero reward variance, then rebalance prompt difficulty or raise $G$ for hard slices only. If completion length grows while reward per token falls, then audit length normalisation and reward shaping. If entropy drops sharply within a few hundred steps, then cut learning rate and verify the KL sign before continuing. If debugging, then log ratio percentiles, clip fraction, advantage distribution and group-variance rate first — hyperparameters last.
+
+Watch also the mismatch between generation and training numerics: rollouts produced by an inference engine in bf16 with its own kernels yield slightly different log-probs than the training forward pass, so ratios start off-centre from 1.0 even with zero staleness. Logging the ratio distribution at step zero separates this engine mismatch from genuine policy drift.
+
+### Sources
+
+- [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300)
+- [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

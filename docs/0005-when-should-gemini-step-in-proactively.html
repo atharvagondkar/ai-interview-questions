@@ -4,6 +4,9 @@
 <title>When should Gemini step in proactively? · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-should-gemini-step-in-proactively">When should Gemini step in proactively?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>When should Gemini step in proactively?</span></nav><div class='page-meta'>AI Product Manager · 1,652 words · ~8 min read</div><article><h1 id="when-should-gemini-step-in-proactively">When should Gemini step in proactively?</h1>
 <blockquote>Category: Product sense / agents · Difficulty: hard · Company: Google · Status: single report · Sourcename: Garage Labs — reported PM/AI PM question bank (2026)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,30 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Signals: calendar / location / task / time sensitivity
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Signals: calendar / location / task / time sensitivity</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">P(helpful) x value - interruption cost &gt; threshold?</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">no | yes</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Stay silent [Proactive intervention]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">accept / dismiss / snooze / never</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Per-user threshold + proactivity dial</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Primary eval: intervention precision (useful rate)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Signals: calendar / location / task / time sensitivity
         |
         v
 P(helpful) x value  -  interruption cost  &gt;  threshold?
@@ -190,7 +216,22 @@ P(helpful) x value  -  interruption cost  &gt;  threshold?
               accept / dismiss / snooze / never
                                      |
               Per-user threshold + proactivity dial
-Primary eval: intervention precision (useful rate)</code></pre>
+Primary eval: intervention precision (useful rate)</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Proactivity is a sequential decision under uncertainty, and silence must be priced as a real action with zero interruption cost. For a candidate intervention, let \(p\) be the probability it is genuinely useful now, \(v\) the value if useful, \(c\) the interruption cost if not, and \(d\) the decay cost of waiting (a missed train is not the same as a missed trivia suggestion). Intervene only when</p>
+<div class="math-display">\[p\,v - (1-p)c &gt; \max(0,\ \text{value of waiting})
+\qquad\Longleftrightarrow\qquad
+p &gt; \frac{c}{v+c}\ \text{(when waiting is free)}\]</div>
+<p>The threshold \(p^*=c/(v+c)\) is the whole policy in miniature. A silent card on a lock screen has low \(c\), so a modest \(p\) suffices; a voice interruption in a meeting has high \(c\), so only near-certain, time-critical help clears the bar. Driving inverts part of this: \(v\) for a reroute is high, but \(c\) for a complex spoken explanation is also high, so the correct intervention is short, glanceable or deferred — modality is part of the threshold, not a presentation detail afterwards.</p>
+<p>Estimating \(p\) requires calibrated signals, not vibes: calendar state, location and motion, whether the user is mid-conversation, recent dismissal history for this intervention class, and the model's own uncertainty about the underlying fact. Dismissals are labels, but biased ones — users dismiss good suggestions at bad moments — so log context with the dismissal and learn per-context thresholds. Also budget interruptions: the fifth helpful nudge today is not five times as welcome, because attention cost is convex in frequency. A daily interruption budget by surface forces the system to spend its nudges on the highest expected-value moments.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Hypothetically, a “leave now for your flight” alert has \(v=₹4{,}000\) in avoided rebooking and stress, \(c=₹60\) if unnecessary, so \(p^*=60/4060\approx1.5\%\): alert on weak evidence. A shopping suggestion with \(v=₹80\), \(c=₹120\) in annoyance and trust erosion needs \(p&gt;60\%\). Suppose the system sends 10 suggestions weekly per user at average \(p=0.35\), \(v=₹150\), \(c=₹100\): expected net is \(10\times(0.35\times150-0.65\times100)=10\times(-12.5)=-₹125\) weekly — value-destroying despite “35% acceptance”. Raising precision to \(p=0.55\) by sending only the best 5 gives \(5\times(82.5-45)=+₹187.5\). Break-even precision at these values is \(100/250=40\%\); below it, every extra intervention is a withdrawal from trust. Sensitivity: if \(c\) doubles in meetings, \(p^*\) rises from 40% to about 57%, so the same suggestion must be suppressed or queued.</p>
+<p>Edge probes: “It reminded me about a surprise party in front of the guest.” Context includes who else can hear or see the surface; shared-screen and speaker contexts need a privacy multiplier on \(c\), effectively a near-veto for personal content. “User never dismisses, just mutes.” Mute/opt-out is the terminal metric; precision among remaining users is survivorship bias. “Emergencies?” Safety-critical alerts bypass the budget but need a narrow, audited definition or every growth team will label its nudge urgent. “Why did I get this?” Show the triggering signal in plain language and offer “less like this”, “never in meetings”, and “snooze today” as distinct controls, because they teach different parameters.</p>
+<p>Decision rules: if precision for an intervention class is below its \(p^*\) for two consecutive weeks, then raise its threshold or retire it, do not compensate with more volume. If dismissals cluster in a context, then that context gets a higher \(c\) automatically. If an action is irreversible (sending, paying, deleting), then proactivity may propose but never execute without confirmation. If the user sets a quiet context, then only pre-declared safety alerts may break it. If you cannot explain the trigger, then do not interrupt — unexplained proactivity reads as surveillance.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Allocating user attention in proactive LLM agents: https://arxiv.org/html/2610.24411</li>
+<li>Interruption as negative help in proactive assistance: https://arxiv.org/abs/2612.12824</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -230,7 +271,7 @@ Primary eval: intervention precision (useful rate)</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is proactivity threshold: value of interruption vs annoyance cost. I would start by frame as expected value: P(helpful) × value − interruption cost; threshold varies by context (driving, meeting, idle) and reversibility of the action. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0004-north-star-goal-for-an-ai-only-social-network.html'>&larr; North-star goal for an AI-only social network</a><a class='next' href='0006-volunteering-product-live-prototype.html'>Volunteering product + live prototype &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

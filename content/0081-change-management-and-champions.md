@@ -56,6 +56,27 @@ Feedback loop with visible fixes shipped
 Manager goals/incentives reward using the tool
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Adoption is multiplicative, not additive. An operator uses the workflow only if they know it exists, believe it helps rather than threatens them, can operate it under time pressure, and are not punished by their manager's targets for doing so. Model weekly active use for a team as $A = N \times a \times d \times k \times r$, where $N$ is eligible operators and $a,d,k,r$ are the fractions clearing awareness, desire, knowledge/ability, and reinforcement. The derivation matters because the smallest factor caps everything: raising training quality $k$ from $0.80$ to $0.95$ gains little if desire $d=0.35$ because operators expect headcount cuts. Champions act mainly on $d$ and $r$: a respected peer demonstrating a hated step disappearing is evidence no vendor slide provides, and public credit makes helping others status-positive rather than extra unpaid work. Measure each factor separately — attendance for $a$, pulse survey and opt-in rate for $d$, task completion without help for $k$, and repeat use in week four for $r$ — otherwise a flat usage curve tells you nothing about which lever to pull.
+
+$$A = N \cdot a \cdot d \cdot k \cdot r, \qquad \frac{\partial A}{\partial d} = \frac{A}{d}$$
+
+The elasticity form says a proportional improvement in the weakest factor yields the same proportional gain in adoption, so diagnose the minimum before funding more of what is already strong.
+
+**Hypothetical sensitivity (invented numbers, distinct from the example above).** Suppose $N=240$ claims handlers, with $a=0.90$, $d=0.45$, $k=0.80$, $r=0.70$, giving $A=240 \times 0.90 \times 0.45 \times 0.80 \times 0.70 \approx 54$ weekly users. A champion programme costing ₹3,00,000 per quarter lifts $d$ to $0.65$ and $r$ to $0.80$, so $A \approx 90$, or 36 extra users. If each active user saves 3.5 hours weekly at a loaded ₹650/hour, incremental value is $36 \times 3.5 \times 650 \times 13 \approx$ ₹10.6 lakh per quarter. Break-even needs only $300{,}000/(3.5 \times 650 \times 13) \approx 10.2$, i.e. 11 extra sustained users; equivalently $d$ must rise from $0.45$ to about $0.54$ holding the rest fixed. If desire stays below that, spend on job-security messaging and workflow redesign, not more training seats.
+
+Edge cases interviewers probe: champions chosen by management rather than peers become seen as informers, so let teams nominate and rotate the role; a unionised or works-council site needs formal consultation before telemetry on individuals, so report team-level usage only; night shifts miss office hours, so record role-specific walkthroughs and staff one champion per shift; if the tool genuinely removes tasks, say which roles change and fund reskilling rather than promising nobody is affected; super-users can hoard complex cases and distort metrics, so track case mix, not just volume.
+
+Sequence the first six weeks explicitly: week one, shadow operators and map which hated step disappears; week two, champions co-design prompts and escalation paths on their own hardest cases; weeks three and four, one team pilots while a matched team waits, giving a credible comparison; week five, champions — not vendors — demo results to neighbouring teams; week six, managers publish updated targets reflecting assisted handling times. If the pilot team shows no time saving by week four, stop evangelising and return to workflow design, because enthusiasm cannot compensate for a tool that adds work.
+
+Decision rules: if $d<0.50$ in the pulse survey, then pause rollout expansion and fix incentives and job-impact messaging first; if task completion without help is below $75\%$ after two sessions, then simplify the workflow instead of adding training; if week-four repeat use falls below $60\%$ of week-one users, then inspect manager targets and remove any metric that penalises AI-assisted handling time; if a champion's team lags the site median by over 15 points, then replace or support that champion rather than blaming operators; if added clicks exceed removed clicks in time-and-motion sampling, then do not launch until parity is reached.
+
+### Sources
+
+- [Prosci ADKAR Model](https://www.prosci.com/methodology/adkar)
+- [Microsoft Learn: Drive Microsoft 365 Copilot adoption](https://learn.microsoft.com/en-us/training/modules/implement-microsoft-365-copilot/8-drive-microsoft-365-copilot-adoption)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

@@ -53,6 +53,27 @@ Aggregates/slices reported out only with approval
 Release gate: same thresholds as cloud, evidenced locally
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**The binding constraint is statistical, not architectural.** Moving the harness inside the boundary solves data egress, but the release gate still needs enough labelled cases to distinguish a real regression from noise. For a pass rate near $p$, the labelled sample needed for margin $e$ at 95% confidence is approximately
+
+$$n \approx \frac{z^2\,p(1-p)}{e^2}, \qquad z \approx 1.96$$
+
+At $p=0.85$ and $e=0.02$, that is $3.8416 \times 0.1275 / 0.0004 \approx 1{,}225$ cases for the headline number alone. Slices are where in-boundary evals quietly fail: a critical slice with only 150 cases has margin $1.96\sqrt{0.85\times0.15/150} \approx 5.7$ percentage points, so a "pass" there is nearly uninformative. The design consequence is to budget SME labelling by slice risk, oversampling rare-but-severe categories and reporting confidence intervals, not point scores. Aggregates leaving the boundary need the dual protection: small cells can re-identify the underlying cases, so slice results below a minimum cell size are suppressed or pooled, and the customer approves the exact aggregate schema before the first run — the egress contract is part of the eval design, not an afterthought.
+
+**Hypothetical sensitivity (invented numbers).** Suppose the golden set holds 1,800 cases and customer SMEs need 6 minutes per case to label, at a loaded ₹1,200 per hour. Labelling costs $1{,}800 \times 0.1 \times 1{,}200 = ₹216{,}000$ per full refresh. Suppose each release gated by this set avoids, in expectation, one bad deployment per year costing ₹1.5 million in rollback, rework and customer remediation, and the set is refreshed twice a year for ₹432,000. Break-even is $432{,}000/1{,}500{,}000 \approx 0.29$ avoided bad releases per year — the set pays if it stops roughly one bad release every three and a half years. Sensitivity: if labelling time doubles to 12 minutes because the rubric is ambiguous, annual cost becomes ₹864,000 and break-even rises to 0.58 avoided releases per year, which argues for fixing rubric clarity and double-labelling only a 10% overlap sample for agreement checks rather than labelling everything twice.
+
+**Probes interviewers add.** "Your judge model runs inside too — who evaluates the judge?" Answer: a frozen judge version, calibrated against SME labels on an overlap sample each release, with drift in judge–human agreement itself gated. "Golden cases leak into prompts or fine-tuning?" Answer: access-controlled storage, canary strings, and a held-out refresh slice the builders never see. "SMEs disagree with each other?" Answer: measure inter-rater agreement, adjudicate disagreements into rubric clarifications, and treat persistent disagreement as a product-spec bug, not label noise. "Customer wants raw failures sent to your cloud for debugging?" Answer: refuse by design; reproduce with synthetic analogues or debug in-boundary, because one exception voids the trust the architecture bought.
+
+Sampling design deserves one more pass: stratify by the dimensions the customer actually fears — document type, language, region, customer segment, adversarial phrasing — and allocate labels proportionally to risk rather than traffic, since traffic-proportional sampling spends the budget re-confirming the easy majority. Refresh cadence matters as much as size; a golden set frozen at launch slowly stops representing production as documents, policies and user behaviour move, so schedule partial refreshes that replace a fraction of cases each cycle while retaining an anchor subset for trend comparability across releases.
+
+**Decision rules.** If a release-critical slice has $n < 200$, then report it as directional only and block claims of slice-level parity. If the lower 95% confidence bound sits below the ship threshold, then the release does not ship, however good the point estimate looks. If any exported aggregate cell covers fewer than 30 cases, then suppress or pool it before it leaves. If judge–human agreement drops below 85% on the overlap sample, then freeze automated gating until recalibrated.
+
+### Sources
+
+- [Inspect — UK AI Security Institute evaluation framework](https://inspect.aisi.org.uk/)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

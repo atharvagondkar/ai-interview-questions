@@ -51,6 +51,29 @@ Deterministic logic        Error cost x error rate > value?
                                               AI drafts only
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+The disciplined way to decline AI is to compare error structures, not fashions. Deterministic logic fails loudly and reproducibly: the same input yields the same wrong output, which can be found, fixed and regression-tested. A model fails probabilistically and contextually, so correctness becomes a rate to be monitored forever, with drift when inputs, prompts or checkpoints change. Where rules are stable and correctness is binary — tax calculation, permission checks, billing arithmetic, eligibility thresholds — paying that monitoring tax buys nothing. Where inputs are messy language, images or judgement under ambiguity, deterministic systems cannot express the task at all, and a managed error rate is the price of capability. The PM skill is locating the boundary inside one product, often using AI to interpret and draft while deterministic code decides and executes.
+
+Compare total cost per decision over volume $N$:
+
+$$C_{\text{AI}} = N\left(c_{\text{infer}} + e_{\text{AI}} c_{\text{err}} + c_{\text{review}}\right) + C_{\text{eval/monitor}}, \qquad C_{\text{rules}} = N\left(c_{\text{run}} + e_{\text{rules}} c_{\text{err}}\right) + C_{\text{maintain}}$$
+
+AI wins only when its accuracy or capability advantage, valued through lower $e$ or tasks rules cannot do, exceeds inference, review and perpetual evaluation costs. Latency and data-boundary constraints act as vetoes before arithmetic: a $50$-millisecond budget or a prohibition on data leaving a VPC can disqualify a model whose spreadsheet looks attractive. Accountability is another veto class; if a named human must sign a regulatory filing, AI may prepare evidence but the decision architecture must keep the human genuinely deciding, not rubber-stamping at machine speed.
+
+Hypothetical sensitivity example: an invoice-field extraction step runs $N=2{,}000{,}000$ documents monthly. Rules plus OCR cost $c_{\text{run}}=\$0.002$ with error rate $3\%$; an LLM costs $c_{\text{infer}}=\$0.03$ with error rate $1.2\%$; each error costs $c_{\text{err}}=\$1.50$ in correction. Rules cost per document: $0.002+0.03(1.50)=\$0.047$, monthly $\$94{,}000$. LLM: $0.03+0.012(1.50)=\$0.048$, monthly $\$96{,}000$, before evaluation overhead — a wash despite better accuracy. Break-even error cost solves $0.002+0.03c=0.03+0.012c$, giving $c=0.028/0.018\approx\$1.56$; above that AI wins, below it rules win. Sensitivity: routing only the $15\%$ of documents where rules report low confidence to the LLM captures most error reduction at $15\%$ of inference spend, typically dominating either pure approach — the hybrid is often the real answer interviewers reward.
+
+Edge cases: a fashionable chatbot replacing a working form usually adds latency, ambiguity and accessibility problems while removing structured data quality. Conversely, refusing AI for free-text triage because rules feel safer can entrench a brittle keyword system with worse hidden error. Interviewers may probe small-data regimes where a classifier or even a lookup table beats a foundation model on cost and auditability. Another probe is future-proofing: if model costs fall tenfold, revisit the arithmetic, but keep vetoes about accountability and data boundaries until those constraints themselves change.
+
+Decision rules: if correctness is binary and rules are stable, then build deterministic logic; if error cost times error rate exceeds value created, then do not automate the decision; if a human must sign, then AI drafts and evidences but never decides alone. If a hybrid router captures most benefit at a fraction of cost, then ship the hybrid and say why purity lost.
+
+Hybrid architectures deserve a named pattern in your answer: model interprets, code decides, human owns exceptions. A model may extract fields from a messy email, classify urgency or draft a response, while deterministic validation checks amounts, permissions and policy before anything executes. This pattern captures most of the capability where ambiguity lives and keeps auditability where consequences live. Interviewers probing whether you are anti-AI should hear that you are pro-boundary: the question is never AI or not, but which sub-decision earns probabilistic treatment.
+
+### Sources
+
+- Retrieval-augmented generation paper: https://arxiv.org/abs/2005.11401
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

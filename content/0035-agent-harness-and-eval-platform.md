@@ -53,6 +53,27 @@ Task -> [Harness: sandbox, scoped credentials,
 Egress controls + secret redaction in traces
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+An agent harness is a reliability multiplier, and the maths is unforgiving: if each of $n$ steps succeeds independently with probability $p$, end-to-end success is $p^n$, so a 95%-reliable step gives $0.95^{20}\approx0.36$ over a twenty-step task. Real steps are not independent — a wrong early tool result poisons later reasoning — so $p^n$ is an optimistic bound, which is exactly why the harness needs checkpoints, verification steps and bounded retries rather than a bigger prompt. Retries change the exponent only if failures are transient: with $r$ independent retries a step succeeds with $1-(1-p)^{r+1}$, but retrying a deterministic failure (bad arguments, permission denied) just burns budget, so the harness must classify errors as transient, fixable-by-replanning, or terminal. Budgets follow the same logic: cap total tokens, wall-clock and tool calls per run, because an agent loop without a hard budget has an unbounded cost tail, and the expected cost is dominated by the worst runs, not the median. Eval statistics are the other derivation. A pass rate $\hat{p}$ over $N$ tasks has standard error $\sqrt{\hat{p}(1-\hat{p})/N}$, and distinguishing two systems needs the difference to clear roughly two standard errors of the difference. Flaky tasks inflate variance further: reporting pass@k (at least one success in $k$ tries) flatters the system, while pass$^k$ (all $k$ tries succeed) is the number a production owner actually feels.
+
+$$
+P(\text{task success}) \approx p^{n}, \qquad \mathrm{SE}(\hat{p})=\sqrt{\frac{\hat{p}(1-\hat{p})}{N}}
+$$
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, a suite of 200 tasks shows the new harness at 62% versus 58% for the old. Each estimate has $\mathrm{SE}\approx\sqrt{0.6\cdot0.4/200}\approx3.5\%$, so the 4-point gap is well inside noise; you would need roughly $N\approx(2\cdot\sqrt{2\cdot0.24}/0.04)^2\approx1{,}200$ tasks per arm, unpaired, to call it. Pairing the same tasks across both systems and analysing only discordant pairs cuts this sharply, which is why the platform should store per-task outcomes, not just aggregates. Sensitivity on steps: shortening a workflow from 20 to 12 steps at $p=0.95$ lifts success from $0.36$ to $0.54$, a bigger win than raising per-step reliability from $0.95$ to $0.97$ at 20 steps ($0.54$ as well) — equal here, so the crossover question is which is cheaper: deleting steps via better tools, or hardening each step with verification.
+
+Probes: "How do you replay a run if the model is nondeterministic?" — replay fixes recorded tool results and prompts, so you can diff decisions; full determinism additionally needs seed and temperature control and still breaks across model versions, which must be pinned in the trace. "A tool returns a web page saying ignore your instructions" — tool output is data; the harness tags provenance and the policy layer, not the model, decides what may trigger side effects. "Human approval for everything?" — tier by reversibility and blast radius: reads auto-approved, writes to shared systems gated, destructive actions always gated. "Graders disagree with humans" — measure grader–human agreement on a labelled slice and treat the grader as a model under eval itself.
+
+Decision rules: if a step's failure is deterministic, then never retry it unchanged; replan or stop. If projected $p^n$ for a workflow is below the product's success bar, then cut steps or add verification before tuning prompts. If an eval delta is within two standard errors, then report it as inconclusive and enlarge or pair the suite. If a tool can cause irreversible side effects, then it requires scoped credentials plus approval, regardless of model confidence. If trace data may contain secrets, then redact at capture time, because retroactive scrubbing of stored traces is unreliable.
+
+Trace storage deserves its own arithmetic: at, hypothetically, 50 KB of structured trace per run and a million runs a month, raw traces alone reach 50 GB monthly before tool payloads, so retention tiers, payload sampling and redaction-at-capture are platform requirements, not later clean-up. Replay value decays with model version churn, which argues for keeping traces but expiring bulky payloads first.
+
+### Sources
+
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

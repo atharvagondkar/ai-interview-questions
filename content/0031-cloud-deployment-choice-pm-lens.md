@@ -51,6 +51,29 @@ One cloud excellent first -> second when pipeline pays
 BYOC / VPC as enterprise tier; triple-testing cost counted
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Cloud choice for an enterprise AI product is rarely an engineering preference; it is a sales gate created by data residency, existing cloud commitments, security review and procurement gravity. A customer standardised on one cloud experiences your deployment on another as new vendor risk, new data flows and a new security questionnaire, however elegant your architecture. The PM derivation weighs pipeline unlocked per cloud against the permanent tax of portability: abstraction layers, lowest-common-denominator features, tripled testing and slower adoption of native managed services. Portability is an insurance premium, worth paying where customers demonstrably demand it and wasteful where it merely flatters architectural taste. Sequencing — one cloud excellent first, additional clouds when qualified pipeline justifies them — converts an ideology debate into a revenue threshold.
+
+Annual value of supporting an additional cloud can be written as
+
+$$V_{\text{cloud}} = \sum_{d} P(\text{win}_d \mid \text{cloud}) \times ACV_d \times m - (C_{\text{build}} + C_{\text{test}} + C_{\text{ops}} + C_{\text{feature lag}})$$
+
+summed over deals $d$ genuinely gated on that cloud, with margin $m$. The discipline is in $P(\text{win} \mid \text{cloud})$: deals that would close anyway on the existing cloud contribute nothing, and sales optimism must be discounted by historical conversion. Native services enter through $C_{\text{feature lag}}$ and unit economics — managed vector search, GPU serving or identity integration may be cheaper and better natively, so the agnostic core should sit behind interfaces that permit native implementations per cloud rather than forbidding them everywhere.
+
+Hypothetical sensitivity example: supporting a second cloud costs $\$600{,}000$ yearly across build amortisation, testing matrix and operations. Qualified pipeline gated on it is $14$ deals averaging $\$180{,}000$ annual contract value at $70\%$ margin. If cloud support lifts win probability from $10\%$ to $35\%$, incremental expected margin is $14 \times 0.25 \times 180{,}000 \times 0.70 = \$441{,}000$, below the $\$600{,}000$ cost. Break-even win-probability lift is $600{,}000/(14 \times 180{,}000 \times 0.70)\approx34$ percentage points, or equivalently about $19$ such deals at a $25$-point lift. Sensitivity: a bring-your-own-cloud deployment inside the customer VPC may unlock the same deals for $\$250{,}000$ yearly by reusing one codebase with customer-side hosting, flipping the decision without full multi-cloud parity. Conversely, if two anchor deals worth $\$900{,}000$ each are truly gated, expected margin at a $25$-point lift is $2 \times 0.25 \times 900{,}000 \times 0.70=\$315{,}000$ from anchors alone, and strategic reference value may justify building ahead of the simple threshold — if named explicitly rather than smuggled in.
+
+Edge cases interviewers probe: data residency can make region, not cloud brand, the binding constraint, and model-provider availability differs by region, affecting latency and compliance simultaneously. Egress and cross-cloud data movement quietly destroy unit economics for retrieval-heavy products, so data gravity belongs in pricing. Security review timelines differ per cloud and per customer, making deployment shape a time-to-revenue variable. A customer demanding on-premise for a workload that needs frontier-model access forces an honest conversation about which capabilities degrade offline.
+
+Decision rules: if gated pipeline expected margin exceeds portability cost for two consecutive quarters, then fund the next cloud; if a native service cuts unit cost or latency materially, then adopt it behind an interface rather than blocking on purity; if BYOC unlocks the same deals cheaper, then sell BYOC as the enterprise tier. Never promise multi-cloud parity dates that the testing matrix cannot support.
+
+Migration and exit costs belong in the customer conversation, not only your roadmap: enterprises ask how they leave, what data exports look like and whether models or prompts tuned in your product remain usable elsewhere. A credible exit story paradoxically accelerates entry, because procurement risk falls. Similarly, your own exit from a cloud — if pricing, GPU availability or regional policy shifts — should be rehearsed at the architecture level, with data formats and infrastructure definitions kept portable enough that the threat is real.
+
+### Sources
+
+- AWS Well-Architected Framework: https://aws.amazon.com/architecture/well-architected/
+- Google Cloud Architecture Framework: https://cloud.google.com/architecture/framework
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

@@ -4,6 +4,9 @@
 <title>Go-to-market for animal-language translation · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="go-to-market-for-animal-language-translation">Go-to-market for animal-language translation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>Go-to-market for animal-language translation</span></nav><div class='page-meta'>AI Product Manager · 1,671 words · ~8 min read</div><article><h1 id="go-to-market-for-animal-language-translation">Go-to-market for animal-language translation</h1>
 <blockquote>Category: Product sense / GTM · Difficulty: hard · Company: Not named in source · Status: single report · Sourcename: Garage Labs — reported PM/AI PM question bank (2026)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Animal vocalisation (species/context)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Animal vocalisation (species/context)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[Signal model]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">distress/anomaly + confidence</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">(never "your dog said X")</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Vet / shelter / zoo / livestock pilot]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Prospective proof vs vet diagnosis / behaviourist labels</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">sensitivity + specificity per species/context</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Outcome-priced B2B</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">consumer pet product (later)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Animal vocalisation (species/context)
         |
         v
 [Signal model] -&gt; distress/anomaly + confidence
@@ -192,7 +224,20 @@ Prospective proof vs vet diagnosis / behaviourist labels
   sensitivity + specificity per species/context
         |
         v
-Outcome-priced B2B  --&gt;  consumer pet product (later)</code></pre>
+Outcome-priced B2B  --&gt;  consumer pet product (later)</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The scientific trap in this prompt is confusing a classifier over vocalisations with a translator of propositions. A bark, moo or alarm call may reliably shift the probability of a latent state — pain, separation, oestrus, predator presence — without carrying a sentence-like meaning you can render in English. The sellable object is therefore a posterior probability with a context, and its value is governed by base rates. For a distress detector with sensitivity \(Se\), specificity \(Sp\) and true prevalence \(\pi\) in the monitored window, positive predictive value is</p>
+<div class="math-display">\[PPV=\frac{Se\,\pi}{Se\,\pi+(1-Sp)(1-\pi)}\]</div>
+<p>This one equation explains the whole go-to-market. In a dairy herd during a disease outbreak, \(\pi\) may be high enough that alerts are usually real and a vet visit is cheap relative to lost yield. In a healthy pet at home, \(\pi\) for a serious event on a given day is tiny, so even a technically impressive detector produces mostly false alarms, anxious owners and unnecessary clinic visits. Same model, opposite product. You sequence markets by prevalence, ground-truth availability and cost of a false positive, not by how emotionally appealing the demo sounds.</p>
+<p>Claims discipline follows from the same maths. “Your dog is in pain” asserts a diagnosis; “vocal pattern consistent with distress, confidence 0.72, check appetite and mobility” asserts a triage signal. The second can be validated prospectively against vet examination, behaviourist coding or production outcomes; the first invites regulatory, welfare and reputational failure. Validation must be species-, breed-, age- and context-stratified, because a model trained on kennelled dogs may learn kennel acoustics, and a cattle model may learn the milking parlour's machinery schedule rather than the animal.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Hypothetically, monitor 20,000 dairy cows weekly. Assume 2% truly need intervention that week, \(Se=0.85\), \(Sp=0.96\). True alerts: \(20{,}000 \times 0.02 \times 0.85=340\). False alerts: \(20{,}000 \times 0.98 \times 0.04=784\). So \(PPV=340/(340+784)\approx30\%\). If each true early catch saves ₹6,000 and each false alert costs ₹450 in inspection labour, net value is \(340 \times 6{,}000 - 784 \times 450 = ₹20.4\text{ lakh} - ₹3.53\text{ lakh}=₹16.87\) lakh weekly before fees. Drop specificity to 0.90 and false alerts rise to 1,960, costing ₹8.82 lakh; still positive here, but inspection capacity may collapse. Break-even specificity, ignoring fees, solves \((1-Sp)\times19{,}600\times450=₹20.4\) lakh, giving \(1-Sp\approx0.231\), i.e. \(Sp\approx76.9\%\) — yet operationally you would demand far higher because alert fatigue destroys compliance long before accounting break-even. Move the identical detector to pets with \(\pi=0.001\) and \(PPV\) falls to roughly \(0.00085/(0.00085+0.03996)\approx2.1\%\): a consumer launch would be an anxiety machine.</p>
+<p>Follow-up probes: “What if owners demand translations?” Offer labelled interpretations with uncertainty and a record of what happened next, never first-person speech bubbles presented as fact. “How do you get labels?” Pay for prospective outcome labels — vet findings within 48 hours, treatment, mortality, milk yield — not crowd labels on clips, and pre-register endpoints so you cannot cherry-pick call types that worked. “A zoo wants enrichment insights.” That is a different claim (activity/arousal budgets) with lower harm and can be a paid research pilot, provided keepers can override and no welfare decision is automated. “Could playback harm animals?” Yes: synthetic calls can stress or habituate animals, so two-way communication is a research protocol with ethics review, not a consumer feature.</p>
+<p>Decision rules: if \(PPV\) at the customer's real prevalence is below 25% for an alert that triggers paid labour, then sell silent trend reports, not interruptive alerts. If sensitivity is high but specificity varies by site, then require per-site calibration before outcome pricing. If a claim cannot be tied to a measurable outcome within a defined window, then marketing may not make it. If consumer false-alert cost is emotional rather than financial, then raise the threshold until weekly alerts per household are rare enough to remain credible, even at the cost of recall.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Earth Species Project, research approach: https://earthspecies.org/what-we-do/</li>
+<li>Google Cloud on Earth Species Project: https://cloud.google.com/blog/transform/can-generative-ai-help-humans-understand-animals-earth-species-project-conservation</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -232,7 +277,7 @@ Outcome-priced B2B  --&gt;  consumer pet product (later)</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is selling an unverifiable capability without overclaiming. I would start by first buyer is not pet owners: vets, shelters, zoos, livestock/dairy operations where distress/illness signals have economic value and ground truth exists. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0001-productise-a-text-to-music-model.html'>&larr; Productise a text-to-music model</a><a class='next' href='0003-design-a-memory-machine.html'>Design a memory machine &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

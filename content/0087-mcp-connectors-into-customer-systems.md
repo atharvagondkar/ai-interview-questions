@@ -55,6 +55,27 @@ tool outputs = untrusted data (injection risk)
 Roll out per team; dashboards; kill switch per connector
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+An MCP connector converts model output into privileged action, so risk scales with the tool's blast radius, not with how friendly the demo feels. Score each tool by expected loss: $L = q \cdot s \cdot v$, where $q$ is the probability per period that the agent invokes it wrongly or is manipulated into invoking it, $s$ the scope of records or systems reachable with the granted credential, and $v$ the value or harm per affected record. Read-only tools still carry exfiltration risk through $s$: a search tool over all tickets can leak salary or legal data into a summary even though it never writes. Delegated identity shrinks $s$ to what the requesting user could already see, which is the single strongest control; a shared service account maximises $s$ and destroys per-user audit. Prompt injection via tool outputs raises $q$, because retrieved tickets, documents, and web pages are untrusted input that can contain instructions; treat tool results as data, enforce allowlists outside the model, and require human approval where $v$ is irreversible — payments, deletions, external messages, permission changes.
+
+$$L_{\text{tool}} = q \cdot s \cdot v, \qquad L_{\text{portfolio}} = \sum_{\text{tools}} L_{\text{tool}} \;\; \text{only if failures are independent}$$
+
+That independence caveat matters: one compromised credential or one injection that chains tools correlates losses, so portfolio risk is worse than the sum suggests.
+
+**Hypothetical sensitivity (invented numbers, distinct from the example above).** Suppose a ticket-update tool is called 20,000 times monthly, wrong-write probability $q=0.002$ per call, and each wrong write costs ₹3,500 in correction and customer impact. Expected monthly loss is $20{,}000 \times 0.002 \times 3{,}500 =$ ₹1.4 lakh. Adding approval for status changes to closed adds 40 seconds of human time at ₹12/second on 15% of calls: $20{,}000 \times 0.15 \times 40 \times 12 =$ ₹14.4 lakh monthly — far more than the loss it prevents unless approval cuts $q$ dramatically. Break-even: approval pays only if it prevents ₹14.4 lakh of harm, requiring per-incident cost above $14{,}40{,}000/(20{,}000 \times 0.002)=$ ₹36,000. So approve selectively: irreversible or high-value writes get human gates; routine reversible writes get validation, idempotency keys, and undo. Sensitivity flips for a payments tool where $v$ is ₹2 lakh per error — there, approval is obviously cheap.
+
+Edge cases interviewers probe: tool descriptions themselves can be poisoned by a malicious or compromised MCP server, so pin server versions and review description changes like code; OAuth tokens must be audience-scoped per server, never forwarded downstream; rate limits protect the customer's system from agent loops, and circuit breakers stop retry storms; audit logs need user, tool, arguments hash, and result, retained per the customer's policy; a connector that works in sandbox may hit different permission models in production, so negative tests — user without access must get nothing — are release gates, not nice-to-haves.
+
+Design tool schemas as a safety surface: narrow parameters with enums instead of free text where possible, server-side validation that rejects out-of-range amounts or record counts regardless of what the model requests, and dry-run modes that return a preview diff before any write commits. Scope OAuth grants per tool rather than per server, so revoking one dangerous capability does not break harmless reads. During rollout, review a daily sample of tool calls with the customer's security contact for the first fortnight; that shared scrutiny catches misuse patterns and builds the trust needed to expand scope later.
+
+Decision rules: if a tool writes externally or moves money, then require approval and idempotency before any pilot; if delegated user identity is unavailable, then restrict the connector to read-only, low-sensitivity data or do not ship; if negative permission tests fail even once, then block rollout for that connector; if tool error rate exceeds $5\%$ in a team pilot, then disable that connector via kill switch and debug offline; if a new tool's expected loss $L$ exceeds the workflow's monthly value, then narrow its scope until the inequality reverses.
+
+### Sources
+
+- [Model Context Protocol specification (2025-06-18)](https://modelcontextprotocol.io/specification/2025-06-18)
+- [RFC 9700: OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

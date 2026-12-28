@@ -53,6 +53,27 @@ Shadow tables --> atomic swap --> AI features
 lineage records which data version produced which answer
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Exactly-once is a property of effects, not deliveries.** Networks deliver at-least-once once retries exist, so the pipeline must make re-applying an event harmless. Formally, if $f(s,e)$ is the state transition for event $e$, idempotence demands $f(f(s,e),e)=f(s,e)$ for every reachable state $s$. An upsert keyed by a stable idempotency key $k(e)$ achieves this only if the key identifies the business event, not the delivery attempt — a UUID minted per retry defeats the entire design. Watermarks add the time dimension: with partition progress $p_i$ and allowed lateness $\ell$, the watermark is
+
+$$W = \min_i p_i - \ell$$
+
+and any event with event-time below $W$ is late by policy, routed to a side output or a correction stream rather than silently dropped or silently rewriting history. Dedupe state also has a cost derivation: retaining keys for $D$ days at $N$ events per day and $m$ bytes per key costs $N \cdot D \cdot m$ bytes, and $D$ must exceed the maximum plausible retry-plus-backfill horizon or duplicates resurrect after expiry. Backfills are then just replays through the same $f$, landing in a shadow table whose row counts, checksums and feature distributions are diffed before an atomic swap; downstream AI features record the snapshot id so any answer can be traced to the data version that produced it.
+
+**Hypothetical sensitivity (invented numbers).** Suppose 2.4 million events per day, a measured duplicate rate of 0.8% under retry storms, and each corrupted feature row costing ₹35 in downstream rework, refunds or manual review. Expected daily damage without dedupe is $2{,}400{,}000 \times 0.008 \times 35 = ₹672{,}000$. Suppose the dedupe store plus shadow-table backfill machinery costs ₹9,000 per day all-in. Break-even duplicate rate is $9{,}000/(2{,}400{,}000\times35) \approx 0.011\%$ — roughly one duplicate in 9,300 events. Sensitivity: even if corruption cost is only ₹2 per row, break-even is $9{,}000/4{,}800{,}000 \approx 0.19\%$, still below the observed 0.8%, so the machinery pays. It stops paying only when duplicates are rarer than about 0.01% *and* cheap, which is exactly the measurement to demand before descoping.
+
+**Probes interviewers add.** "Same key, different payload — now what?" Answer: store a payload hash beside the key; a hash mismatch is a producer bug or key reuse, so quarantine and alert rather than last-write-wins. "A correction arrives three weeks late, past the watermark?" Answer: it enters the correction stream, restates affected partitions, and feature owners get a version bump — lateness policy governs automation, not truth. "Backfill overwrites a human's manual fix?" Answer: manual corrections live in an overlay table merged after replay, so replay can never clobber them. "A deletion request must erase a customer from features already computed?" Answer: tombstone events propagate through the same pipeline, shadow rebuild excludes the subject, and lineage proves which snapshots were restated.
+
+Feature-store consumers need the same discipline on the read side: point-in-time correctness means a training example may only join feature values whose event-time and ingestion-time both precede the label time, otherwise backfilled corrections leak future information into training and offline metrics flatter a model that will disappoint online. Versioned snapshots make this join reproducible, and the lineage record should name the snapshot, transform version and watermark policy together, because any one alone cannot recreate the feature row an auditor is asking about.
+
+**Decision rules.** If the dedupe retention $D$ is shorter than the longest backfill horizon, then extend retention or accept and document duplicate resurrection. If late events exceed 0.5% of daily volume, then revisit $\ell$ and producer clocks before blaming consumers. If a shadow-table diff moves any headline feature mean by more than 2%, then block the swap pending owner sign-off. If schema contracts fail on more than 0.1% of rows, then quarantine the batch and page the producer; never coerce silently into AI features.
+
+### Sources
+
+- [Apache Kafka documentation — delivery semantics](https://kafka.apache.org/documentation/#semantics)
+- [Apache Iceberg documentation](https://iceberg.apache.org/docs/latest/)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

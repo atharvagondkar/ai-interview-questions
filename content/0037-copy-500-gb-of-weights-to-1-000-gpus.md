@@ -53,6 +53,27 @@ Pre-staged node caches; delta updates; stream layers
 while rest downloads; stagger to avoid thundering herd
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Three lower bounds compete, and the real answer is their maximum. First, each worker must ingest $S=500$ GB over its own 10 Gbps link: $8S/10^{10}=400$ s, regardless of topology. Second, whatever the source side can emit: if one origin with a 10 Gbps uplink feeds everyone naively, it must send $1000S$, giving $1000\cdot400=400{,}000$ s, about 4.6 days. Third, any bisection cut of the network: if the fleet sits behind aggregate cross-rack bandwidth $B_{bis}$, at least the bytes destined across that cut divided by $B_{bis}$ must elapse. Tree broadcast defeats the second bound by turning receivers into senders: in a binary tree the source sends each chunk once to a few children, who forward it, so source egress stays near $S$ while depth grows as $\log_2 1000\approx10$. But a naive store-and-forward tree multiplies latency by depth; the fix is pipelining — split weights into chunks and forward each chunk as soon as it arrives, so total time approaches
+
+$$
+T \approx \frac{8S}{B_{link}} + \text{depth}\cdot\frac{8C}{B_{link}}
+$$
+
+for chunk size $C$, where the second term is pipeline fill. With $C=64$ MB, each hop adds about $0.05$ s, so ten hops add half a second against a 400 s transfer: negligible. Shrink chunks too far, though, and per-chunk overhead (hashing, scheduling, TCP/NCCL setup) dominates; grow them and a straggler or failed node wastes more re-sent work. This is the same latency–bandwidth product reasoning as any bulk-transfer system, and saying so shows the interviewer you see the general shape.
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, links deliver only 70% of line rate after protocol overhead and contention, so effective bandwidth is 7 Gbps and the per-worker floor rises to about $400/0.7\approx571$ s. If instead each rack of 32 GPUs shares a 100 Gbps uplink, the rack must ingest $32\cdot500$ GB $=128$ Tb through that uplink, taking $128{,}000/100=1{,}280$ s even with perfect peer exchange inside the rack — the bisection bound now dominates the per-worker bound by more than a factor of two. The crossover: rack uplink stops binding when it reaches $32\cdot10=320$ Gbps, i.e. when aggregate uplink matches the sum of worker links. Below that, buying faster worker NICs changes nothing; above it, the 400 s floor rules and only compression, delta updates, or pre-staging help. Delta updates change $S$ itself: if a new checkpoint differs in 5% of bytes, effective $S$ falls to 25 GB and every bound scales down twentyfold, which is why version-to-version diffing beats topology cleverness when it applies.
+
+Probes: "One worker dies at 90%" — chunk-level checksums and resumable manifests mean only missing chunks are re-fetched, ideally from a peer in the same rack. "Weights must be live by a deadline, not eventually" — stream layer by layer and start serving with early layers resident only if the runtime supports it; otherwise prioritise a subset of workers to full readiness rather than all workers to 90%. "Can we compress?" — bf16 weights are near-entropy; expect little from generic compression, more from quantised distribution with on-device dequantisation if quality allows. "Why not object storage for everyone?" — that just moves the source bound to the storage service's aggregate egress and your bill; it works if that egress is provisioned, which is a cost question, not a physics escape.
+
+Decision rules: if source egress divided by fleet size is below per-worker link speed, then tree or peer broadcast is mandatory. If a rack or availability-zone cut binds, then seed at least one full copy inside each such domain first. If chunk transfer time approaches per-chunk overhead, then increase chunk size; if failure re-send cost dominates, then shrink it. If checkpoints update frequently with small diffs, then invest in delta distribution before faster links. If the deadline is below the per-worker floor of 400 s, then say so plainly: pre-stage or shrink the payload, because no topology beats ingestion bandwidth.
+
+### Sources
+
+- [NCCL collective communication functions, including broadcast](https://docs.nvidia.com/deeplearning/nccl/archives/nccl_2292/user-guide/docs/api/colls.html)
+- [PyTorch distributed communication package](https://pytorch.org/docs/stable/distributed.html)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

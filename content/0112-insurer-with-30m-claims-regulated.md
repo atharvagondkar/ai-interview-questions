@@ -56,6 +56,25 @@ Audit trail; explainable denials; bias testing by group
 appeal/overturn rate = ground truth; surge plan for peaks
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+At 30M claims a year (~82,000/day), triage is a queueing and expected-loss problem wearing a machine-learning costume. Each claim routed to a human costs handling time and delay; each auto-decided claim carries a probability of being wrong times the severity of that error — leakage on overpayment, regulatory and reputational cost on wrongful denial, which are not symmetric and must not share one threshold. Auto-approve a segment only while
+
+$$P(\text{wrong} \mid \text{segment}) \times E[\text{severity}] \;<\; C_{manual} + C_{delay}$$
+
+and set denial thresholds far stricter than approval thresholds, because an unexplained automated denial is precisely what insurance regulation targets: adverse decisions need reasons a claimant and an examiner can inspect, bias testing across protected groups, and a complete audit trail reconstructing which model, data, and policy version decided each claim. Scale cuts both ways: 30M claims give superb statistical power to detect drift and disparate impact within days, but a 0.1% systematic error is 30,000 mishandled claimants and a headline. Peak load is the other trap — catastrophe events can multiply inflow several-fold for days, so the design needs surge behaviour (relax auto-approve thresholds for low-value claims, defer document enrichment, protect the human queue for complex cases) decided in advance, not improvised during a flood. Ground truth arrives late and biased: appeal overturns measure only errors claimants noticed and contested, so supplement with random audit sampling of auto-decisions, including approvals nobody complained about.
+
+**Hypothetical sensitivity (illustrative numbers only).** Take one slice: 1.8M motor-glass claims/year averaging ₹9,500, manual handling a hypothetical ₹420/claim, automated processing ₹35, and average leakage of ₹3,800 when an auto-approval is wrong (inflated invoice paid). Pure economics permits a wrong rate up to $(420-35)/3{,}800 \approx 10.1\%$ before automation stops paying — but that break-even is a trap, because fairness, fraud adaptation, and examiner expectations bind far earlier: cap the slice at a 1.5% audited error rate and the economics still clear easily, saving roughly $1.8\text{M} \times (385 - 0.015 \times 3{,}800) \approx 1.8\text{M} \times ₹328 \approx ₹59$ crore/year on this slice alone. Fraudsters adapt to any published threshold, so if wrong-rate drifts from 1.5% to 4% as garages learn the limit, leakage triples while the dashboard still shows "savings" — hence random audits: sampling 3,000 auto-approvals/month estimates a 1% error rate to about ±0.36 points (standard error $\sqrt{0.01 \times 0.99/3000} \approx 0.18\%$), enough to catch a doubling within a month.
+
+Edge cases interviewers probe: "Model is accurate overall but denies one region at twice the rate" — segment-level fairness metrics and less-discriminatory-alternative searches are launch gates, not post-hoc reports. "Documents are photos of handwritten bills" — document-understanding confidence must feed triage; low extraction confidence routes to humans regardless of claim value. "Regulator asks why claim #X was denied" — you must replay the exact inputs, model version, and reason codes, or the programme pauses. "Catastrophe surge triples volume" — pre-agreed surge thresholds and overtime triggers, with denial automation suspended first. "Adjusters rubber-stamp the assist tier" — measure override rates; near-zero overrides mean you have automation without accountability, so insert blind second reviews on a sample.
+
+Decision rules: if a segment's audited error rate exceeds its cap (say 1.5% for low-value approvals, near-zero tolerance for automated denials), tighten thresholds automatically and notify compliance. If override rates in the assist tier fall under 2%, treat it as unsupervised automation and re-impose review sampling. If extraction confidence on any required field is under 0.9, route to a human even for small claims. If inflow exceeds 2× the daily norm, invoke the surge playbook and freeze threshold changes until volume normalises. If a protected-group outcome gap exceeds the pre-registered tolerance on monthly testing, halt expansion of auto-decisions pending a documented remediation plan.
+
+### Sources
+
+- NAIC, Model Bulletin: Use of Artificial Intelligence Systems by Insurers: https://content.naic.org/sites/default/files/national_meeting/Materials-Att-3-2023-11-22-Model-Bulletin-NM-Draft_%20Clean.pdf
+- Regulation (EU) 2024/1689 (AI Act), Official Journal: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

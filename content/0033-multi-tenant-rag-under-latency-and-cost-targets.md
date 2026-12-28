@@ -51,6 +51,29 @@ Cost metric: cost per successful answer
 Evals per tenant: recall@k, faithfulness, abstention
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+The binding constraint is rarely raw ANN speed; it is the sum of stage latencies at high utilisation plus decode, which is serial in output tokens. Write the budget as $L = L_{embed}+L_{ann}+L_{rerank}+L_{prefill}+n_{out}\cdot t_{decode}$, where prefill grows roughly linearly in context tokens for the MLP and quadratically for attention, while decode pays one weight-read per token at small batch. Queueing makes the tail worse than the mean: for a stage with utilisation $\rho=\lambda/\mu$, mean waiting scales like $\rho/(1-\rho)$ in the simplest M/M/1 picture, so moving a shared reranker from $\rho=0.5$ to $\rho=0.9$ multiplies waiting roughly ninefold even though service time is unchanged. That is the mathematical form of the noisy-neighbour problem, and why per-tenant token buckets must bound $\lambda$ before queues form, not after p95 has already blown up. Cost has the same structure. If a query costs $c$ in GPU-seconds and succeeds with probability $s$, the honest unit is
+
+$$
+\text{cost per successful answer} = \frac{c_{embed}+c_{ann}+c_{rerank}+c_{prefill}+n_{out}c_{decode}}{s}
+$$
+
+so a cheaper cascade that drops $s$ from $0.9$ to $0.7$ can be more expensive per success than the big model it replaced. ACL pre-filtering also has a recall derivation: post-filtering a global top-$k$ leaves an expected $k\cdot f$ accessible chunks when only fraction $f$ of the corpus is visible to the tenant, whereas pre-filtering searches the accessible subspace directly and returns a full $k$. For $f=0.05$ and $k=20$, post-filtering yields about one usable chunk — a correctness failure disguised as a ranking choice.
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, top-5 chunks of 400 tokens give a 2,000-token context, prefill costs 0.20 ms/token amortised and decode 25 ms/token for a 200-token answer: prefill is 400 ms, decode 5,000 ms at batch one, or about 1,250 ms if continuous batching cuts effective decode to 6.25 ms/token. Doubling to top-10 adds 400 ms of prefill but, say, raises success $s$ from $0.82$ to $0.86$; cost per success in time units moves from $(400+1250)/0.82\approx2012$ to $(800+1250)/0.86\approx2384$, so top-10 loses. The crossover flips only if the extra chunks lift $s$ above $2050/2012\approx1.02$ — impossible — unless prompt caching cuts the marginal prefill by, say, 80%, making top-10 cost $(480+1250)/0.86\approx2012$, exactly break-even. The lesson to state aloud: context expansion pays only when caching or a large recall gain subsidises it.
+
+Edge cases interviewers probe: a tenant with 100× the corpus of others (shard by tenant size, dedicated index above a threshold); ACLs that change faster than index rebuilds (versioned ACL bitmaps checked at query time); cache poisoning across tenants (cache keys must include tenant and ACL version, never query text alone); and a reranker outage (fall back to ANN order with a quality flag, not to an unfiltered search). If asked why not one giant index with metadata filters, answer with the $k\cdot f$ argument and filter-selectivity collapse in HNSW graph traversal. If asked about embedding-model upgrades, describe dual-index shadow evaluation per tenant slice before cutover.
+
+Decision rules: if p95 decode exceeds 60% of the latency budget, then cap output tokens and batch before touching retrieval. If a tenant exceeds roughly 20% of shared-stage utilisation, then give it a dedicated pool or stricter quota. If accessible fraction $f<0.2$, then pre-filtering is mandatory, not an optimisation. If cascade success $s$ falls more than the cost ratio versus the big model, then route that slice back up. If recall@k per tenant slice drops after an index change, then block rollout for that slice even if the global average improves.
+
+One more accounting point: index memory per tenant is roughly chunks times embedding dimension times bytes, so a tenant with ten million chunks at 1,024 dimensions in fp16 already implies about 20 GB of vectors before graph overhead — capacity planning must price tenants by corpus size, not just query rate, or the largest tenant silently becomes the platform.
+
+### Sources
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [Dense Passage Retrieval for Open-Domain Question Answering](https://arxiv.org/abs/2004.04906)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

@@ -35,6 +35,29 @@ Tell me about a project that failed or a mistake you made. What happened, what w
 
 Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Interviewers scoring a failure story are running a causal-attribution test: can you separate your decision from luck, teammates and hindsight, and did the experience change a behaviour that is observable today. Weak stories fail in predictable ways — the failure was secretly a success, the cause was entirely another team, or the lesson is a platitude like "communicate more" with no mechanism. Strong stories name the decision you owned, the information available at the time, the signal you discounted, the moment evidence became undeniable, and the concrete habit, checklist or metric that now exists because of it. The changed behaviour is the payload; without it, the story is confession without learning velocity.
+
+A useful decomposition for preparing the story is expected value at decision time versus realised outcome:
+
+$$EV_{\text{then}} = \sum_j p_j V_j - C, \qquad \text{regret} = V_{\text{best alternative}} - V_{\text{realised}}$$
+
+A good decision can still fail when a low-probability branch lands, and a sloppy decision can succeed by luck. Saying which case yours was demonstrates calibration: if your $p_j$ estimates were invented rather than measured, own that; if you ignored a base rate or a dissenting engineer, name the discounting mechanism. Interviewers probe exactly there, because PM work is repeated betting under uncertainty and they want to know whether your updating rule improved or whether you merely felt bad afterwards.
+
+Hypothetical sensitivity example, as a template for quantifying a launch failure: you shipped to $50{,}000$ users expecting conversion lift of $2$ percentage points on a $10\%$ baseline, worth $50{,}000 \times 0.02 = 1{,}000$ extra conversions monthly at $\$30$ margin, or $\$30{,}000$ monthly. Actual lift was $-0.5$ points because onboarding friction you had flagged as minor dominated, costing $250$ conversions or $\$7{,}500$ monthly, plus $\$40{,}000$ in support and rollback effort. Break-even lift needed to cover one-off costs over six months was $40{,}000/(6 \times 50{,}000 \times 30) \approx 0.44$ percentage points, so even a small positive result would have paid back; the error was not ambition but skipping a staged rollout that would have revealed friction at $5\%$ exposure for roughly one-twentieth of the harm. Sensitivity: if margin were $\$5$ not $\$30$, break-even lift rises to $2.67$ points and the original bet was never justified, changing the lesson from execution to sizing.
+
+Edge cases: a failure involving a manager's directive requires owning your escalation quality without disparaging them. A failure with customer harm requires describing remedy and disclosure, not only internal learning. If asked for a second failure, have one from a different category — analytical, interpersonal, technical — to show range rather than one rehearsed anecdote. If the interviewer presses on what you would do identically again, answer precisely; total self-flagellation reads as performance, while defending the reasonable parts shows judgement.
+
+Decision rules for telling it: if you cannot state your specific decision in one sentence, then choose a different story; if the lesson has no present-day artefact, then keep digging until it does; if numbers are reconstructed, then label them approximate rather than inventing precision. End on the later occasion where the new habit changed an outcome, because that closes the loop from failure to current operating system.
+
+Prepare the numbers before the interview, but present them as ranges with sources you can explain — ticket volumes, conversion baselines, weeks of delay — rather than false-precision figures nobody could remember. If you genuinely do not know a number, say what you measured instead and what you would instrument now. Interviewers forgive missing decimals; they do not forgive invented certainty, because the same habit in the role produces roadmaps built on numbers nobody checked. Specificity about mechanism matters more than specificity about digits.
+
+### Sources
+
+- Google SRE postmortem culture: https://sre.google/sre-book/postmortem-culture/
+- Google re:Work team effectiveness guide: https://rework.withgoogle.com/guides/understanding-team-effectiveness/steps/introduction/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

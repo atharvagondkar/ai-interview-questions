@@ -55,6 +55,24 @@ Limited-data pilot runs while full review completes
 Sign-off without waiving controls --> security champion
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Identity blockers decompose into three separable problems that are often argued as one: authentication (who are you — SAML or OIDC against the customer's IdP), provisioning (who should exist here — SCIM create/update/deactivate from the HR source of truth), and authorisation (what may this person see — ACLs mirrored from source systems and enforced at retrieval time, not just in the UI). The security reviewer's real fear is usually the third, because an AI layer that indexes everything into one vector store can silently flatten permissions that took years to encode. The correct architecture keeps the permission check in the retrieval path: every chunk carries its source ACL, and a query filters by the requesting user's group memberships before ranking, so the model never sees content the user could not open directly. Deprovisioning latency is the quantifiable risk: if a leaver's access persists for $d$ days and they could reach $N$ sensitive documents, exposure scales as $d \times N$, which is why SCIM deactivation within hours, plus short token lifetimes, is a stronger answer than any policy document.
+
+$$\text{Exposure} \approx d_{\text{deprovision}} \times N_{\text{reachable docs}}, \qquad \Pr(\text{leak}) \approx 1-(1-\epsilon)^{q}$$
+
+The second relation matters for retrieval filtering: if each of $q$ daily queries has even a small probability $\epsilon$ of surfacing one unauthorised chunk due to stale group membership, leak probability compounds quickly, so group-sync freshness and negative tests — querying as a restricted user and asserting forbidden documents never appear — belong in the launch checklist with results shared to IT.
+
+**Hypothetical worked example (illustrative only).** Suppose go-live delay costs the customer a hypothetical ₹9 lakh a month in unrealised automation savings, and three shapes are on the table: standard multi-tenant with SAML/SCIM ready in 2 weeks, regional hosting in 6 weeks at ₹4 lakh extra a year, and customer VPC/BYOC in 14 weeks at ₹22 lakh extra a year plus their platform team's time. Choosing VPC over standard purely for comfort costs about $3 \times 9 = $ ₹27 lakh in delay plus ₹22 lakh a year, so it needs to avert an expected loss above roughly ₹49 lakh in year one to break even; if IT's concern is a specific regulated dataset, a hybrid — standard tenant for general content, VPC or exclusion for that dataset — usually dominates. Break-even framing also disciplines the limited-scope pilot: piloting on 15% of content that carries 40% of the value captures ₹3.6 lakh a month during review, so refusing any pilot until full sign-off has a measurable price IT can weigh against residual risk. Sensitivity: if delay cost were ₹25 lakh a month because of a regulatory deadline, even the VPC path's delay becomes the dominant term and parallel-tracking the review with weekly evidence drops is worth dedicated staffing.
+
+Edge cases: the customer uses an IdP you do not support — offer SAML as the lingua franca and price the custom integration honestly rather than promising it free. Group memberships in the IdP do not match document ACLs in the source system — mirror source ACLs, do not invent a parallel permission model. IT demands customer-managed keys but has no key-management process — surface the operational burden, including what happens if they lose the key. A business sponsor pressures IT to waive review for a launch date — refuse to be the lever; instead propose the limited-data pilot that lets both sides keep their integrity.
+
+Decision rules: if ACL mirroring cannot be demonstrated with negative tests, then do not index permissioned content at all, regardless of sponsor pressure. If deprovisioning latency exceeds 24 hours, then shorten session/token lifetime to compensate and tell IT the number. If review has no named owner or checklist after two weeks, then escalate jointly with the sponsor to get one, because an unbounded review is a silent no. If IT signs off, then ask what evidence would make them a reference, and deliver exactly that during the first quarter.
+
+### Sources
+- [OpenID Foundation — Specifications](https://openid.net/developers/specs/)
+- [IETF RFC 7644 — SCIM Protocol](https://www.rfc-editor.org/info/rfc7644/)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

@@ -52,6 +52,29 @@ Checks: causal mask, 1/sqrt(d_k), softmax axis,
 Cache bytes = 2*layers*kv_heads*head_dim*seq*batch*bytes
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+The $1/\sqrt{d_k}$ scale exists because of variance growth. If query and key components are roughly independent with unit variance, each product $q_i k_i$ has variance near 1, so the dot product over $d_k$ dimensions has variance $d_k$ and standard deviation $\sqrt{d_k}$. Unscaled, logits grow with head dimension, softmax saturates toward one-hot, and gradients through the saturated softmax vanish — the model stops learning which keys to attend to. Dividing by $\sqrt{d_k}$ restores unit-variance logits at initialisation, which is a derivation worth doing on the whiteboard rather than reciting. The KV cache changes decode complexity: without it, generating token $t$ recomputes keys and values for all $t$ previous positions in every layer, so total work over $T$ tokens is $O(T^2)$ projections; with the cache, each step projects only the new token and attends over $t$ cached keys, making projections $O(T)$ overall while attention reads remain $O(T^2)$ in aggregate but with a tiny constant per step. The price is memory, per sequence:
+
+$$
+\text{KV bytes} = 2 \cdot L \cdot H_{kv} \cdot d_{head} \cdot T \cdot B \cdot \text{bytes per element}
+$$
+
+with the factor 2 for keys and values. Grouped-query attention attacks exactly the $H_{kv}$ term, which is why it exists: it shrinks cache bytes and the bandwidth spent reading them every decode step, at a small quality cost. Note also what is not cached: queries (only the current one is needed) and MLP activations (position-wise, no cross-token reuse).
+
+**Hypothetical sensitivity example.** Suppose, hypothetically, $L=32$ layers, $H_{kv}=8$, $d_{head}=128$, bf16 storage. Bytes per token per sequence are $2\cdot32\cdot8\cdot128\cdot2=131{,}072$, i.e. 128 KiB. At $T=8{,}192$ that is about 1 GiB per sequence; a batch of 32 needs roughly 32 GiB of cache alone, before weights. Halving $H_{kv}$ to 4 halves it to 16 GiB, while switching the cache to fp8 also halves it but risks accuracy on outlier keys. The crossover for concurrency: on a hypothetical 80 GB card holding 16 GB of weights, about 64 GB remains, so cache capacity caps batch near $64/1=64$ sequences at 8k context but only 16 at 32k — context length and concurrency trade off linearly, and whichever the product promises more of must be paid for in $H_{kv}$, precision, or paging.
+
+Bug-hunting probes: mask applied after softmax (future tokens leak, rows no longer sum to one over allowed positions); mask value $-10^4$ in fp16 overflowing to $-\infty$ is fine, but a fully masked row (padding-only query) gives NaNs — guard it; position ids not offset by cache length during decode, so RoPE rotates the new token as if it were position zero; cache stored before versus after RoPE is applied to keys, which must match training; dropout left on in eval, making cached-versus-uncached comparisons flaky rather than wrong. The decisive test remains greedy equivalence: cached and uncached logits should match to floating-point tolerance at every step, and the first diverging step localises the bug. If asked about beam search, note the cache must be reordered or copied per beam hypothesis, which is where naive implementations corrupt state.
+
+Decision rules: if cached and uncached logits diverge, then bisect by layer and step before touching the mask logic again. If cache bytes at target context exceed roughly half of free HBM, then reduce $H_{kv}$ via GQA, quantise the cache, or page it — in that order of quality risk. If a row can be fully masked, then add an explicit guard rather than relying on softmax behaviour. If decode is bandwidth-bound, then cache layout and head count matter more than FLOPs. If positions use RoPE, then cache keys after rotation and pass absolute position ids, always.
+
+A useful diagnostic while debugging is attention entropy per head: a head whose weights collapse onto the first token or spread uniformly over padding usually marks a mask or position bug rather than learned behaviour, especially in a small model. Checking this on a fixed batch before and after each fix turns vague suspicion into a measurable signal.
+
+### Sources
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180)
+
 ## Rubric
 
 - **Correctness of core mechanism/maths** — 30 pts

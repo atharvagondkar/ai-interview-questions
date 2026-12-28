@@ -56,6 +56,26 @@ Stage 3: expand on evidence; regulator-ready docs throughout
 Metrics: resolution, complaints, vulnerable-customer handling
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Tier by consequence, not by channel.** A retail-bank assistant is not one deployment; it is a portfolio of decision types with different blast radii. Explaining a fee, resetting a password, recommending a product, and declining credit differ in reversibility, regulatory exposure, and who must be accountable. Score each intent on expected harm, $H = V \times e_s \times L \times (1-d)$, where $V$ is monthly volume, $e_s$ the error rate in the worst relevant slice $s$ (not the average), $L$ loss or remediation cost per error, and $d$ the probability a human or control catches it before customer impact. This derivation explains why a 98%-accurate assistant can still be undeployable: if the 2% concentrates in vulnerable customers, disputed transactions, or advice-like answers, $e_s$ and $L$ dominate. Validation sample size follows from the defect rate you must rule out. To claim, with confidence $\gamma$, that a critical-defect rate is below $p_{\max}$ after seeing zero such defects, you need roughly
+
+$$n \ge \frac{\ln(1-\gamma)}{\ln(1-p_{\max})}$$
+
+so $\gamma=0.95$ and $p_{\max}=0.005$ require about 598 clean, representative cases for that slice alone. That arithmetic forces prioritisation: you cannot validate every intent to the same depth, so high-$H$ intents get large stratified sets, pre-approved wording, and human sign-off, while low-$H$ intents get sampling and monitoring. Model-risk governance adds the lifecycle wrapper: inventory entry, intended-use statement, independent validation, change control, and ongoing monitoring, because a vendor model update is a new model for risk purposes even if the product name is unchanged.
+
+**Hypothetical sensitivity (invented numbers).** Suppose staff-assist handles 38,000 enquiries a month, saves 4.5 minutes each, and loaded staff time costs ₹9 per minute, so gross saving is $38{,}000 \times 4.5 \times 9 = ₹15.39$ lakh monthly. Variable serving and review cost is ₹12.50 per enquiry against ₹40.50 saved, leaving ₹28 contribution; fixed platform, validation, and audit-evidence costs are ₹9.60 lakh a month. Break-even volume is therefore $960{,}000 / 28 \approx 34{,}286$ enquiries a month, only 10% below plan. If review sampling must double for a new intent and variable cost rises to ₹19, contribution falls to ₹21.50 and break-even jumps to about 44,651 enquiries, above forecast volume — the compliant version loses money until volume or automation of evidence improves. Present that sensitivity before promising expansion.
+
+**Probes interviewers add.** *The vendor silently upgrades the model — what breaks?* Answer: version pinning, contractual change notice, regression on the golden set, and re-approval proportionate to materiality; silent drift invalidates prior validation. *A customer pastes instructions hidden in a statement PDF?* Treat retrieved documents as untrusted data, separate instructions from content, restrict tools, and log provenance. *Complaints rise while resolution improves?* Resolution is being bought with wrong or pressured answers; slice complaints by intent and vulnerability flag and pause the offending intent, not necessarily the whole assistant. *Who is accountable when the assistant misstates a fee?* A named bank owner, because outsourcing the model does not outsource accountability to the regulator or customer.
+
+**Decision rules.** If an intent can move money, change credit outcomes, or give personalised advice, then require human approval until slice-level critical defects stay below 0.5% over at least 600 representative cases. If any protected or vulnerable slice trails the overall success rate by more than 5 percentage points, then block expansion of that intent even when the headline metric is green. If complaint rate per 1,000 assisted contacts exceeds the pre-launch baseline for two consecutive weeks, then roll back to staff-assist for the implicated intents. If evidence for data lineage, retention, or deletion cannot be produced within one business day, then treat the control as absent and stop customer-facing rollout.
+
+One more sequencing point earns marks: run the internal staff-assist stage long enough to collect disagreement data between bankers and the assistant, because those disagreements, reviewed weekly with compliance, become both the golden set and the audit trail. A launch plan that cannot show who overruled the assistant, how often, and with what outcome will struggle under examination even if customer metrics look strong.
+
+### Sources
+- [Federal Reserve, Supervisory Guidance on Model Risk Management](https://www.federalreserve.gov/frrs/guidance/supervisory-guidance-on-model-risk-management.htm)
+- [NIST, Artificial Intelligence Risk Management Framework (AI RMF 1.0)](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

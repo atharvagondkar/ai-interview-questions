@@ -59,6 +59,39 @@ Ship wedge on date                 Accept slip + added risk
 Fast-follow phase 2: committed date + success criteria
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why late scope is multiplicative, not additive
+
+Two weeks before go-live, the binding constraint is not coding speed but verification capacity: every new surface must be tested against the customer's data, permissions and failure modes, and defects found late consume the same people who would fix them. Model the launch as a chain of $k$ must-pass gates — data sync, permission checks, eval bar, training, support readiness — each with pass probability $q_j$. Launch readiness is
+
+$$ P(\text{clean go-live}) = \prod_{j=1}^{k} q_j $$
+
+so adding scope that introduces two new gates at $q = 0.85$ each multiplies readiness by $0.72$, even if the feature code itself is trivial. Queueing makes it worse: if the team's utilisation $\rho$ is already near 0.9 in the final fortnight, waiting time for reviews and fixes grows roughly like $\rho/(1-\rho)$, so a 20% scope increase can double cycle time rather than adding 20%. This is the quantitative story to tell the VP: the request does not trade "feature versus date" linearly; it trades against the probability that the original, already-promised value lands at all, and a failed go-live damages the sponsor politically far more than a phased second release.
+
+### Hypothetical sensitivity: pricing the VP's request
+
+Hypothetical example, invented numbers: the wedge go-live is worth \$25,000 per week in avoided manual work once live, and current readiness is estimated at 0.80. The requested expansion adds an estimated three weeks of build and verification and drops readiness to 0.55. Expected cost of accepting is delay cost $3 \times \$25{,}000 = \$75{,}000$ plus failure-risk cost $(0.80 - 0.55) \times \$200{,}000$ remediation and credibility loss $= \$50{,}000$, totalling \$125,000 in expectation. If the expansion itself is worth \$9,000 per week once live, break-even requires it to arrive at least $\$125{,}000 / \$9{,}000 \approx 14$ weeks earlier than the fast-follow date to justify bundling — impossible when the fast-follow is six weeks later. Sensitivity: even if readiness only fell to 0.70, expected cost is \$95,000 and break-even is still about 11 weeks. The expansion only wins if it is genuinely on the critical path to any value at all, which is precisely the question to put to the VP with operators in the room.
+
+### Probes interviewers use here
+
+- "The VP says the expansion is the whole point of the purchase." Test it against the signed success criteria and operator workflows; if true, you have a mis-sold wedge and should re-plan openly rather than defend the original scope.
+- "Engineering says they can absorb it with overtime." Ask what verification gets skipped, because overtime buys code, not customer-side testing, training slots or security review.
+- "What if you split go-live by department?" Often the best concession: the VP's department gets the expansion in a later wave, everyone else launches on date, and the sponsor keeps a visible win.
+- "Sales wants you to just say yes." Align internally first with the readiness arithmetic; a yes that sales cannot staff becomes your failed launch, not theirs.
+
+### Decision rules
+
+- If the expansion adds a new data source, permission model or user population inside 15 days of go-live, then it is phase two by default, regardless of build size.
+- If estimated readiness falls below 0.70, then require the sponsor to sign the slip-or-risk choice in writing before work starts.
+- If the request serves an internal announcement date rather than operator value, then offer a demo or pilot milestone for that date instead of production scope.
+- If phase two is promised, then commit its date, owner and success criteria in the same document that records the deferral; an undated fast-follow is a slow no.
+
+### Sources
+
+- [Agile Manifesto, Principles behind the Agile Manifesto](https://agilemanifesto.org/principles.html)
+- [Google SRE Book, Service Level Objectives](https://sre.google/sre-book/service-level-objectives/)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

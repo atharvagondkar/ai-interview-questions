@@ -55,6 +55,29 @@ Failure mining: mismatch, duplicates, counterfeit,
   representation bias -> golden set refresh
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multimodal search quality is hard because a query carries intent that neither modality states alone: a photo of a sofa plus "fits this" is a compatibility constraint, the same photo plus "cheaper" is a price-anchored similarity task, and a photo of a label is an OCR extraction task wearing search clothing. A single relevance score averaged over these intents certifies nothing, since improvements in style inspiration can mask collapse in exact-product matching, which is usually where purchase intent and revenue concentrate. The evaluation design therefore starts from an intent taxonomy mined from production queries, builds a golden set per intent with visual rubrics, and reports ranking quality per slice before any blended number is allowed into a launch review.
+
+For graded relevance, normalised discounted cumulative gain per intent slice is
+
+$$\text{NDCG@}k = \frac{\sum_{i=1}^{k} \frac{2^{rel_i}-1}{\log_2(i+1)}}{\text{IDCG@}k}$$
+
+where $rel_i$ is the human relevance grade at rank $i$. NDCG rewards putting the exact product first far more than filling page one with plausible neighbours, matching shopping behaviour where attention decays sharply. It must be paired with zero-result rate, reformulation rate and click-to-purchase conversion, because a ranker can score well on judged queries while real users rephrase, filter desperately or leave. Model judges can scale grading only after calibration against human raters per intent, with disagreement audits, since a judge sharing the embedding model's visual blind spots will bless its own mistakes.
+
+Hypothetical sensitivity example: traffic mix is $50\%$ exact product, $30\%$ style inspiration, $20\%$ compatibility. A new embedding model changes NDCG@10 by $-0.04$ on exact, $+0.09$ on style and $+0.02$ on compatibility. Blended change is $0.5(-0.04)+0.3(0.09)+0.2(0.02)=-0.020+0.027+0.004=+0.011$, apparently positive. But if exact-product queries convert at $12\%$ versus $3\%$ for style, revenue-weighted impact is proportional to $0.5(0.12)(-0.04)+0.3(0.03)(0.09)+0.2(0.05)(0.02)=-0.0024+0.00081+0.0002=-0.00139$, negative where money is made. Break-even style gain needed to offset the exact loss on a revenue basis is $0.0024/(0.3 \times 0.03)\approx0.267$ NDCG, an implausible jump. Sensitivity: if exact share falls to $25\%$ of traffic, the same model becomes attractive, which is why launch decisions must state the traffic mix they assume and re-check it after seasonal shifts.
+
+Edge cases interviewers probe: counterfeit and unsafe listings that are visually perfect matches require policy filters independent of relevance, because the best match can be the worst result. Representation bias — skin tone, body size, age — in fashion results needs slice audits with human judgement, not only click data that encodes historical exposure. Duplicate listings inflate apparent recall while wasting top ranks, so deduplication quality belongs in the metric suite. Sponsored results blended into organic ranking threaten trust precisely when visual similarity makes ads indistinguishable, requiring labelling tests with real users.
+
+Decision rules: if any high-intent slice regresses beyond its pre-set NDCG floor, then the model does not ship on blended gains; if model-judge agreement with humans falls below the calibrated threshold for an intent, then human grading resumes for that intent; if zero-result or reformulation rates rise while NDCG rises, then suspect golden-set drift and re-mine production queries before celebrating.
+
+Cold-start and catalogue churn complicate every metric above: new listings have no click history, seasonal inventory shifts the query mix, and seller-uploaded images vary wildly in quality. Report quality separately for head queries with rich history and tail queries where the embedding model carries the full burden, because averages dominated by head traffic conceal tail failure. Image-quality gates at upload — resolution, background, duplicate detection — are unglamorous product work that often lifts search quality more than a model upgrade.
+
+### Sources
+
+- CLIP paper: https://arxiv.org/abs/2103.00020
+- Flamingo paper: https://arxiv.org/abs/2204.14198
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

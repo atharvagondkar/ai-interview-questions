@@ -52,6 +52,29 @@ Capture (visible state) -- bystander consent / exclusions
 Trust: subscription, no ads on memory data, audit
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A memory machine fails in two opposite ways: it forgets what mattered, or it remembers — and confidently reconstructs — what should never have been captured. The architecture therefore starts from a retrieval-and-consent budget, not from a microphone. Every stored episode has a capture cost (battery, storage, bystander exposure), an indexing cost (transcription, embeddings, entity resolution), and a recall risk (a fluent summary that merges two meetings into one decision nobody made). A useful formalisation for a recall answer is
+
+$$
+\text{Trustworthy recall} = P(\text{right episode}) \times P(\text{faithful extraction}\mid\text{episode}) \times P(\text{user can verify})
+$$
+
+Multiplicative form matters: raising retrieval recall from 0.8 to 0.95 does little if faithful extraction is 0.6, and both are wasted if the interface hides timestamps so the user cannot check. Hence verbatim spans, speaker attribution, time ranges and “inferred, not said” labels are core model outputs, not UI garnish. Correction is also data: when a user edits “Priya approved the budget” to “Priya asked for a revised budget”, that correction should invalidate downstream summaries and embeddings derived from the wrong claim, or the machine will re-assert the error next week in new words.
+
+Consent is a graph problem. The wearer consents; a spouse, child, patient, colleague or stranger in a café did not. Per-person and per-place exclusion, visible recording state, automatic pause in sensitive locations, and a bystander deletion path are therefore launch features. Local-first processing changes the threat model: raw audio stays on device, only encrypted, user-keyed segments sync, and search indexes inherit the same deletion semantics. “Delete” must mean audio, transcript, embeddings, summaries and backups within a stated window, with a deletion receipt the user can inspect.
+
+**Hypothetical sensitivity example.** Hypothetically, a professional records 5 hours of meetings weekly. At 16 kbit/s compressed speech that is $5 \times 3600 \times 2000 \approx 36$ MB weekly, trivial; the scarce resource is review attention. Suppose recall queries are 30 weekly, each saving 6 minutes when correct: gross saving $30 \times 6=180$ minutes. If 15% of answers are confidently wrong and each costs 20 minutes to detect and repair, expected repair cost is $30 \times 0.15 \times 20=90$ minutes, halving value. At a 30% confident-wrong rate, repair cost equals 180 minutes and net value is zero before subscription price — break-even is $p^* = 6/20 = 30\%$ under these assumptions, and far lower if one wrong recall enters a contract or medical decision. Sensitivity conclusion: a modest accuracy gain that specifically cuts confident errors beats a large gain in coverage of trivia, and abstaining with “I found two conflicting mentions” preserves value better than guessing.
+
+Edge probes: “Record everything, search later?” Refuse as v1: storage is cheap, consent and false-memory risk are not; start with bounded contexts such as meetings the user hosts. “What about dementia support?” That raises the bar — caregiver access must be explicit, revocable and logged, prompts must not fabricate reassurance, and clinical claims need clinical validation. “Police or employer requests the archive?” User-held keys and minimal server plaintext are the honest answer; a policy promise alone is weaker than architecture. “The user wants a deleted argument back.” Deletion must be real, so warn before destructive action and offer export-before-delete, but do not secretly retain a recoverable copy.
+
+Decision rules: if an answer cannot cite a timestamped span, then label it inference or abstain, never present it as memory. If a context contains non-consenting bystanders who cannot be excluded reliably, then do not record there by default. If confident-wrong recall exceeds 5% on high-stakes slices (money, health, commitments), then block that use case until extraction and verification improve. If deletion cannot propagate to derived embeddings within your stated window, then do not claim deletion — fix the pipeline first. If revenue requires advertising on memory data, then the business model is disqualified, however large the market looks.
+
+### Sources
+
+- MemGPT, tiered memory for LLM systems: https://arxiv.org/abs/2310.08560
+- NIST Privacy Framework: https://www.nist.gov/privacy-framework
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

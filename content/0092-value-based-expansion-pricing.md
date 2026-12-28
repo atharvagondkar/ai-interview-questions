@@ -55,6 +55,26 @@ Pricing: per resolved outcome / per active operator
 Monthly true-up transparency; no surprise usage bills
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Outcome pricing is a risk-sharing contract disguised as a price list.** The customer wants predictability, the vendor wants upside, and both sides can game the definition of a resolved outcome. A defensible structure is a two-part tariff with a collar: a platform fee covering fixed delivery cost, plus a per-outcome charge tied to verified value, bounded below and above so neither side faces ruinous variance. Formally, monthly price can be written as
+
+$$P = F + \min\!\big(P_{\max},\ \max(P_{\min},\ \alpha \hat{V})\big)$$
+
+where $F$ is the platform fee, $\hat{V}$ is measured value created that month, $\alpha$ the vendor's capture share, and $P_{\min}, P_{\max}$ the floor and cap. The derivation that matters in negotiation is who bears which risk: pure per-seat pricing puts adoption risk on the customer and rewards shelfware; pure per-outcome pricing puts volume and attribution risk on the vendor and tempts cherry-picking easy cases. The collar splits both. Attribution must be contractual, not vibes: define the outcome event, the deduplication window, exclusions for customer-caused failures, and the audit right to sample resolutions. Finance will also care that variable consideration is constrained until reversal risk is low, so recognising outcome revenue before the true-up is settled creates restatement risk.
+
+**Hypothetical sensitivity (invented numbers).** Imagine expansion into three adjacent teams producing 26,000 verified resolutions a month, each worth ₹310 in avoided handling cost, so gross value $\hat{V}$ is ₹80.60 lakh. Price at ₹95 per resolution with a ₹22 lakh cap gives ₹22 lakh, a capture share near 27% of value. Vendor variable cost is ₹38 per resolution and fixed delivery cost ₹4 lakh monthly, so break-even volume is $400{,}000 / (95 - 38) \approx 7{,}018$ resolutions — comfortably below forecast. Now stress it: if the customer's finance team revalues a resolution at ₹190 rather than ₹310, gross value falls to ₹49.40 lakh and the same ₹22 lakh bill is a 45% capture share, which will feel extractive at renewal even though nothing operational changed. The sensitivity shows why the contract should fix the value-per-outcome methodology, with scheduled re-benchmarking, instead of fixing only the price.
+
+**Probes interviewers add.** *Procurement benchmarks you against a cheaper per-seat rival?* Convert both offers to cost per verified resolution at the customer's own volumes, including unused seats, and let the arithmetic argue. *The customer routes only trivial cases to you and keeps hard ones in-house?* Price by case-complexity band, or require a representative case mix in the expansion pilot. *Usage spikes 3× in a campaign month?* The cap and a pre-agreed overage rate prevent bill shock, while a monthly true-up statement shows the running total before invoice day. *Expansion team has a different workflow and champion?* Treat it as a new wedge with its own success criteria; borrowed ROI from the first team does not transfer automatically.
+
+**Decision rules.** If capture share $\alpha$ would exceed 35% of verified value at expected volume, then lower the unit price or raise the value proof before signing. If verified resolutions fall below break-even volume for two consecutive months, then renegotiate scope rather than discounting blindly. If outcome-definition disputes exceed 2% of sampled resolutions, then pause expansion billing until the definition and audit process are repaired. If a new team lacks a named champion and baseline, then sell a paid pilot with exit criteria instead of an enterprise expansion.
+
+Expansion sequencing also protects price integrity: sell the adjacent team only after the first team's value has survived a finance review, because an unvalidated ROI claim repeated across three teams becomes three times the credibility exposure. Referenceable proof inside the same account, with the customer's own numbers, is worth more than a discount offered to accelerate signature.
+
+### Sources
+- [IFRS Foundation, IFRS 15 Revenue from Contracts with Customers](https://www.ifrs.org/content/dam/ifrs/publications/html-standards/english/2026/issued/ifrs15.html)
+- [Stripe Documentation, Model usage-based pricing](https://docs.stripe.com/billing/subscriptions/usage-based-legacy/pricing-models?locale=en-GB)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

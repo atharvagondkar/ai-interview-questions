@@ -4,6 +4,9 @@
 <title>Agent loop calling duplicate tools · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-loop-calling-duplicate-tools">Agent loop calling duplicate tools</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Agent loop calling duplicate tools</span></nav><div class='page-meta'>AI Engineering · 1,731 words · ~9 min read</div><article><h1 id="agent-loop-calling-duplicate-tools">Agent loop calling duplicate tools</h1>
 <blockquote>Category: Agents / debugging · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Agent step -&gt; tool call (tool, args) -&gt; result
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">Agent step</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">tool call (tool, args)</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">result</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">________ same call again? ____________</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Trace check: repeated signatures, progress signals,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">result truncated / missing from context?</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Fix: duplicate-call guard, idempotency keys,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">structured results, memory of attempted actions,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">step/cost budget with graceful exit</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">Regression: loop rate, steps-per-success</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Agent step -&gt; tool call (tool, args) -&gt; result
    ^                                      |
    |________ same call again? ____________|
         |
@@ -191,7 +226,19 @@ Trace check: repeated signatures, progress signals,
 Fix: duplicate-call guard, idempotency keys,
   structured results, memory of attempted actions,
   step/cost budget with graceful exit
-Regression: loop rate, steps-per-success</code></pre>
+Regression: loop rate, steps-per-success</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A duplicate-call loop is a state-visibility failure before it is a model failure. The agent chooses its next action from context; if the previous tool result was truncated, summarised away, returned in a format the model cannot parse, or never appended, then from the model's viewpoint the call genuinely has not happened, and re-issuing it is locally rational. Formalise progress with a signature \(s_t = (\text{tool}, \text{canonical args})\) and a state hash \(h_t\) of the environment (or of accumulated results). A loop is \(s_t = s_{t-k}\) with \(h_t = h_{t-k}\): same call, no state change. The same call with a changed \(h\) — polling a job status, paging through results with a cursor the model forgot to increment is the opposite — may be legitimate. This distinction is why a naive "block any repeat" guard breaks polling and pagination, while a guard keyed on (signature, unchanged state, no new information in result) catches true loops. Cost compounds because context grows: if each step appends \(c\) tokens of tool result and the prompt is re-sent, total input tokens over \(n\) steps scale as</p>
+<div class="math-display">\[\sum_{t=1}^{n} (P + tc) = nP + c\,n(n+1)/2\]</div>
+<p>i.e. quadratic in steps. A 30-step loop with \(c = 2{,}000\) result tokens burns roughly \(2000 \times 465 = 930{,}000\) input tokens on repeated context alone, before output tokens — loops are a cost incident, not just a latency one. Idempotency keys convert the worst case from harm to waste: if a write tool keys on \(\text{hash}(\text{task id}, \text{tool}, \text{canonical args})\), the duplicate returns the recorded result instead of re-executing, so double-charge and double-send become impossible even while the loop persists.</p>
+<p><strong>Hypothetical worked example.</strong> Suppose 10,000 agent tasks/day, baseline loop rate 3%, each loop running to a 25-step cap instead of a normal 6 steps. Extra steps \(= 10{,}000 \times 0.03 \times 19 = 5{,}700\) steps/day. At a hypothetical USD 0.04 per step all-in, that is USD 228/day of pure loop spend, plus tail latency for 300 users. Now compare fixes: a duplicate-signature guard that injects "you already called X with these args; result was Y — choose a different action or finish" typically breaks most loops within 1–2 extra steps, cutting extra steps to about \(300 \times 2 = 600\), a ~90% reduction for near-zero engineering cost. The crossover question is when to stop nudging and hard-stop: if the guard fires 3 times on the same signature, empirical recovery probability is low, so abort with a partial-result summary rather than spending the remaining budget. Sensitivity: if per-step cost rises 10× with a frontier model, the same loop rate costs USD 2,280/day, which justifies a much tighter step cap (e.g. 12) and cheaper-model routing for routine steps; if tasks are high-value (USD 50 margin each), a generous cap with human escalation beats aborting.</p>
+<p><strong>Edge cases and probes.</strong> "Just lower temperature" — loops often occur at temperature 0 precisely because the same context deterministically yields the same call; a small temperature or an explicit guard message breaks the fixed point, but neither fixes missing state. Check first whether the tool result actually reached the context: silent truncation of long results, results appended to a scratchpad the model is not shown, and parallel tool calls where one result overwrites another are common root causes. Ambiguous results ("OK", empty list, null) invite retry; return structured results with status, counts, and a next-action hint. Legitimate repetition — retry after a transient 503, polling until status flips — must be whitelisted by tool type with its own cap and backoff, distinguished by changing state or elapsed time. Multi-agent setups can loop across agents (A delegates to B, B delegates back), so signature tracking needs a task-level trace id, not per-agent memory. Also guard near-duplicates: same tool, args differing only in whitespace or an irrelevant field — canonicalise args before hashing.</p>
+<p><strong>Decision rules.</strong> Instrument first: alert if loop rate exceeds ~1% of tasks or p95 steps-per-success rises 20% week over week. Ship the harness guard when a signature repeats twice with unchanged state; hard-stop at three guard firings or when step cost exceeds a per-task budget set as a fraction (say 10%) of task value. Require idempotency keys on every write tool before launch — non-negotiable, because the guard reduces frequency, keys eliminate harm. Fix result formatting (structured, truncated-with-summary, explicit "no results" vs error) before blaming the model or swapping it. Add loop rate and steps-per-success to the regression suite; a prompt change that cuts loop rate but doubles steps elsewhere is not a win.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: https://arxiv.org/abs/2210.03629</li>
+<li>Schick et al., Toolformer: Language Models Can Teach Themselves to Use Tools: https://arxiv.org/abs/2302.04761</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -231,7 +278,7 @@ Regression: loop rate, steps-per-success</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is loop detection, state, stopping criteria. I would start by instrument traces: step count, repeated (tool,args) signatures, progress signals; reproduce with failing task set. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0049-prompt-injection-and-pii-in-summaries.html'>&larr; Prompt injection and PII in summaries</a><a class='next' href='0051-rate-limiter-design.html'>Rate limiter design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -56,6 +56,26 @@ Parallel: limited pilot on non-sensitive data
 Mutual plan with dates; never pressure security to skip
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**A questionnaire is a graph problem wearing a spreadsheet costume.** Three hundred questions rarely ask three hundred independent things; they probe perhaps sixty underlying controls — encryption, access review, logging, retention, subprocessors, incident response — phrased through different frameworks. Model it as a many-to-many mapping from questions to evidence artefacts. If a fraction $\rho$ of questions map to pre-built, current evidence, reviewer effort falls from $T_{\mathrm{naive}} = Q \cdot t_q$ to roughly
+
+$$T = Q\big[(1-\rho)\,t_q + \rho\,t_v\big] + T_{\mathrm{delta}}$$
+
+where $Q$ is question count, $t_q$ time to answer from scratch, $t_v$ time to verify a mapped answer, and $T_{\mathrm{delta}}$ the genuinely customer-specific work: data-residency commitments, bespoke retention periods, their regulator's clauses. The strategic insight is that $\rho$ is an asset that compounds across accounts, while $T_{\mathrm{delta}}$ is where deals actually stall, so staffing should follow the delta queue, not the questionnaire length. Evidence also decays: a penetration test, SOC report, or subprocessor list has a freshness half-life, and an expired artefact mapped to forty questions creates forty simultaneous failures. Track evidence expiry as a first-class field, with owners, exactly like a certificate inventory. Finally, sequence matters more than speed: a limited pilot on non-sensitive data converts an abstract review into a bounded risk decision the customer's security team can actually approve.
+
+**Hypothetical sensitivity (invented numbers).** Suppose answering from scratch takes 25 minutes per question, verifying a mapped answer takes 5 minutes, and 214 of 300 questions map to existing evidence. Naive effort is 125 hours; mapped effort is $86 \times 25 + 214 \times 5 = 3{,}220$ minutes, about 53.7 hours, saving roughly 71.3 hours per review. Building the trust package costs 320 hours of security and engineering time. Break-even is $320 / 71.3 \approx 4.5$ reviews, so the package pays for itself by the fifth enterprise questionnaire — before counting shortened sales cycles. Sensitivity: if evidence reuse is only 40% because each customer demands a different framework mapping, saving per review drops to about 40 hours and break-even stretches to eight reviews, which argues for mapping to a common control framework once and cross-walking, rather than answering each framework natively.
+
+**Probes interviewers add.** *The customer demands source-code access or a right to audit your cloud provider?* Offer scoped alternatives — architecture review, pen-test summaries, audit reports, and contractual audit rights over your own controls — and escalate genuine deal-breakers commercially rather than bluffing. *A subprocessor changes mid-review?* Proactive disclosure with the new data-flow diagram builds more trust than hoping nobody notices; contractual notice periods exist for this reason. *Security asks whether customer data trains shared models?* Answer precisely with the data-use commitment, retention window, and deletion proof, not marketing language. *Sales wants you to pressure the reviewer for a date?* Agree a mutual plan with named owners and dates; pressure to skip controls destroys credibility with the very team whose approval you need.
+
+**Decision rules.** If mapped evidence is older than 12 months, or a pen test older than its agreed cycle, then refresh it before submission rather than explaining staleness afterwards. If a critical control — encryption, access control, deletion — has no evidence artefact, then restrict the pilot to non-sensitive data until it exists. If customer-specific deltas exceed 40% of questions, then staff a dedicated reviewer and reset the timeline honestly. If an exception is granted, then record its expiry date and compensating control; open-ended exceptions are unowned risk.
+
+Measure the review itself as a funnel: questions received, mapped, delta, blocked on customer, blocked on vendor, and days in each state. That instrumentation turns an opaque stall into a negotiable queue, shows whether delay is really yours, and gives the mutual plan factual content instead of competing impressions about who is waiting for whom.
+
+### Sources
+- [NIST, The Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20)
+- [Cloud Security Alliance, What is CAIQ?](https://cloudsecurityalliance.org/blog/2021/09/01/what-is-caiq)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

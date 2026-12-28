@@ -52,6 +52,26 @@ executive reset | re-wedge | commercial restructure
 honest exit if value is not there
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Churn is a hazard process, not a renewal-week event.** Accounts do not decide on the renewal date; they drift, and the drift is censored — many accounts simply have not churned yet. That is why survival thinking beats a static red-amber-green score. In a Cox proportional-hazards framing, an account's instantaneous churn risk is
+
+$$h(t \mid x) = h_0(t)\,\exp(\beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k)$$
+
+where $h_0(t)$ is the baseline hazard over contract age and each $\exp(\beta_i)$ is a hazard ratio: champion departure might multiply hazard by 2.1, a 30% fall in weekly active operators by 1.8, two cancelled QBRs by 1.6. Multiplicative hazards explain why individually mild signals compound into danger when they co-occur. The second derivation is base-rate discipline. A signal's usefulness depends on positive predictive value, $\mathrm{PPV} = \frac{\mathrm{Se}\,\pi}{\mathrm{Se}\,\pi + (1-\mathrm{Sp})(1-\pi)}$, with prevalence $\pi$, sensitivity $\mathrm{Se}$, and specificity $\mathrm{Sp}$. With low churn prevalence, even a good signal flags many healthy accounts, so intervention cost must be matched to PPV rather than to how alarming the flag feels. Calibration matters as much as ranking: if accounts scored 30% churn at 12%, the playbook thresholds built on 30% will over-spend.
+
+**Hypothetical sensitivity (invented numbers).** Take a portfolio of 240 accounts with 9% expected churn over two quarters. A combined signal — usage decline plus sponsor disengagement — has 68% sensitivity and 82% specificity. Its PPV is $\frac{0.68 \times 0.09}{0.68 \times 0.09 + 0.18 \times 0.91} \approx 27.2\%$, so roughly three of four flagged accounts would have renewed anyway. If a save play costs ₹1.80 lakh per flagged account, retained margin is ₹24 lakh, and the play rescues 25% of true would-be churners, expected benefit per flag is $0.272 \times 0.25 \times 24 \approx ₹1.63$ lakh — below cost. Break-even requires PPV of at least $1.80 / (0.25 \times 24) = 30\%$, or rescue efficacy of about 27.6% at the current PPV. That arithmetic argues for a cheaper first-touch play for flagged accounts and reserving the expensive executive reset for accounts with compounding signals.
+
+**Probes interviewers add.** *Usage falls every December — churn signal or seasonality?* Compare against the account's own seasonal baseline and peer cohort, not a flat threshold. *Champion leaves but usage rises?* Treat it as relationship risk, not product risk: map the successor within two weeks and re-sell the value story before budget review. *Procurement becomes the only contact?* That often means value is no longer being witnessed by operators; get back to workflow metrics with the operating team or expect a price-only renewal. *Your model uses support-ticket sentiment that leaks the outcome?* Features recorded after a cancellation notice inflate offline accuracy and are useless live; enforce point-in-time feature cutoffs.
+
+**Decision rules.** If estimated two-quarter churn probability exceeds 30% with at least two independent signal families present, then trigger an executive reset within ten business days. If usage falls more than 25% against the seasonal baseline for four straight weeks, then run a re-wedge diagnostic before discussing commercials. If PPV of a signal stays below 20% over a rolling two quarters, then downgrade it to monitoring and stop spending save-play budget on it. If no operator-level sponsor has attended in 60 days, then escalate relationship risk even when usage looks healthy.
+
+Separate saveability from risk in the playbook: an account can be high-risk and low-saveability when the workflow itself has been abandoned, and pouring executive time there starves accounts where a fixable quality problem is the whole story. Score both dimensions, spend where expected retained margin per hour of effort is highest, and let honest exits happen early enough to protect the reference.
+
+### Sources
+- [lifelines documentation, Survival regression](https://lifelines.readthedocs.io/en/latest/Survival%20Regression.html)
+- [scikit-learn documentation, Probability calibration](https://scikit-learn.org/stable/modules/calibration.html)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

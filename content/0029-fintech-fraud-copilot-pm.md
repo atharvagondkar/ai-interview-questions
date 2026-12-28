@@ -53,6 +53,29 @@ Metrics: handle time, precision/recall, overturn rate
 Guardrail: false-positive customer harm; full audit
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+A fraud copilot operates where base rates are brutal and both error directions injure someone: missed fraud loses money and invites regulatory scrutiny, while false positives freeze innocent customers, often those least able to absorb a blocked salary or rent payment. Analyst leverage is therefore not simply cases per hour; it is decision quality per hour under audit. The copilot earns its place by assembling evidence across systems, summarising timelines and drafting dispositions with citations to transactions and rules, so the analyst spends judgement on the genuinely ambiguous minority. Anything irreversible or externally accountable — account freezes, regulatory filings, customer communications — stays human-signed, with the model drafting and the audit trail recording what evidence was shown, what the model suggested and what the human decided.
+
+Decision quality can be framed through precision, recall and cost-weighted error:
+
+$$\text{Cost} = FN \times C_{\text{fraud loss}} + FP \times C_{\text{customer harm}} + N \times C_{\text{review}}$$
+
+where $FN$ and $FP$ are false negatives and positives at the operating threshold. Because fraud prevalence is low, even strong classifiers produce many false positives per true catch, which is why alert precision and analyst overturn rate matter as much as recall. The copilot shifts the frontier only if it improves evidence quality enough that analysts resolve borderline cases faster without rubber-stamping; measuring agreement rate alone is dangerous, since a persuasive draft can raise agreement while lowering independent judgement, a failure mode sometimes called automation bias.
+
+Hypothetical sensitivity example: $20{,}000$ alerts monthly, $4\%$ truly fraudulent, so $800$ fraud and $19{,}200$ legitimate. Analysts alone take $18$ minutes per case: $6{,}000$ hours monthly. With copilot evidence packs, handle time falls to $11$ minutes: about $3{,}667$ hours, saving $2{,}333$ hours at $\$35$ loaded cost, roughly $\$81{,}667$ monthly. Suppose disposition quality is unchanged except false-positive freezes rise from $1.0\%$ to $1.3\%$ of legitimate alerts because drafts sound confident: extra $0.003 \times 19{,}200 \approx 58$ wrongful freezes monthly. If each costs $\$400$ in remediation, compensation and churn, that is $\$23{,}040$, still net positive but concentrated harm. Break-even wrongful-freeze increase is $81{,}667/(19{,}200 \times 400)\approx1.06$ percentage points; beyond that, speed destroys value. Sensitivity: if fraud loss per missed case is $\$2{,}000$ and copilot summaries cause analysts to miss just $0.5\%$ more of the $800$ fraud cases, four extra misses cost $\$8{,}000$ — small in aggregate, which is exactly why slice-level monitoring by fraud typology matters more than totals.
+
+Edge cases interviewers probe: prompt injection planted in a transaction memo or merchant name instructing the copilot to clear the case; retrieved evidence must be treated as untrusted data, with tool permissions scoped per case assignment. PII minimisation conflicts with evidence completeness, so access should be just-in-time, logged and masked by default. Historical adjudicated cases used for evaluation encode past analyst bias, so overturn-on-appeal and demographic slice audits must accompany accuracy. A model that cannot cite the transaction or rule behind a claim should not be allowed to assert it in a draft disposition.
+
+Decision rules: if a draft lacks citations, then it cannot be submitted; if overturn rate on appeal rises for copilot-assisted cases, then autonomy and draft assertiveness shrink; if handle time falls but independent-check behaviour disappears in QA sampling, then insert forced evidence review before disposition. The copilot never freezes, files or messages a customer alone, at any accuracy level, because accountability is a design constraint rather than a performance threshold.
+
+Analyst experience design decides whether the copilot helps or merely accelerates: evidence should be ordered by diagnostic value, uncertainty should be visible rather than smoothed into fluent prose, and disagreeing with the draft should be one click with a reason code that feeds evaluation. Track reason-code distribution weekly; a rise in "evidence incomplete" points at data integration, while "draft overconfident" points at generation policy. Without that feedback taxonomy, you cannot tell which investment — data, model or interface — buys the next improvement.
+
+### Sources
+
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- FATF official site: https://www.fatf-gafi.org/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

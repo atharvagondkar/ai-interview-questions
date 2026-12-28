@@ -52,6 +52,31 @@ P(helpful) x value  -  interruption cost  >  threshold?
 Primary eval: intervention precision (useful rate)
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Proactivity is a sequential decision under uncertainty, and silence must be priced as a real action with zero interruption cost. For a candidate intervention, let $p$ be the probability it is genuinely useful now, $v$ the value if useful, $c$ the interruption cost if not, and $d$ the decay cost of waiting (a missed train is not the same as a missed trivia suggestion). Intervene only when
+
+$$
+p\,v - (1-p)c > \max(0,\ \text{value of waiting})
+\qquad\Longleftrightarrow\qquad
+p > \frac{c}{v+c}\ \text{(when waiting is free)}
+$$
+
+The threshold $p^*=c/(v+c)$ is the whole policy in miniature. A silent card on a lock screen has low $c$, so a modest $p$ suffices; a voice interruption in a meeting has high $c$, so only near-certain, time-critical help clears the bar. Driving inverts part of this: $v$ for a reroute is high, but $c$ for a complex spoken explanation is also high, so the correct intervention is short, glanceable or deferred — modality is part of the threshold, not a presentation detail afterwards.
+
+Estimating $p$ requires calibrated signals, not vibes: calendar state, location and motion, whether the user is mid-conversation, recent dismissal history for this intervention class, and the model's own uncertainty about the underlying fact. Dismissals are labels, but biased ones — users dismiss good suggestions at bad moments — so log context with the dismissal and learn per-context thresholds. Also budget interruptions: the fifth helpful nudge today is not five times as welcome, because attention cost is convex in frequency. A daily interruption budget by surface forces the system to spend its nudges on the highest expected-value moments.
+
+**Hypothetical sensitivity example.** Hypothetically, a “leave now for your flight” alert has $v=₹4{,}000$ in avoided rebooking and stress, $c=₹60$ if unnecessary, so $p^*=60/4060\approx1.5\%$: alert on weak evidence. A shopping suggestion with $v=₹80$, $c=₹120$ in annoyance and trust erosion needs $p>60\%$. Suppose the system sends 10 suggestions weekly per user at average $p=0.35$, $v=₹150$, $c=₹100$: expected net is $10\times(0.35\times150-0.65\times100)=10\times(-12.5)=-₹125$ weekly — value-destroying despite “35% acceptance”. Raising precision to $p=0.55$ by sending only the best 5 gives $5\times(82.5-45)=+₹187.5$. Break-even precision at these values is $100/250=40\%$; below it, every extra intervention is a withdrawal from trust. Sensitivity: if $c$ doubles in meetings, $p^*$ rises from 40% to about 57%, so the same suggestion must be suppressed or queued.
+
+Edge probes: “It reminded me about a surprise party in front of the guest.” Context includes who else can hear or see the surface; shared-screen and speaker contexts need a privacy multiplier on $c$, effectively a near-veto for personal content. “User never dismisses, just mutes.” Mute/opt-out is the terminal metric; precision among remaining users is survivorship bias. “Emergencies?” Safety-critical alerts bypass the budget but need a narrow, audited definition or every growth team will label its nudge urgent. “Why did I get this?” Show the triggering signal in plain language and offer “less like this”, “never in meetings”, and “snooze today” as distinct controls, because they teach different parameters.
+
+Decision rules: if precision for an intervention class is below its $p^*$ for two consecutive weeks, then raise its threshold or retire it, do not compensate with more volume. If dismissals cluster in a context, then that context gets a higher $c$ automatically. If an action is irreversible (sending, paying, deleting), then proactivity may propose but never execute without confirmation. If the user sets a quiet context, then only pre-declared safety alerts may break it. If you cannot explain the trigger, then do not interrupt — unexplained proactivity reads as surveillance.
+
+### Sources
+
+- Allocating user attention in proactive LLM agents: https://arxiv.org/html/2610.24411
+- Interruption as negative help in proactive assistance: https://arxiv.org/abs/2612.12824
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

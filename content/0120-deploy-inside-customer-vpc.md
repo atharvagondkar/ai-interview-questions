@@ -50,6 +50,27 @@ Updates: staged releases with rollback
 Support: customer-reviewed diagnostic bundles + runbooks
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+No-egress deployment inverts the usual SaaS assumptions: identity, keys, logs, model artefacts, licence checks, and even error reporting must all resolve inside the customer's boundary. Start by enumerating every outbound call a normal build makes — package registries, model downloads, telemetry, crash reporting, time synchronisation, certificate revocation — because each one needs an internal substitute or an explicit removal. Artefacts arrive through an approved transfer channel as signed, pinned bundles: container images, model weights, configuration schemas, and an eval suite that runs in-boundary before promotion. Verify signatures and hashes on import, since the transfer path is now part of your supply chain.
+
+Update risk can be modelled like any release. If a release has defect probability $q$ and blast radius $B$ measured in affected requests before detection, expected harm is $qB$, and staged rollout shrinks $B$ by exposing a small cohort first. Detection time inside an air gap depends on customer-visible dashboards and agreed diagnostic bundles, not your telemetry pipeline, so mean time to detect is a negotiated operational property:
+
+$$E[\text{harm}]=q \times r_{\text{traffic}} \times T_{\text{detect}} \times f_{\text{exposed}}$$
+
+where $f_{\text{exposed}}$ is the canary fraction. Halving the canary or halving detection time halves expected harm; that derivation justifies investing in in-boundary evals and customer-run health checks before arguing about release frequency. Rollback must be a first-class, rehearsed operation with the previous bundle retained locally, because you cannot re-download it during an incident. Capacity planning also changes: GPU or CPU quotas are the customer's, so load testing and graceful degradation under quota exhaustion belong in acceptance criteria.
+
+**Second worked example (hypothetical).** Imagine, hypothetically, a model bundle of 38 GB transferred through a customer-approved channel throttled to 50 Mbps. Transfer time is $38\times8/0.05=6{,}080$ seconds, about 101 minutes, before verification and staging. If releases are weekly, that is manageable; if a security patch must land within 4 hours, transfer plus eval plus canary must fit the window with margin. Suppose delta updates shrink the bundle to 6 GB, cutting transfer to about 16 minutes, but building delta tooling costs 4 engineer-weeks hypothetically. Break-even: if each emergency release without deltas risks missing the patch window and incurring a ₹5,00,000 service credit, and emergencies occur twice yearly with 40% miss probability, expected yearly saving is $2\times0.4\times500{,}000=₹4{,}00{,}000$. Against a ₹6,00,000 build cost, payback is about 1.5 years — worthwhile only if the contract term and patch obligations actually span that long.
+
+**Edge cases and probes.** Licence expiry inside an air gap must degrade gracefully with advance warnings, never brick a production clinical or financial workflow at midnight. Clock skew breaks token validation; specify the customer's time source and tolerance. If the customer forbids vendor access entirely, support runs on runbooks, reproducible diagnostic bundles they review before sending, and joint screen-share sessions they initiate. Interviewers may probe model quality drift without telemetry: scheduled in-boundary evals on customer-held golden sets, with aggregate scores exported only by customer action. If a dependency has a critical CVE, your patch path is a new signed bundle, so vulnerability scanning must happen before transfer, not after.
+
+**Decision rules.** If any component attempts an unapproved outbound connection in testing, then block release until that call is removed or given an internal endpoint. If canary error rate exceeds the pre-agreed threshold for 15 minutes, then roll back automatically to the retained bundle without waiting for vendor approval. If bundle transfer plus verification exceeds half the patch window, then require delta updates or pre-staged artefacts. If eval scores inside the boundary fall below the ship bar on any critical slice, then do not promote, even if the same build passed in your cloud. If diagnostic data cannot leave, then agree the exact bundle contents and review owner before go-live, not during the first incident.
+
+### Sources
+
+- [AWS Documentation — Virtual private clouds for your EC2 instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-vpc.html)
+- [Kubernetes Documentation — Security](https://kubernetes.io/docs/concepts/security/)
+
 ## Rubric
 
 - **Decomposition & clarifying questions** — 25 pts

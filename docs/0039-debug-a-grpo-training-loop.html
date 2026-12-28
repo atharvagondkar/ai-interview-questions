@@ -4,6 +4,9 @@
 <title>Debug a GRPO training loop · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="debug-a-grpo-training-loop">Debug a GRPO training loop</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Debug a GRPO training loop</span></nav><div class='page-meta'>AI Engineering · 1,643 words · ~8 min read</div><article><h1 id="debug-a-grpo-training-loop">Debug a GRPO training loop</h1>
 <blockquote>Category: Post-training · Difficulty: very hard · Company: Anthropic · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,39 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Prompt -&gt; sample group of completions (pi_old)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Prompt</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">sample group of completions (pi_old)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">Rewards</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">group-relative advantage (no value network)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Ratio r = pi_new(a|s) / pi_old(a|s) per token</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Clipped surrogate update + KL term</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Debug: ratio distribution, clip fraction, reward vs KL,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">entropy, completion length</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Stale rollouts</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">ratios explode/vanish: fix freshness</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Prompt -&gt; sample group of completions (pi_old)
         |
         v
 Rewards -&gt; group-relative advantage (no value network)
@@ -191,7 +226,19 @@ Ratio r = pi_new(a|s) / pi_old(a|s) per token
 Clipped surrogate update + KL term
 Debug: ratio distribution, clip fraction, reward vs KL,
   entropy, completion length
-Stale rollouts -&gt; ratios explode/vanish: fix freshness</code></pre>
+Stale rollouts -&gt; ratios explode/vanish: fix freshness</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>GRPO replaces the learned value baseline with the group itself. For a prompt, sample \(G\) completions from \(\pi_{old}\), score rewards \(R_i\), and set each completion's advantage to \(A_i=(R_i-\bar{R})/\mathrm{std}(R)\) within the group. The policy-gradient term for a token then uses the importance ratio \(r_t=\pi_\theta(a_t|s_t)/\pi_{old}(a_t|s_t)=\exp(\log\pi_\theta-\log\pi_{old})\), clipped to \([1-\epsilon,1+\epsilon]\) in the PPO-style surrogate \(\min(r_tA_t,\ \mathrm{clip}(r_t)A_t)\). Two derivations explain most bugs. First, \(r_t\) is exponential in the log-probability gap, so a modest per-token drift of \(0.1\) nats gives \(r\approx1.11\), but stale rollouts generated several updates ago can drift \(1\) nat or more on some tokens, giving \(r\approx2.7\) or \(0.37\) — far outside the clip range, where the surrogate's gradient is exactly zero and those tokens teach nothing. Clip fraction is therefore a direct measurement of staleness, not a cosmetic metric. Second, the group baseline is only as good as its spread: if all \(G\) completions earn identical reward (all correct, all wrong, or a binary reward saturated), \(\mathrm{std}(R)=0\) and advantages vanish or blow up depending on the epsilon guard — the prompt contributes no signal while still costing generation. Length bias creeps in through token averaging: averaging the loss over tokens in a completion versus summing over the sequence changes whether long completions dominate the gradient, and implementations differ, so check which your loop does before blaming the reward.</p>
+<div class="math-display">\[A_i=\frac{R_i-\bar{R}}{\mathrm{std}(R)}, \qquad r_t=\exp\!\big(\log\pi_\theta(a_t|s_t)-\log\pi_{old}(a_t|s_t)\big)\]</div>
+<p><strong>Hypothetical sensitivity example.</strong> Suppose, hypothetically, binary rewards and a prompt the current policy solves with probability \(q=0.9\) per sample, \(G=8\). The chance all eight succeed is \(0.9^8\approx0.43\), and all fail is \(0.1^8\), negligible — so about 43% of such prompts yield zero advantage and wasted rollouts. At \(q=0.5\) the degenerate probability is \(2\cdot0.5^8\approx0.008\), nearly every group teaches something. The crossover insight: GRPO signal concentrates on prompts near the policy's competence frontier, so as training succeeds, yesterday's good prompt mix becomes today's wasted compute unless difficulty is rebalanced or \(G\) grows. Raising \(G\) to 16 at \(q=0.9\) cuts degeneracy to \(0.9^{16}\approx0.19\) but doubles generation cost per prompt; filtering prompts by recent solve rate and keeping \(q\) roughly in \([0.2,0.8]\) is usually the cheaper lever. Similarly, if clip fraction exceeds, say, 20–30% of tokens, halving rollout staleness (generate closer to the training step) recovers more gradient than widening \(\epsilon\), which merely permits larger, riskier updates.</p>
+<p>Probes: "Reward is rising but evals are flat" — suspect length or format exploitation and inspect completions, not curves. "Entropy collapsed" — the policy sharpened too fast; check KL coefficient sign, learning rate, and whether advantages are normalised per group or per batch, since batch normalisation leaks cross-prompt scale. "KL term explodes" — confirm whether KL is computed against the reference policy per token with the correct estimator; a sign flip turns the penalty into a bonus for drifting. "Ratios are NaN" — log-probs of \(- \infty\) from padding tokens included in the loss mask is the classic cause.</p>
+<p>Decision rules: if clip fraction is high, then fix rollout freshness before touching \(\epsilon\) or learning rate. If a large share of groups have zero reward variance, then rebalance prompt difficulty or raise \(G\) for hard slices only. If completion length grows while reward per token falls, then audit length normalisation and reward shaping. If entropy drops sharply within a few hundred steps, then cut learning rate and verify the KL sign before continuing. If debugging, then log ratio percentiles, clip fraction, advantage distribution and group-variance rate first — hyperparameters last.</p>
+<p>Watch also the mismatch between generation and training numerics: rollouts produced by an inference engine in bf16 with its own kernels yield slightly different log-probs than the training forward pass, so ratios start off-centre from 1.0 even with zero staleness. Logging the ratio distribution at step zero separates this engine mismatch from genuine policy drift.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a></li>
+<li><a href="https://arxiv.org/abs/1707.06347">Proximal Policy Optimization Algorithms</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -231,7 +278,7 @@ Stale rollouts -&gt; ratios explode/vanish: fix freshness</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is ratio clipping, stale policies and advantage estimation. I would start by ratio r = π_new(a|s)/π_old(a|s) per token; clipped surrogate bounds updates; group-relative advantage from sampled completions, no value network. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0038-ffn-flops-bytes-and-sharding.html'>&larr; FFN FLOPs, bytes and sharding</a><a class='next' href='0040-llm-as-binary-classifier-via-log-probs.html'>LLM as binary classifier via log-probs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

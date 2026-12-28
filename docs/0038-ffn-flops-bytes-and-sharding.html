@@ -4,6 +4,9 @@
 <title>FFN FLOPs, bytes and sharding · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ffn-flops-bytes-and-sharding">FFN FLOPs, bytes and sharding</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>FFN FLOPs, bytes and sharding</span></nav><div class='page-meta'>AI Engineering · 1,565 words · ~8 min read</div><article><h1 id="ffn-flops-bytes-and-sharding">FFN FLOPs, bytes and sharding</h1>
 <blockquote>Category: Model internals / maths · Difficulty: very hard · Company: Anthropic · Status: single report · Sourcename: DEV / LLM Dojo — what OpenAI, Anthropic, Mistral and Meta ask</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,51 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical: d=4096, d_ff=11008, SwiGLU params≈3·4096·11008≈135M/layer, bf16≈270MB. Decode batch=1 reads 270MB/token/layer from HBM — bandwidth-bound; batch=64 amortises weights, compute starts to bind.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>x [batch,seq,d_model] -&gt; matmul W1 -&gt; act [..,d_ff]
+<figure class="diagram"><svg viewBox="0 0 860 824" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">x [batch,seq,d_model]</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">matmul W1</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">act [..,d_ff]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">matmul W2</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">out [..,d_model]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Params ~ 2*d_model*d_ff (SwiGLU: 3 matrices)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">FLOPs/token ~ 2 x params (forward)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Weight bytes = params x 2 (bf16)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Activation bytes = batch*seq*d_ff*2</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">Tensor-parallel shard</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">all-reduce per layer</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">comm ~ batch*seq*d_model*2*(n-1)/n</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">Decode: HBM-bound. Prefill: compute-bound. Compare</text>
+<line class="dg-arrow" x1="430" y1="730" x2="430" y2="764" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="770" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="794" text-anchor="middle">arithmetic intensity vs machine balance; batch flips it.</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>x [batch,seq,d_model] -&gt; matmul W1 -&gt; act [..,d_ff]
                       -&gt; matmul W2 -&gt; out [..,d_model]
 Params ~ 2*d_model*d_ff (SwiGLU: 3 matrices)
 FLOPs/token ~ 2 x params (forward)
@@ -188,7 +235,20 @@ Activation bytes = batch*seq*d_ff*2
 Tensor-parallel shard -&gt; all-reduce per layer
   comm ~ batch*seq*d_model*2*(n-1)/n
 Decode: HBM-bound. Prefill: compute-bound. Compare
-arithmetic intensity vs machine balance; batch flips it.</code></pre>
+arithmetic intensity vs machine balance; batch flips it.</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Count from the matmul. An FFN with model width \(d\) and hidden width \(d_{ff}\) has, in the classic two-matrix form, \(P=2dd_{ff}\) parameters; SwiGLU uses three matrices (gate, up, down), so \(P=3dd_{ff}\) with a correspondingly smaller \(d_{ff}\) for the same budget. Forward FLOPs per token are about \(2P\) — one multiply and one add per parameter — and training forward-plus-backward is roughly \(6P\) per token, since backward costs about twice forward. The roofline question compares arithmetic intensity \(I\), FLOPs per byte moved, against machine balance \(B^*\), peak FLOPs divided by HBM bandwidth. In decode with batch \(B_{tok}\) tokens, weights are read once and reused across the batch, so bytes \(\approx2P\) (bf16) while FLOPs \(\approx2PB_{tok}\), giving</p>
+<div class="math-display">\[I = \frac{2PB_{tok}}{2P} = B_{tok}\ \text{FLOP/byte}\]</div>
+<p>which is the cleanest derivation in this whole interview: decode intensity equals batch size. A hypothetical accelerator at 900 TFLOP/s and 3 TB/s has balance \(B^*=300\) FLOP/byte, so decode stays HBM-bound until batch approaches a few hundred tokens — far beyond typical latency-sensitive batching. Prefill, processing thousands of prompt tokens at once, sits on the compute side of the same line. Sharding adds a third roof: tensor-parallel FFN splits the hidden dimension, each rank computes a partial output, and an all-reduce of size \(B_{tok}d\) elements per layer restores the full vector; ring all-reduce moves about \(2\frac{n-1}{n}B_{tok}d\cdot2\) bytes per rank, which must be compared against interconnect, not HBM, bandwidth.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Take, hypothetically, \(d=4096\), \(d_{ff}=11008\), SwiGLU: \(P=3\cdot4096\cdot11008\approx135\)M parameters, 270 MB in bf16 per layer. Decode at batch 1 reads 270 MB to do 270 MFLOPs; at 3 TB/s that is \(90\ \mu\)s of memory time versus \(0.3\ \mu\)s of compute at 900 TFLOP/s — memory-bound by a factor of 300, exactly the balance ratio. At batch 64, weight reads amortise to about 4.2 MB per token while activations grow: the \(d_{ff}\) intermediate is \(64\cdot11008\cdot2\approx1.4\) MB per matrix output, still small beside weights, and intensity \(I=64\) remains below \(B^*=300\). Crossover to compute-bound needs batch near 300 tokens, at which point activation traffic and the all-reduce term, \(2\cdot\frac{7}{8}\cdot300\cdot4096\cdot2\approx4.3\) MB per layer over, say, 400 GB/s effective NVLink, costs about \(11\ \mu\)s — comparable to the \(90\ \mu\)s weight read shared across the batch, so sharding overhead becomes visible precisely when batching finally fixes the HBM problem.</p>
+<p>Probes: "Why not shard the FFN by rows instead?" — column-parallel then row-parallel is the standard pairing precisely so only one all-reduce per block is needed; other splits add collectives. "Does quantising weights to fp8 change the regime?" — it halves bytes, doubling intensity to \(2B_{tok}\), moving the crossover batch to about 150, but adds dequantisation work. "Where do activations bind?" — in training with large micro-batches and no checkpointing, saved \(d_{ff}\) activations across layers can exceed weight bytes; that is an activation-memory, not bandwidth, wall. "Is \(2P\) FLOPs exact?" — it ignores biases, norms, attention and the elementwise gate, all small beside the matmuls at these widths; state the approximation.</p>
+<p>Decision rules: if decode batch is far below machine balance, then optimise bytes — quantisation, GQA-style parameter cuts, kernel fusion — not FLOPs. If prefill dominates latency, then chunked prefill and compute utilisation matter more than weight size. If all-reduce time exceeds roughly 10% of layer time, then reduce tensor-parallel degree or keep the FFN on fewer ranks. If activation memory, not weights, caps micro-batch, then enable activation checkpointing and accept the roughly one-third extra forward compute. If someone quotes peak TFLOP/s for a decode workload, then ask for achieved bytes per second instead.</p>
+<p>Do not forget the elementwise work between the matmuls: the SwiGLU gate multiplies two \(d_{ff}\)-wide activations, and if that intermediate spills to HBM instead of staying in SRAM or registers, it adds traffic proportional to \(B_{tok}d_{ff}\) that naive FLOP counting misses entirely. Kernel fusion of gate, activation and down-projection input is therefore a bandwidth optimisation disguised as an implementation detail.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1909.08053">Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</a></li>
+<li><a href="https://arxiv.org/abs/2211.05102">Efficiently Scaling Transformer Inference</a></li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -228,7 +288,7 @@ arithmetic intensity vs machine balance; batch flips it.</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is roofline reasoning with units. I would start by fFN: two matmuls; params ≈ 2·d_model·d_ff (SwiGLU ≈ 3 matrices); FLOPs/token ≈ 2×params for forward. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0037-copy-500-gb-of-weights-to-1-000-gpus.html'>&larr; Copy 500 GB of weights to 1,000 GPUs</a><a class='next' href='0039-debug-a-grpo-training-loop.html'>Debug a GRPO training loop &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -56,6 +56,24 @@ Metric: workflow completion rate by practice/team
 Report buyer outcomes derived from operator usage
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+The buyer–user gap is a principal–agent problem with two principals. The partner buys risk reduction and leverage — more matters handled per associate, defensible quality, a story for clients — while the associate optimises for not being embarrassed in front of a supervising partner, finishing by midnight, and not re-checking a machine's citations. Adoption is therefore multiplicative, not additive: realised value $V = S \times A \times Q \times T$, where $S$ is seats deployed, $A$ is the fraction of eligible tasks associates actually route through the tool, $Q$ is quality per completed task, and $T$ is time saved per task. A demo that raises perceived $Q$ for the buyer while lowering $A$ — because it adds a review step, exposes associate usage to partners, or slows the first draft — can reduce $V$ even as the sales meeting goes brilliantly. This is why discovery must measure the associate's current workflow cost directly: where do they start, what do they paste where, what do they distrust, and what would make them delete the tab.
+
+$$V = S \cdot A \cdot Q \cdot T, \qquad \frac{\partial V}{V} = \frac{\partial A}{A} + \frac{\partial Q}{Q} + \frac{\partial T}{T}$$
+
+The elasticity form shows a 20% adoption loss exactly cancels a 20% quality gain, which reframes roadmap arguments: citation hover-previews that raise associate trust may beat a smarter model, because they move $A$. It also dictates metric design — report workflow completion rate per practice group (eligible tasks finished in-tool without falling back to the old method) as the leading indicator, and derive buyer metrics such as realised hours from that, never from logins.
+
+**Hypothetical worked example (illustrative only).** Suppose a firm buys 300 seats at a hypothetical ₹18,000 per seat per month, so ₹54 lakh monthly. Associates each handle 40 eligible research tasks a month; the tool saves 35 minutes per completed task, and associate time is valued at ₹4,000 an hour, so each completion is worth about ₹2,333. Break-even completions per month are $5{,}400{,}000 / 2{,}333 \approx 2{,}315$, out of $300 \times 40 = 12{,}000$ eligible tasks — an adoption-completion rate of only about $19\%$. That sounds easy until discovery reveals associates route just 8% of tasks through it because outputs need heavy citation checking, yielding 960 completions worth ₹22.4 lakh against ₹54 lakh cost: the renewal dies despite delighted partners. Sensitivity: if citation verification time halves and completion rises to 22%, value reaches ₹61.6 lakh and the account clears break-even; if seat price were ₹12,000 instead, break-even adoption falls to about $13\%$, changing which product investments are worth funding.
+
+Edge cases: associates are billed by the hour, so time saved reduces firm revenue unless partners reprice — surface this incentive conflict early and frame value as capacity for more matters, not fewer hours. The buyer wants usage surveillance dashboards — negotiate aggregate, practice-level reporting, because individual monitoring measurably suppresses $A$. A practice group with genuinely different quality bars (tax versus litigation) needs separate golden sets and thresholds, not one firm-wide average. Junior associates love it, seniors block it — recruit a respected senior as quality arbiter for the eval set so rejection is about standards, not status.
+
+Decision rules: if weekly active associates are below 40% of seats after six weeks, then stop selling expansion and fund workflow integration instead. If completion rate differs by more than 15 points between practice groups, then treat it as a fit problem in the low group, not a training problem. If buyer requests a feature associates rated as friction in discovery, then require a pilot A/B on completion rate before shipping. If realised value per seat is below licence cost for two consecutive months, then raise it with the partner yourself with a remediation plan.
+
+### Sources
+- [ISO 9241-210 — Human-centred design for interactive systems](https://www.iso.org/standard/9241-210)
+- [Nielsen Norman Group — Stakeholder Analysis for UX Projects](https://www.nngroup.com/articles/stakeholder-analysis/)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

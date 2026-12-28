@@ -4,6 +4,9 @@
 <title>Task scheduler for agent jobs · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="task-scheduler-for-agent-jobs">Task scheduler for agent jobs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Engineering &rsaquo; <span>Task scheduler for agent jobs</span></nav><div class='page-meta'>AI Engineering · 1,735 words · ~9 min read</div><article><h1 id="task-scheduler-for-agent-jobs">Task scheduler for agent jobs</h1>
 <blockquote>Category: System design · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,33 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Agent task -&gt; [Queue: priority + per-tenant fairness]
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">Agent task</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[Queue: priority + per-tenant fairness]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Worker leases task + heartbeat; visibility timeout]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Step checkpoints + idempotency keys on tool writes</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">(retries never double-send / double-charge)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Complete Cancel: cooperative flag between</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">steps + hard kill; partials labelled</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Dead-letter queue + replay; per-task trace + cost</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Agent task -&gt; [Queue: priority + per-tenant fairness]
         |
         v
 [Worker leases task + heartbeat; visibility timeout]
@@ -192,7 +221,19 @@ Step checkpoints + idempotency keys on tool writes
    v                  v
 Complete        Cancel: cooperative flag between
                 steps + hard kill; partials labelled
-Dead-letter queue + replay; per-task trace + cost</code></pre>
+Dead-letter queue + replay; per-task trace + cost</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The core impossibility to name: exactly-once <em>execution</em> of a non-deterministic agent step is unattainable — a worker can crash after the tool's side effect but before recording it, and no protocol distinguishes "crashed before" from "crashed after". What is attainable is exactly-once <em>effect</em>, by making every side effect idempotent and every retry safe. The mechanism is a lease plus checkpoint discipline. A worker leases a task for a visibility timeout \(V\) and heartbeats every \(h \ll V\); if heartbeats stop, the lease expires and another worker resumes from the last checkpoint. Choose \(V\) from the step-time distribution: if a step's p99 duration is \(S_{99}\), you need \(V &gt; S_{99} + \text{clock skew margin}\) or slow-but-alive workers get duplicated, yet every second added to \(V\) is a second of stall after a real crash. Heartbeats decouple the two: with \(h = 5\) s and \(V = 30\) s, crash detection takes at most 30 s while steps may run for minutes, provided heartbeat is on a separate thread from step execution. Fencing tokens close the remaining hole: each lease carries a monotonically increasing epoch, and writes to the checkpoint store (and ideally to downstream systems) are rejected if the epoch is stale, so a zombie worker that wakes after losing its lease cannot overwrite the new owner's progress. Checkpoint granularity trades cost against rework: checkpointing after every step costs a write per step but bounds lost work to one step; if a step costs \(C\) in model spend and checkpointing costs \(w\), checkpoint when</p>
+<div class="math-display">\[P(\text{crash during step}) \times C &gt; w\]</div>
+<p>which for expensive model steps is essentially always. Crucially, checkpoint the <em>tool result</em>, not just the plan: on resume, replaying a recorded result is free and deterministic, whereas re-calling the model re-rolls non-deterministic dice and may choose a different action than the one whose side effect already happened.</p>
+<p><strong>Hypothetical worked example.</strong> Suppose 5,000 agent tasks/day averaging 12 steps, each step 20 s of wall time and a hypothetical USD 0.05 model cost, so USD 0.60 and 4 minutes per task. Worker crash rate: 0.5% of tasks experience a crash mid-run, i.e. 25 tasks/day. With per-step checkpoints, each crash loses at most one step: expected rework \(25 \times 0.5\) steps average \(\approx 12.5\) steps, about USD 0.63/day — negligible. Without checkpoints (restart from scratch), each crash loses on average 6 steps: \(25 \times 6 \times 0.05 =\) USD 7.50/day and, worse, re-executes write tools unless they are idempotent. The sensitivity that matters is step cost: if steps use a frontier model at USD 0.50/step, no-checkpoint rework becomes USD 75/day and checkpoint writes at even USD 0.001 each (\(5{,}000 \times 12 \times 0.001 =\) USD 60/day in write costs at that inflated price — realistically far cheaper) still win once crash rate exceeds ~0.4%. Priority scheduling has a similar crossover: strict priority starves low-priority tenants under sustained load, so use weighted fair queuing with aging — effective priority rises with wait time — guaranteeing low tiers a minimum share, say 10% of worker capacity, while high tiers get latency.</p>
+<p><strong>Edge cases and probes.</strong> "Why not just use a cron/queue library?" — the hard parts are agent-specific: non-deterministic replay, tool side effects, cost budgets, and cooperative cancellation between steps (you cannot safely kill mid-tool-call if the tool is charging a card; you set a flag checked at step boundaries, plus a hard kill only after a grace period). Cancellation must also release reservations and label partial results as partial, never silently presenting them as complete. Poison tasks that crash every worker must go to a dead-letter queue after bounded attempts (e.g. 3) with the trace attached, or they will consume the fleet. Retry policy: exponential backoff with jitter for transient tool errors, no retry for deterministic failures (validation, permission), and a per-task cost ceiling that parks the task for human approval instead of looping spend.</p>
+<p><strong>Decision rules.</strong> Require idempotency keys on all write tools and fencing epochs on checkpoint writes before launch; these two convert duplicates from corruption into waste. Set heartbeat \(h \leq V/5\) and \(V\) at least 3× the p99 heartbeat gap, and run heartbeats off the execution thread. Checkpoint after every step whose model cost exceeds ~100× the checkpoint write cost — in practice, every step. Cap attempts at 3 with backoff, then dead-letter with replay tooling; alert if dead-letter rate exceeds ~0.5% of tasks. Guarantee each tenant/priority class a minimum capacity share via weighted fair queuing with aging; if p95 queue wait for the lowest class exceeds its SLO for a week, add capacity or renegotiate the SLO rather than letting starvation be silent.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Temporal documentation (durable execution, retries, cancellation): https://docs.temporal.io/</li>
+<li>Kubernetes documentation, Jobs: https://kubernetes.io/docs/concepts/workloads/controllers/job/</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Correctness of core mechanism/maths</strong> — 30 pts</li>
@@ -232,7 +273,7 @@ Dead-letter queue + replay; per-task trace + cost</code></pre>
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is durable execution for non-deterministic jobs. I would start by queue with priority + fairness per tenant; workers lease tasks with heartbeat; visibility timeout for crash recovery. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0051-rate-limiter-design.html'>&larr; Rate limiter design</a><a class='next' href='0053-batching-100-inputs-on-one-gpu.html'>Batching 100 inputs on one GPU &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

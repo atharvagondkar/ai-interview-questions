@@ -54,6 +54,29 @@ Prospective proof vs vet diagnosis / behaviourist labels
 Outcome-priced B2B  -->  consumer pet product (later)
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+The scientific trap in this prompt is confusing a classifier over vocalisations with a translator of propositions. A bark, moo or alarm call may reliably shift the probability of a latent state — pain, separation, oestrus, predator presence — without carrying a sentence-like meaning you can render in English. The sellable object is therefore a posterior probability with a context, and its value is governed by base rates. For a distress detector with sensitivity $Se$, specificity $Sp$ and true prevalence $\pi$ in the monitored window, positive predictive value is
+
+$$
+PPV=\frac{Se\,\pi}{Se\,\pi+(1-Sp)(1-\pi)}
+$$
+
+This one equation explains the whole go-to-market. In a dairy herd during a disease outbreak, $\pi$ may be high enough that alerts are usually real and a vet visit is cheap relative to lost yield. In a healthy pet at home, $\pi$ for a serious event on a given day is tiny, so even a technically impressive detector produces mostly false alarms, anxious owners and unnecessary clinic visits. Same model, opposite product. You sequence markets by prevalence, ground-truth availability and cost of a false positive, not by how emotionally appealing the demo sounds.
+
+Claims discipline follows from the same maths. “Your dog is in pain” asserts a diagnosis; “vocal pattern consistent with distress, confidence 0.72, check appetite and mobility” asserts a triage signal. The second can be validated prospectively against vet examination, behaviourist coding or production outcomes; the first invites regulatory, welfare and reputational failure. Validation must be species-, breed-, age- and context-stratified, because a model trained on kennelled dogs may learn kennel acoustics, and a cattle model may learn the milking parlour's machinery schedule rather than the animal.
+
+**Hypothetical sensitivity example.** Hypothetically, monitor 20,000 dairy cows weekly. Assume 2% truly need intervention that week, $Se=0.85$, $Sp=0.96$. True alerts: $20{,}000 \times 0.02 \times 0.85=340$. False alerts: $20{,}000 \times 0.98 \times 0.04=784$. So $PPV=340/(340+784)\approx30\%$. If each true early catch saves ₹6,000 and each false alert costs ₹450 in inspection labour, net value is $340 \times 6{,}000 - 784 \times 450 = ₹20.4\text{ lakh} - ₹3.53\text{ lakh}=₹16.87$ lakh weekly before fees. Drop specificity to 0.90 and false alerts rise to 1,960, costing ₹8.82 lakh; still positive here, but inspection capacity may collapse. Break-even specificity, ignoring fees, solves $(1-Sp)\times19{,}600\times450=₹20.4$ lakh, giving $1-Sp\approx0.231$, i.e. $Sp\approx76.9\%$ — yet operationally you would demand far higher because alert fatigue destroys compliance long before accounting break-even. Move the identical detector to pets with $\pi=0.001$ and $PPV$ falls to roughly $0.00085/(0.00085+0.03996)\approx2.1\%$: a consumer launch would be an anxiety machine.
+
+Follow-up probes: “What if owners demand translations?” Offer labelled interpretations with uncertainty and a record of what happened next, never first-person speech bubbles presented as fact. “How do you get labels?” Pay for prospective outcome labels — vet findings within 48 hours, treatment, mortality, milk yield — not crowd labels on clips, and pre-register endpoints so you cannot cherry-pick call types that worked. “A zoo wants enrichment insights.” That is a different claim (activity/arousal budgets) with lower harm and can be a paid research pilot, provided keepers can override and no welfare decision is automated. “Could playback harm animals?” Yes: synthetic calls can stress or habituate animals, so two-way communication is a research protocol with ethics review, not a consumer feature.
+
+Decision rules: if $PPV$ at the customer's real prevalence is below 25% for an alert that triggers paid labour, then sell silent trend reports, not interruptive alerts. If sensitivity is high but specificity varies by site, then require per-site calibration before outcome pricing. If a claim cannot be tied to a measurable outcome within a defined window, then marketing may not make it. If consumer false-alert cost is emotional rather than financial, then raise the threshold until weekly alerts per household are rare enough to remain credible, even at the cost of recall.
+
+### Sources
+
+- Earth Species Project, research approach: https://earthspecies.org/what-we-do/
+- Google Cloud on Earth Species Project: https://cloud.google.com/blog/transform/can-generative-ai-help-humans-understand-animals-earth-species-project-conservation
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

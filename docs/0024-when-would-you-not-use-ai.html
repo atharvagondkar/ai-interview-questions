@@ -4,6 +4,9 @@
 <title>When would you NOT use AI? · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-would-you-not-use-ai">When would you NOT use AI?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>When would you NOT use AI?</span></nav><div class='page-meta'>AI Product Manager · 1,605 words · ~8 min read</div><article><h1 id="when-would-you-not-use-ai">When would you NOT use AI?</h1>
 <blockquote>Category: Product sense · Difficulty: medium · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Is the rule stable and correctness binary?
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Is the rule stable and correctness binary?</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">(billing, permissions, compliance calculation)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">yes | no</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Deterministic logic Error cost x error rate &gt; value?</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Latency tiny? Data must stay put?</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">yes | no</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Rules / classifier AI, with human</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">(1/100th cost) signing decisions</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">AI drafts only</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Is the rule stable and correctness binary?
 (billing, permissions, compliance calculation)
    | yes                         | no
    v                             v
@@ -189,7 +221,21 @@ Deterministic logic        Error cost x error rate &gt; value?
                               v                v
                          Rules / classifier   AI, with human
                          (1/100th cost)       signing decisions
-                                              AI drafts only</code></pre>
+                                              AI drafts only</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The disciplined way to decline AI is to compare error structures, not fashions. Deterministic logic fails loudly and reproducibly: the same input yields the same wrong output, which can be found, fixed and regression-tested. A model fails probabilistically and contextually, so correctness becomes a rate to be monitored forever, with drift when inputs, prompts or checkpoints change. Where rules are stable and correctness is binary — tax calculation, permission checks, billing arithmetic, eligibility thresholds — paying that monitoring tax buys nothing. Where inputs are messy language, images or judgement under ambiguity, deterministic systems cannot express the task at all, and a managed error rate is the price of capability. The PM skill is locating the boundary inside one product, often using AI to interpret and draft while deterministic code decides and executes.</p>
+<p>Compare total cost per decision over volume \(N\):</p>
+<div class="math-display">\[C_{\text{AI}} = N\left(c_{\text{infer}} + e_{\text{AI}} c_{\text{err}} + c_{\text{review}}\right) + C_{\text{eval/monitor}}, \qquad C_{\text{rules}} = N\left(c_{\text{run}} + e_{\text{rules}} c_{\text{err}}\right) + C_{\text{maintain}}\]</div>
+<p>AI wins only when its accuracy or capability advantage, valued through lower \(e\) or tasks rules cannot do, exceeds inference, review and perpetual evaluation costs. Latency and data-boundary constraints act as vetoes before arithmetic: a \(50\)-millisecond budget or a prohibition on data leaving a VPC can disqualify a model whose spreadsheet looks attractive. Accountability is another veto class; if a named human must sign a regulatory filing, AI may prepare evidence but the decision architecture must keep the human genuinely deciding, not rubber-stamping at machine speed.</p>
+<p>Hypothetical sensitivity example: an invoice-field extraction step runs \(N=2{,}000{,}000\) documents monthly. Rules plus OCR cost $c_{\text{run}}=$0.002$ with error rate $3\%$; an LLM costs $c_{\text{infer}}=$0.03$ with error rate $1.2\%$; each error costs $c_{\text{err}}=$1.50$ in correction. Rules cost per document: $0.002+0.03(1.50)=$0.047\(, monthly\)$94{,}000\(. LLM:\)0.03+0.012(1.50)=$0.048\(, monthly\)$96{,}000$, before evaluation overhead — a wash despite better accuracy. Break-even error cost solves $0.002+0.03c=0.03+0.012c\(, giving\)c=0.028/0.018\approx$1.56$; above that AI wins, below it rules win. Sensitivity: routing only the $15\%$ of documents where rules report low confidence to the LLM captures most error reduction at $15\%$ of inference spend, typically dominating either pure approach — the hybrid is often the real answer interviewers reward.</p>
+<p>Edge cases: a fashionable chatbot replacing a working form usually adds latency, ambiguity and accessibility problems while removing structured data quality. Conversely, refusing AI for free-text triage because rules feel safer can entrench a brittle keyword system with worse hidden error. Interviewers may probe small-data regimes where a classifier or even a lookup table beats a foundation model on cost and auditability. Another probe is future-proofing: if model costs fall tenfold, revisit the arithmetic, but keep vetoes about accountability and data boundaries until those constraints themselves change.</p>
+<p>Decision rules: if correctness is binary and rules are stable, then build deterministic logic; if error cost times error rate exceeds value created, then do not automate the decision; if a human must sign, then AI drafts and evidences but never decides alone. If a hybrid router captures most benefit at a fraction of cost, then ship the hybrid and say why purity lost.</p>
+<p>Hybrid architectures deserve a named pattern in your answer: model interprets, code decides, human owns exceptions. A model may extract fields from a messy email, classify urgency or draft a response, while deterministic validation checks amounts, permissions and policy before anything executes. This pattern captures most of the capability where ambiguity lives and keeps auditability where consequences live. Interviewers probing whether you are anti-AI should hear that you are pro-boundary: the question is never AI or not, but which sub-decision earns probabilistic treatment.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Retrieval-augmented generation paper: https://arxiv.org/abs/2005.11401</li>
+<li>NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -229,7 +275,7 @@ Deterministic logic        Error cost x error rate &gt; value?
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is deterministic wins: correctness, cost, accountability. I would start by deterministic logic wins when rules are stable and correctness is binary: billing, permissions, compliance calculations. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0023-is-this-agent-good-enough-to-ship.html'>&larr; Is this agent good enough to ship?</a><a class='next' href='0025-mcp-as-a-product-strategy.html'>MCP as a product strategy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -53,6 +53,27 @@ Go-live: agent gives wrong answers to executives
 New eval case added so this failure cannot recur silently
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Trust after a public failure is a Bayesian update, and executives weight vivid, witnessed errors far above base rates. Before go-live they hold a prior that the system is competent, say $P(\text{reliable})=0.85$ based on demos and evals. A wrong answer in the room is evidence $E$; if a reliable system would produce that scene with probability $0.05$ and an unreliable one with probability $0.60$, the posterior collapses. The practical derivation: you cannot argue the posterior back up with statistics in the first hour, because the likelihood ratio is doing the damage. You change the evidence stream instead — containment first (pause the faulty path so no new vivid errors accumulate), then a credible causal account, then verified performance on the customer's own cases under observation. Each staged re-enable with clean results is new evidence with a favourable likelihood ratio; that is why a monitored pilot rebuilds trust faster than a longer apology or a bigger eval deck sent by email.
+
+$$P(R \mid E) = \frac{P(E \mid R)\,P(R)}{P(E \mid R)\,P(R) + P(E \mid \neg R)\,P(\neg R)} = \frac{0.05 \times 0.85}{0.05 \times 0.85 + 0.60 \times 0.15} \approx 0.32$$
+
+One witnessed failure can plausibly cut perceived reliability from $85\%$ to near $32\%$; plan communications for that magnitude, not for mild disappointment.
+
+**Hypothetical sensitivity (invented numbers, distinct from the example above).** Suppose the agent would serve 3,000 executive and manager queries in week one, wrong-answer rate on the faulty slice is 8%, and each visible error costs an estimated ₹40,000 in rework, escalation, and credibility. Uncontained expected harm is $3{,}000 \times 0.08 \times 40{,}000 =$ ₹96 lakh. Pausing that slice and routing to human review costs ₹6 lakh in overtime and delay. Break-even: pausing pays if it prevents just $6{,}00{,}000/40{,}000=15$ visible errors, i.e. if the true error rate exceeds $15/3{,}000=0.5\%$ on that slice. Sensitivity: even at a 1% error rate, expected harm is ₹12 lakh, double the pause cost — so under any plausible rate above half a percent, containment dominates hoping the room was unlucky. State that arithmetic to the sponsor when they pressure you to keep it live.
+
+Edge cases: the wrong answer may expose another customer's or department's data, which converts a quality incident into a security incident with notification duties — check permissions before anything else; executives may have acted on the answer already, so blast-radius work includes decisions taken, not just queries logged; logs may be incomplete because the failure sits in retrieval, so preserve prompts, retrieved chunks, model version, and tool calls immediately; the root cause may be the customer's stale document, which you surface privately with evidence and a joint fix, never as blame in the room; a rollback may break a workflow already dependent on the new path, so keep a degraded read-only mode ready.
+
+Rehearse the executive replay before re-enabling: run the exact questions that failed, plus their nearest neighbours, in a sandbox with the sponsor watching, and show citations and refusal behaviour rather than only correct answers. Agree the re-enable criteria in that session — cohort size, observation window, error threshold, and who can halt again — so the decision is procedural rather than emotional. Afterwards, the joint postmortem should name systemic causes such as missing pre-launch adversarial testing with executive-style questions, assign owners and dates, and be shared with the operators who will live with the fixes.
+
+Decision rules: if wrong answers touch permissions, money movement, or regulated advice, then pause the whole agent, not just the slice; if the faulty slice cannot be isolated within one hour, then default to human-in-the-loop for all executive-facing queries; if root cause is not identified within one day, then keep restrictions and publish daily updates rather than speculating; if the golden set cannot reproduce the failure, then do not re-enable until a failing case is added and passes; if two clean staged cohorts pass agreed thresholds, then expand, and only then discuss the original go-live date again.
+
+### Sources
+
+- [Google SRE Book: Managing Incidents](https://sre.google/sre-book/managing-incidents/)
+- [Google SRE Workbook: Incident Response](https://sre.google/workbook/incident-response/)
+
 ## Rubric
 
 - **Account diagnosis (buyer vs operator vs IT)** — 25 pts

@@ -53,6 +53,29 @@ Value: cost per successful outcome, cycle time, revenue
 QBR: ROI with confidence ranges, seasonality caveats stated
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Enterprise ROI fails as a conversation when the numerator is a vendor's activity metric and the denominator is only the licence fee. A CFO-believable system fixes four things before deployment: the baseline, the attribution design, the total cost, and the quality floor below which “savings” are just cost-shifting onto customers or reviewers. The core quantity is cost per successful outcome, before and after:
+
+$$
+\text{ROI}=\frac{(C_{\text{base}}-C_{\text{AI}})\times Q_{\text{success}}-\text{fixed programme cost}}{\text{total AI cost}}
+$$
+
+where $C$ includes human handling, rework, escalation and error correction per resolved case, $Q_{\text{success}}$ counts only outcomes meeting the quality bar, and total AI cost includes licences, inference, integration amortisation, change management, evaluation and human review. Deflection is not a success if the customer returns angrier through another channel; handle-time reduction is not a saving if first-contact resolution falls. Every value metric therefore travels with its quality twin: deflection with recontact rate, cycle time with error rate, automation rate with override rate.
+
+Attribution is the second discipline. A phased rollout across sites, queues or regions gives a contemporaneous control; difference-in-differences then separates the AI effect from seasonality and volume mix. Where a control is impossible, pre-post is acceptable only with stated caveats, matched case-mix adjustment, and a baseline period long enough to contain weekly and monthly cycles. Baseline numbers are signed off by the customer's operations owner before go-live, because a baseline negotiated after results arrive is not a baseline.
+
+**Hypothetical sensitivity example.** Hypothetically, a support operation resolves 100,000 cases monthly at a fully loaded ₹620 per resolved case. AI deployment: 55% resolved with AI assistance at ₹210 all-in per case (inference, review, licence allocation), 45% human-handled at ₹640 (slightly harder mix). Blended cost $=0.55\times210+0.45\times640=₹115.5+₹288=₹403.5$, saving ₹216.5 per case, or ₹2.165 crore monthly before programme fixed costs of, say, ₹38 lakh — net about ₹1.785 crore. Sensitivity: if quality failures force rework on 8% of AI cases at ₹500 each, add $0.55\times0.08\times500=₹22$ per blended case, cutting saving to ₹194.5. If true AI resolution is only 40% rather than 55%, blended cost $=0.4\times210+0.6\times640=₹468$, saving ₹152 per case. Break-even AI share $a$ solves $a\times210+(1-a)\times640=620$, so $a=20/430\approx4.7\%$ on variable cost — but including ₹38 lakh fixed cost over 100,000 cases (₹38 per case), break-even rises to $(620-38-640)/(210-640)$, i.e. $a\approx13.5\%$. Below that, the programme is a pilot, not a saving.
+
+Probes: “The customer wants a contractual ROI guarantee.” Guarantee what you control — resolution quality, latency, eval pass rates, reporting — and share outcome risk only where baseline and attribution are jointly owned. “Headcount did not fall, so where is the ROI?” Distinguish cost avoidance, capacity release and cash saving; redeployed hours count only if the receiving work is named and measured. “Volumes grew, costs grew.” Report unit cost and counterfactual cost at actual volume, not absolute spend. “One site shows huge gains.” Check case mix and cherry-picking before scaling the claim; site-level heterogeneity is information about where the product works.
+
+Decision rules: if no signed baseline exists, then the QBR reports activity and quality, explicitly not ROI. If quality twins breach their floor, then savings for that period are reported as zero until quality recovers. If attribution rests on pre-post alone, then results carry a confidence range and a seasonality caveat in the same slide as the headline. If fully loaded cost per successful outcome has not beaten baseline after two quarters at target volume, then renegotiate scope or price rather than expanding seats.
+
+### Sources
+
+- McKinsey, The state of AI in 2026: https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai?country=207
+- NIST AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

@@ -54,6 +54,30 @@ Scoped, time-boxed grant (merchant, up to limit, expiry)
 Preview -> act -> audit log -> undo / revoke / kill switch
 ```
 
+## Deep dive — derivations, edge cases and decision rules
+
+Permission design for agents is risk budgeting over actions, not a settings page. Each action class has a probability of agent error $p_e$, a blast radius $B$ (money moved, people contacted, irreversibility), and a detection lag. Expected harm per action is roughly $p_e \times B$, but the tail matters more than the mean: a rare ₹2 lakh erroneous payment or a message sent to the wrong executive dominates a thousand harmless calendar holds. So classify by reversibility times blast radius, and let autonomy be earned per class as measured error rates fall:
+
+$$
+\text{Auto-approve only if } \hat p_e^{\text{upper}} \times B < H_{\text{budget}}
+\ \text{and action is reversible or capped}
+$$
+
+using an upper confidence bound on $p_e$, not the point estimate, because early samples are small. Scoped grants implement the cap: this merchant, up to ₹X, this week, these tools, expiring by default. Least privilege is enforced at the tool layer — the agent literally cannot call a beneficiary-change tool in a booking task — rather than by asking the model nicely in a prompt, because prompt injection turns polite instructions into suggestions.
+
+Approval UX is itself a failure mode. If users approve 40 actions daily, they rubber-stamp, and the human-in-the-loop becomes liability theatre. So approvals must be rare, consequential and legible: a preview showing recipient, amount, what changes and what cannot be undone, with anomalies highlighted (“new payee”, “3x usual amount”). Measure approval latency and override rate; approvals granted in under two seconds at scale are evidence the control has stopped functioning. Audit logs, one-tap undo where possible, revocation and a kill switch complete the loop, and near-misses are reviewed like incidents because they estimate $p_e$ before harm does.
+
+**Hypothetical sensitivity example.** Hypothetically, an agent makes 20,000 travel bookings monthly. Auto-search and hold errors cost ₹0 (reversible). Payment errors occur at $p_e=0.4\%$ with average loss ₹7,500 if uncaught: expected monthly loss $=20{,}000\times0.004\times7{,}500=₹6{,}00{,}000$. Requiring confirmation above ₹5,000 catches, say, 92% of erroneous payments while adding approval to 35% of bookings — 7,000 approvals, too many, fatigue follows. Better: confirm only on anomaly signals (new merchant, price jump, traveller mismatch) covering 6% of bookings but 85% of errors: residual expected loss $=₹6{,}00{,}000\times0.15=₹90{,}000$, with 1,200 meaningful approvals. Break-even: if each approval costs the user 40 seconds valued at ₹300/hour, 1,200 approvals cost about ₹4,000 in time to save ₹5.1 lakh — obviously worth it; 7,000 approvals cost ₹23,300 in time and, worse, train rubber-stamping that lowers catch rate. Sensitivity: halving $p_e$ through better evals halves residual loss, which is how autonomy expands — evidence first, then fewer confirmations.
+
+Probes: “A prompt injection in an email tells the agent to forward documents.” Tool scoping, data/instruction separation, and confirmation for external sends containing attachments are the defence; the model must treat email content as data. “User grants ‘always allow’.” Cap even standing grants by amount, counterparty and expiry, with periodic re-confirmation. “Agent booked the wrong date but within policy.” Recovery is product: undo windows, free-change detection, proactive apology and credit, logged as a near-miss against that action class. “Enterprise admin wants control.” Policy is set at org, team and user layers, with the strictest winning and every override attributable.
+
+Decision rules: if an action is irreversible and $B$ exceeds the user's cap, then step-up confirmation is mandatory regardless of past success. If approval rate exceeds roughly 20% of actions or median approval time collapses, then redesign triggers — the control is failing. If measured $\hat p_e^{\text{upper}}$ for a class rises above its budget, then autonomy for that class is revoked until evals clear again. If a tool is not needed for the task, then it is not in the agent's scope, full stop.
+
+### Sources
+
+- OWASP Top 10 for LLM Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- Model Context Protocol: https://modelcontextprotocol.io/
+
 ## Rubric
 
 - **Problem framing & user insight** — 20 pts

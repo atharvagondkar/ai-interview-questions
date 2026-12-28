@@ -4,6 +4,9 @@
 <title>How do evals actually work? · AI Interview Questions</title>
 <meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -154,7 +157,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="how-do-evals-actually-work">How do evals actually work?</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>How do evals actually work?</span></nav><div class='page-meta'>AI Product Manager · 1,640 words · ~8 min read</div><article><h1 id="how-do-evals-actually-work">How do evals actually work?</h1>
 <blockquote>Category: Evals · Difficulty: hard · Company: Intuit / Amazon / Visa / Snap / LinkedIn / Google (reported across) · Status: multi-source reported · Sourcename: Garage Labs — reported PM/AI PM question bank (2026)</blockquote>
 <blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.</blockquote>
 <h2 id="prompt">Prompt</h2>
@@ -179,7 +182,36 @@
 <h3 id="worked-example">Worked Example</h3>
 <p>Hypothetical worked example (illustrative numbers only): suppose the wedge cohort is 1,000 users/week and the current baseline succeeds 60% of the time. Target: lift success to 75% on the golden set with no guardrail regression, at ≤2× current cost per successful outcome. That means ~150 extra successful outcomes/week; if each is worth ₹500 of saved time/cost (hypothetical), the wedge is worth ~₹75,000/week against its serving + review cost — the comparison you present, with every number labelled an assumption to validate in the pilot.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>Production failures ----+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Production failures</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Golden set: edge + adversarial + high-stakes slices]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">Deterministic checks</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">model-graded (human-calibrated)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">human review (high stakes / low conf.)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Per-slice ship bars + regression suite in CI]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Online A/B: success, corrections, escalation, latency,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">cost per success</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">pre-committed rollback</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Production failures ----+
                         v
 [Golden set: edge + adversarial + high-stakes slices]
         |
@@ -192,7 +224,20 @@ Deterministic checks -&gt; model-graded (human-calibrated)
         |
         v
 Online A/B: success, corrections, escalation, latency,
-            cost per success  -&gt;  pre-committed rollback</code></pre>
+            cost per success  -&gt;  pre-committed rollback</code></pre></details></figure>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An eval system is a measurement instrument, and the first question is whether it can detect the change you care about. A golden set of \(n\) cases estimating a pass rate near \(p\) has standard error roughly \(\sqrt{p(1-p)/n}\); at \(p=0.85\) and \(n=200\), that is about 2.5 points, so a “2-point improvement” is inside noise. Paired comparison on the same cases is far more powerful than two independent samples, because case difficulty cancels: what matters is the discordant pairs where versions disagree. This statistical reality should shape the whole design — stratified slices with enough cases per slice to see regressions where harm concentrates, paired scoring for model/prompt changes, and confidence intervals reported beside every headline number.</p>
+<div class="math-display">\[SE(\hat p)\approx\sqrt{\frac{\hat p(1-\hat p)}{n}},\qquad
+\text{ship only if lower bound} &gt; \text{bar, per slice}\]</div>
+<p>Layers exist because graders fail differently. Deterministic checks catch format, policy and tool-call validity cheaply and exactly. Model judges scale semantic grading but carry biases — verbosity, position, self-preference — so they are calibrated against human labels on a rotating sample, with agreement tracked like a production metric. Human review is reserved for high-stakes, low-confidence and judge-disagreement cases, where its cost buys the most information. Production closes the loop: corrections, regenerations, escalations and thumbs-down become candidate golden cases after deduplication and privacy review, so the set ages toward real failure modes instead of freezing at launch-day imagination.</p>
+<p><strong>Hypothetical sensitivity example.</strong> Hypothetically, a support copilot golden set has 600 cases: 400 routine, 120 difficult, 80 adversarial/policy. Version B beats A overall, 87% versus 85%, a 2-point gain. But on the adversarial slice B falls from 78% to 69% (about 62/80 to 55/80), while routine cases gain. If adversarial failures carry regulatory cost, the average is the wrong decision statistic; per-slice bars block the launch. Power check: to detect a true 3-point paired improvement with discordance around 12% of cases, you need on the order of several hundred cases; with only 100, the same observed gain is anecdote. Cost sensitivity: human grading 600 cases at ₹180 each is ₹1.08 lakh per full run — too slow for every prompt tweak — while a calibrated judge at ₹6 per case is ₹3,600, with human audit on 10%. Break-even for judge adoption is not cost but agreement: if judge-human agreement falls below, say, Cohen's \(\kappa=0.6\) on the audit sample, judge scores stop gating launches until recalibrated.</p>
+<p>Probes: “The team wants one quality score for leadership.” Give the headline with slice minimums and the worst regression named; a single number that hides a policy slice is misreporting. “Users say it feels worse but evals are green.” Your golden set is missing the felt failure — mine production corrections and support tickets for new slices before arguing. “Can we eval with synthetic cases only?” Synthetic cases test coverage of imagined failures; real cases carry the distribution, so synthetic augments, never replaces. “Who owns evals?” A named owner with authority to block launch, separate from the feature team's ship incentive, or the gate will bend under deadline pressure.</p>
+<p>Decision rules: if any high-stakes slice is below its bar, then no launch, whatever the average says. If the confidence interval for a claimed improvement includes zero on paired analysis, then collect more cases or call it a tie and decide on cost/latency. If judge-human agreement degrades, then human grading temporarily re-expands and the judge is recalibrated. If production failure modes are absent from the golden set, then adding them outranks new feature evals. If rollback triggers are not pre-committed, then the launch is not approved.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>HELM, holistic evaluation of language models: https://arxiv.org/abs/2211.09110</li>
+<li>Judging LLM-as-a-judge with MT-Bench: https://arxiv.org/abs/2306.05685</li>
+</ul>
 <h2 id="rubric">Rubric</h2>
 <ul>
 <li><strong>Problem framing &amp; user insight</strong> — 20 pts</li>
@@ -232,7 +277,7 @@ Online A/B: success, corrections, escalation, latency,
 <h2 id="spoken-closing">Spoken Closing</h2>
 <p>“To close: the core of this is evals as a product system, not a test set. I would start by golden set: stratified real cases incl. edge, adversarial and high-stakes slices; labelled rubric; refreshed from production failures. I would prove quality on a stratified golden set before launch, roll out in stages with a pre-committed rollback guardrail, and judge success on the outcome metric — not on demo quality. The biggest risk is a confident failure at scale, so containment and human escalation are designed in from day one, not bolted on. If the evidence contradicts the wedge, I would cut scope rather than defend the plan.” (Aim: 60–90 seconds, calm pace, end on the decision rule.)</p></article><nav class='pager'><a href='0010-enterprise-ai-roi-metrics.html'>&larr; Enterprise AI ROI metrics</a><a class='next' href='0012-agent-safeguards-and-permission-model.html'>Agent safeguards and permission model &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#solution'>Solution</a><a class='toc-3' href='#points'>Points</a><a class='toc-3' href='#structure'>Structure</a><a class='toc-3' href='#worked-example'>Worked Example</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#rubric'>Rubric</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#follow-up-chain'>Follow Up Chain</a><a class='toc-2' href='#alternate-answers'>Alternate Answers</a><a class='toc-2' href='#trap-list'>Trap List</a><a class='toc-2' href='#spoken-closing'>Spoken Closing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
