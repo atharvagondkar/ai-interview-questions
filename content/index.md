@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**285 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**291 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
 - **AI Product Manager** — 65 pages
-- **AI Engineering** — 73 pages
+- **AI Engineering** — 74 pages
 - **Forward Deployed PM** — 47 pages
 - **Forward Deployed Engineering** — 51 pages
 - **Product Manager** — 15 pages
-- **System Design** — 29 pages
+- **System Design** — 30 pages
 
 ## How to use this
 
@@ -121,3 +121,21 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- mcp-2027-bumped -->
+
+## New — ontology pillars (Dec 2026)
+
+- [Sales, turnover and income mean three different things in three systems and your agents keep picking the wrong one: design the certified-term layer — ownership, synonyms, refusal path](0285-sales-turnover-and-income-mean-three-different-things-in-three-systems-and-your-agents-kee.html)
+- [An order must have exactly one customer and price must be > 0, but bad rows keep reaching the agent: SHACL vs OWL vs app-code checks — what goes where, and what runs in CI?](0286-an-order-must-have-exactly-one-customer-and-price-must-be-0-but-bad-rows-keep-reaching-the.html)
+- [You must retire a core ontology term that 40 agents depend on: deprecate-never-delete, versioning, notification and migration plan](0287-you-must-retire-a-core-ontology-term-that-40-agents-depend-on-deprecate-never-delete-versi.html)
+- [CRM says 'ACME Inc.', ERP says 'Acme', documents say 'ACME Ltd': map all three onto one ontology instance with entity resolution, lineage and a human-review threshold — and say what you refuse to auto-merge](0288-crm-says-acme-inc-erp-says-acme-documents-say-acme-ltd-map-all-three-onto-one-ontology-ins.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ontology-pillars-bumped -->
+
+## New — RAG latency (Dec 2026)
+
+- [p50 is 800ms but p99 is 9 seconds in production RAG: find the tail and fix it without hurting answer quality](0289-p50-is-800ms-but-p99-is-9-seconds-in-production-rag-find-the-tail-and-fix-it-without-hurti.html)
+- [Reranking adds 300ms at p95 and easy queries pay the same as hard ones: design adaptive rerank depth](0290-reranking-adds-300ms-at-p95-and-easy-queries-pay-the-same-as-hard-ones-design-adaptive-rer.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-latency-bumped -->
