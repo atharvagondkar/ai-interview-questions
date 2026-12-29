@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**258 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**262 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 56 pages
-- **AI Engineering** — 68 pages
+- **AI Product Manager** — 57 pages
+- **AI Engineering** — 69 pages
 - **Forward Deployed PM** — 45 pages
-- **Forward Deployed Engineering** — 48 pages
+- **Forward Deployed Engineering** — 49 pages
 - **Product Manager** — 15 pages
-- **System Design** — 25 pages
+- **System Design** — 26 pages
 
 ## How to use this
 
@@ -58,3 +58,13 @@ Creators from these sweeps are in the [creators directory](creators-directory.ht
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- harness-components-bumped -->
+
+## New — incident / RCA agents (Dec 2026)
+
+- [Design an incident-investigation agent for a microservices platform whose current RCA accuracy is about 38%. What do you change first, and how do you prove it worked?](0258-design-an-incident-investigation-agent-for-a-microservices-platform-whose-current-rca-accu.html)
+- [How do you evaluate an incident agent when production data expires, alerts are vague, and engineers almost never rate investigations?](0259-how-do-you-evaluate-an-incident-agent-when-production-data-expires-alerts-are-vague-and-en.html)
+- [Vendor A claims 94% RCA accuracy, Vendor B claims 80%, and a public benchmark says frontier models score 25%. Reconcile these numbers for a buying decision.](0260-vendor-a-claims-94-rca-accuracy-vendor-b-claims-80-and-a-public-benchmark-says-frontier-mo.html)
+- [Deploy an incident/RCA copilot into a regulated customer's operations centre. Baseline, architecture, security and autonomy — what do you promise?](0261-deploy-an-incident-rca-copilot-into-a-regulated-customer-s-operations-centre-baseline-arch.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- incident-agent-bumped -->
