@@ -7,12 +7,12 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**310 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**312 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 74 pages
-- **AI Engineering** — 84 pages
+- **AI Product Manager** — 75 pages
+- **AI Engineering** — 85 pages
 - **Forward Deployed PM** — 48 pages
 - **Forward Deployed Engineering** — 53 pages
 - **Product Manager** — 15 pages
@@ -200,3 +200,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- claude-code-guidance-bumped -->
+
+## New — Sub-agent modes: mode selection and shared-task-list coordination (Dec 2026)
+
+- [Your coding agent offers plain, isolated-subagent, background and multi-agent team modes. A customer asks which to use for a large refactor — how do you answer, price it, and prove the expensive mode earned its cost?](0310-your-coding-agent-offers-plain-isolated-subagent-background-and-multi-agent-team-modes-a-customer-asks-which-t.html)
+- [Design the coordination layer for a team of coding agents sharing one task list: claiming, dependencies, crashes and synthesis — and when would you refuse the team and use a supervisor instead?](0311-design-the-coordination-layer-for-a-team-of-coding-agents-sharing-one-task-list-claiming-dependencies-crashes.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- subagent-modes-bumped -->
