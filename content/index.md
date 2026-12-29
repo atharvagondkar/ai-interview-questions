@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**291 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**298 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 65 pages
-- **AI Engineering** — 74 pages
+- **AI Product Manager** — 67 pages
+- **AI Engineering** — 81 pages
 - **Forward Deployed PM** — 47 pages
-- **Forward Deployed Engineering** — 51 pages
+- **Forward Deployed Engineering** — 53 pages
 - **Product Manager** — 15 pages
-- **System Design** — 30 pages
+- **System Design** — 34 pages
 
 ## How to use this
 
@@ -139,3 +139,22 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- rag-latency-bumped -->
+
+## New — Agent Engineer course (Dec 2026)
+
+- [Build this agent in Google ADK: sub-agent tree, session state scopes, callbacks for guardrails — then deploy it to Agent Runtime. What breaks at 10k concurrent sessions?](0291-build-this-agent-in-google-adk-sub-agent-tree-session-state-scopes-callbacks-for-guardrail.html)
+- [Fundamentals over frameworks: implement the agent loop, tool dispatch and stop conditions from scratch — now what would LangGraph/ADK/OpenAI Agents SDK have given you, and when do you refuse the framework?](0292-fundamentals-over-frameworks-implement-the-agent-loop-tool-dispatch-and-stop-conditions-fr.html)
+- [MCP server or CLI tool? Your agent needs git, a database and an internal API — choose per tool on token cost, security and governance](0293-mcp-server-or-cli-tool-your-agent-needs-git-a-database-and-an-internal-api-choose-per-tool.html)
+- [Your prototype agent demos beautifully and fails in production: walk the hardening — auth, evals, observability, idempotency, cost caps, rollout](0294-your-prototype-agent-demos-beautifully-and-fails-in-production-walk-the-hardening-auth-eva.html)
+- [Beyond vibe coding: your team ships with coding agents and defect rate is climbing — spec, tests/evals as gates, review discipline, when to write it yourself](0295-beyond-vibe-coding-your-team-ships-with-coding-agents-and-defect-rate-is-climbing-spec-tes.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-engineer-course-bumped -->
+
+## New — agent token cost / step economics (Dec 2026)
+
+- [Your agent averages 9 tool calls per task and the bill tripled after you added retries: redesign the loop to cut cost without losing success rate](0296-your-agent-averages-9-tool-calls-per-task-and-the-bill-tripled-after-you-added-retries-red.html)
+- [Design the execution plane for 10k agent tasks/day with a hard cost ceiling per task: prefetch, retry state, and budget admission](0297-design-the-execution-plane-for-10k-agent-tasks-day-with-a-hard-cost-ceiling-per-task-prefe.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-token-cost-bumped -->
