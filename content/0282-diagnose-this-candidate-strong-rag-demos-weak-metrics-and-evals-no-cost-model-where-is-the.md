@@ -31,16 +31,22 @@ the binding constraint is Basic-tier measurement, not more Intermediate building
 ## Diagram
 
 ```text
-Dark funnel: shortlist forms before trackable signals
+Anchor strength: prompting + RAG demos (Intermediate building)
         |
         v
-MQL to SQL: consensus across the buying group
+Evidence tests: define metric? build golden set? price at 10,000 users?
         |
         v
-Buying window: funded priority + budget owner
+Binding gap (Basic): success metrics + evals + unit-cost model
         |
         v
-Pilot readout -> procurement -> closed-won
+4-week backfill on same demo: metrics -> golden set -> cost/guardrails
+        |
+        v
+Re-test: degraded prompt caught, cost sensitivity, failure deep-dive
+        |
+        v
+Proof: baseline -> failure taxonomy -> measured improvement -> shutdown bar
 ```
 
 ## Worked example

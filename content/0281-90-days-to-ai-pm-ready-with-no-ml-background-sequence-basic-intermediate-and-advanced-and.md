@@ -31,16 +31,19 @@ sequence by prerequisites and proof gates, not by topic fashion — evals and me
 ## Diagram
 
 ```text
-Dark funnel: shortlist forms before trackable signals
+Diagnostic: target role + evidence tests (SQL, eval bar, token bill)
         |
         v
-MQL to SQL: consensus across the buying group
-        |
+Basic (days 1-30): ML/LLM fluency, data + SQL, AI UX, PRD, metrics, evals
+        |  proof gate: teardown + defined eval bar
         v
-Buying window: funded priority + budget owner
-        |
+Intermediate (days 31-60): prompting -> RAG -> fine-tune only with evidence
+        |  + cost, guardrails, drift | proof: shipped build, before/after numbers
         v
-Pilot readout -> procurement -> closed-won
+Advanced (days 61-90): agents, infra, build-vs-buy, governance, ROI
+        |  proof gate: agent/governance case with shutdown criteria
+        v
+Positioning: 3/5/10-minute project story -> applications -> mocks
 ```
 
 ## Worked example

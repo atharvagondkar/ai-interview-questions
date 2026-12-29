@@ -31,16 +31,25 @@ agents are Advanced-tier autonomy on Intermediate foundations — sequence measu
 ## Diagram
 
 ```text
-Dark funnel: shortlist forms before trackable signals
+Demand: agents next quarter (Advanced autonomy)
         |
         v
-MQL to SQL: consensus across the buying group
+Missing foundations: metrics? eval set? drift monitoring? unit cost?
         |
         v
-Buying window: funded priority + budget owner
+Sequence: golden eval set -> deterministic/single-step baseline
         |
         v
-Pilot readout -> procurement -> closed-won
+Ship precursor: copilot/workflow + human approval, fully instrumented
+        |
+        v
+Gates: eval pass, cost ceiling, guardrails, drift owner, kill switch
+        |
+        v
+Bounded agent pilot on lowest-risk slice -> earn autonomy in increments
+        |
+        v
+Shutdown criteria pre-agreed -> rollback to precursor if breached
 ```
 
 ## Worked example

@@ -31,16 +31,18 @@ same tiers, different anchors — skip what transfers, double the binding gap, p
 ## Diagram
 
 ```text
-Dark funnel: shortlist forms before trackable signals
+Data scientist anchor: data/metrics  -> double: discovery, AI UX, PRD
+Designer anchor: users/AI UX/trust   -> double: SQL, metrics/evals, cost
+Backend engineer anchor: systems     -> double: discovery, metrics, priority
+        \              |              /
+         v             v             v
+Common gates nobody skips: metric + eval bar + unit cost + guardrails
         |
         v
-MQL to SQL: consensus across the buying group
+First proof covers the gap, not the anchor
         |
         v
-Buying window: funded priority + budget owner
-        |
-        v
-Pilot readout -> procurement -> closed-won
+Match to role type by evidence: AI-enabled / Applied / Core AI PM
 ```
 
 ## Worked example
