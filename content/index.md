@@ -7,13 +7,13 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**273 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**277 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 58 pages
+- **AI Product Manager** — 60 pages
 - **AI Engineering** — 71 pages
-- **Forward Deployed PM** — 45 pages
+- **Forward Deployed PM** — 47 pages
 - **Forward Deployed Engineering** — 51 pages
 - **Product Manager** — 15 pages
 - **System Design** — 28 pages
@@ -91,3 +91,13 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-whole-system-bumped -->
+
+## New — Dreamdata B2B buyer journey (Dec 2026)
+
+- [Happy champion, no buying window: start the enterprise AI pilot now or wait?](0273-happy-champion-no-buying-window-start-the-enterprise-ai-pilot-now-or-wait.html)
+- [Finance challenges your 121% ROAS: defend thought-leadership spend without attribution theatre](0274-finance-challenges-your-121-roas-defend-thought-leadership-spend-without-attribution-theat.html)
+- [Deals arrive 'inbound' with no tracked touches: measure dark-funnel influence honestly](0275-deals-arrive-inbound-with-no-tracked-touches-measure-dark-funnel-influence-honestly.html)
+- [Sequence enterprise AI GTM into a renewal and budget-freeze window without missing it](0276-sequence-enterprise-ai-gtm-into-a-renewal-and-budget-freeze-window-without-missing-it.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- dreamdata-b2b-journey-bumped -->
