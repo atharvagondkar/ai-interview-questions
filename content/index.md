@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**298 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**300 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
 - **AI Product Manager** — 67 pages
-- **AI Engineering** — 81 pages
+- **AI Engineering** — 82 pages
 - **Forward Deployed PM** — 47 pages
 - **Forward Deployed Engineering** — 53 pages
 - **Product Manager** — 15 pages
-- **System Design** — 34 pages
+- **System Design** — 35 pages
 
 ## How to use this
 
@@ -158,3 +158,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-token-cost-bumped -->
+
+## New — Advanced RAG hybrid search (Dec 2026)
+
+- [Error-code queries fail while paraphrase queries pass: tune hybrid fusion — weighted RRF, lexical boost, rerank pool depth — with slice-wise Recall@k/nDCG ablation](0298-error-code-queries-fail-while-paraphrase-queries-pass-tune-hybrid-fusion-weighted-rrf-lexical-boost-rerank-poo.html)
+- [Support copilot over manuals, tickets and policies that contradict each other: authority tiers, effective-date precedence, ACL-filtered hybrid retrieval, cited-or-abstain](0299-support-copilot-over-manuals-tickets-and-policies-that-contradict-each-other-authority-tiers-effective-date-pr.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- advanced-rag-hybrid-bumped -->
