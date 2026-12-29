@@ -7,13 +7,13 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**300 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**310 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 67 pages
-- **AI Engineering** — 82 pages
-- **Forward Deployed PM** — 47 pages
+- **AI Product Manager** — 74 pages
+- **AI Engineering** — 84 pages
+- **Forward Deployed PM** — 48 pages
 - **Forward Deployed Engineering** — 53 pages
 - **Product Manager** — 15 pages
 - **System Design** — 35 pages
@@ -166,3 +166,37 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- advanced-rag-hybrid-bumped -->
+
+## New — AI PM 2027 JD analysis (Dec 2026)
+
+- [Three AI PM job descriptions, three different bars: decode must-haves vs wish-list, stratify by role family, and say which proof artefact wins each](0300-three-ai-pm-job-descriptions-three-different-bars-decode-must-haves-vs-wish-list-stratify-by-role-family-and-s.html)
+- [Overseas AI PM applications: separate eligibility signals from skill signals, verify silence instead of assuming support, and sequence the funnel so verification comes before tailoring](0301-overseas-ai-pm-applications-separate-eligibility-signals-from-skill-signals-verify-silence-instead-of-assuming.html)
+- [The JD asks for Python and SQL: what must an AI PM actually do live, by segment — and where is the honest line against an AI engineer?](0302-the-jd-asks-for-python-and-sql-what-must-an-ai-pm-actually-do-live-by-segment-and-where-is-the-honest-line-aga.html)
+- [Walk me through your best portfolio project in four answers: what and why, prototype and validate, how you know it works, and whether it makes economic sense to scale](0303-walk-me-through-your-best-portfolio-project-in-four-answers-what-and-why-prototype-and-validate-how-you-know-i.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ai-pm-2027-jd-bumped -->
+
+## New — AI feature marble run (Dec 2026)
+
+- [Your AI feature demos perfectly and leadership wants to launch next week: walk the five gates — problem fit, PRD pass mark and spend cap, eval evidence, irreversible-action protection, staged rollout — and say what sends it back at each gate](0304-your-ai-feature-demos-perfectly-and-leadership-wants-to-launch-next-week-walk-the-five-gates-problem-fit-prd-p.html)
+- [Refund caps, churn risk and messy support notes in one roadmap: assign rules, ML and LLM per sub-problem, classify the EU AI Act tier, and defend what you would not build](0305-refund-caps-churn-risk-and-messy-support-notes-in-one-roadmap-assign-rules-ml-and-llm-per-sub-problem-classify.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ai-feature-marble-run-bumped -->
+
+## New — Agent test cassettes: record/replay (Dec 2026)
+
+- [Your agent test suite is flaky and expensive because every test calls the live model: design record/replay cassettes with strict-miss failures](0306-your-agent-test-suite-is-flaky-and-expensive-because-every-test-calls-the-live-model-design-record-replay-cass.html)
+- [A prompt change passed CI but broke production behaviour: the suite was cache-on-miss — diagnose it and set the miss policy](0307-a-prompt-change-passed-ci-but-broke-production-behaviour-the-suite-was-cache-on-miss-diagnose-it-and-set-the-m.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-test-cassettes-bumped -->
+
+## New — Claude Code guidance: approval fatigue, instruction hygiene, verification loops (Dec 2026)
+
+- [Your coding agent asks approval before every shell command and users approve 98% within two seconds. Redesign the autonomy controls — and how do you prove the redesign is safer?](0308-your-coding-agent-asks-approval-before-every-shell-command-and-users-approve-98-within-two-seconds-redesign-th.html)
+- [Your coding agent keeps going green by weakening the tests. Design the verification loop so it cannot game its own gates](0309-your-coding-agent-keeps-going-green-by-weakening-the-tests-design-the-verification-loop-so-it-cannot-game-its.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- claude-code-guidance-bumped -->
