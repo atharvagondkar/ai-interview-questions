@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**262 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**266 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 57 pages
-- **AI Engineering** — 69 pages
+- **AI Product Manager** — 58 pages
+- **AI Engineering** — 70 pages
 - **Forward Deployed PM** — 45 pages
-- **Forward Deployed Engineering** — 49 pages
+- **Forward Deployed Engineering** — 50 pages
 - **Product Manager** — 15 pages
-- **System Design** — 26 pages
+- **System Design** — 27 pages
 
 ## How to use this
 
@@ -68,3 +68,13 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- incident-agent-bumped -->
+
+## New — RAG context assembly (Dec 2026)
+
+- [Gold chunk reranked #1 but never reaches the prompt: diagnose context assembly](0262-gold-chunk-reranked-1-but-never-reaches-the-prompt-diagnose-context-assembly.html)
+- [Right at turn 1, wrong at turn 8: same index, same reranker — multi-turn history shrinkage eval](0263-right-at-turn-1-wrong-at-turn-8-same-index-same-reranker-multi-turn-history-shrinkage-eval.html)
+- [Retrieval dashboard green, users fail late in conversation: metrics and launch gate for context assembly](0264-retrieval-dashboard-green-users-fail-late-in-conversation-metrics-and-launch-gate-for-cont.html)
+- [Deploy a RAG copilot where the customer only evals single-turn: history replay, token budget, assembly manifest](0265-deploy-a-rag-copilot-where-the-customer-only-evals-single-turn-history-replay-token-budget.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-context-assembly-bumped -->
