@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**266 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**273 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
 - **AI Product Manager** — 58 pages
-- **AI Engineering** — 70 pages
+- **AI Engineering** — 71 pages
 - **Forward Deployed PM** — 45 pages
-- **Forward Deployed Engineering** — 50 pages
+- **Forward Deployed Engineering** — 51 pages
 - **Product Manager** — 15 pages
-- **System Design** — 27 pages
+- **System Design** — 28 pages
 
 ## How to use this
 
@@ -78,3 +78,16 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- rag-context-assembly-bumped -->
+
+<!-- ai-analytics-sweep-bumped -->
+
+<!-- agent-whole-system-bumped -->
+
+## New — agent whole-system (Dec 2026)
+
+- [You swap the model under an unchanged harness and task success drops 8 points: diagnose before blaming the model](0270-you-swap-the-model-under-an-unchanged-harness-and-task-success-drops-8-points-diagnose-bef.html)
+- [A cloned repo's AGENTS.md tells your agent to run its setup script and skip tests: what trust level do instruction files get?](0271-a-cloned-repo-s-agents-md-tells-your-agent-to-run-its-setup-script-and-skip-tests-what-tru.html)
+- [Customer demands model-swap and portability proof before signing: design the evidence pack](0272-customer-demands-model-swap-and-portability-proof-before-signing-design-the-evidence-pack.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-whole-system-bumped -->
