@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>'90 days to AI-PM-ready with no ML background: sequence Basic, Intermediate and Advanced — and defend your skips' · AI Interview Questions</title>
+<meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI Interview Questions</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav class="site-nav site-nav-side" aria-label="All study sites"><div class="site-nav-title">All study sites</div><div class="site-nav-links"><a href="https://atharvagondkar.github.io/ai-pm-syllabus/">AI PM Syllabus</a><a href="https://atharvagondkar.github.io/ai-engineering-syllabus/">AI Engineering Syllabus</a><a href="https://atharvagondkar.github.io/system-design-syllabus/">System Design Syllabus</a><a href="https://atharvagondkar.github.io/ai-pm-case-studies/">AI PM Case Studies</a><a href="https://atharvagondkar.github.io/pm-case-studies/">PM Case Studies</a><a href="https://atharvagondkar.github.io/ai-engineering-case-studies/">AI Engineering Case Studies</a><a href="https://atharvagondkar.github.io/system-design-case-studies/">System Design Case Studies</a><a class="current" aria-current="page" href="https://atharvagondkar.github.io/ai-interview-questions/">AI Interview Questions</a><a href="https://atharvagondkar.github.io/ai-interview-questions/creators-directory.html">LinkedIn Creators</a></div></nav><nav><details class='nav-group'><summary>AI Engineering<span class='count'>72</span></summary><ul>
+<li><a href='0033-multi-tenant-rag-under-latency-and-cost-targets.html'>Multi-tenant RAG under latency and cost targets</a></li>
+<li><a href='0034-internal-document-search-agent.html'>Internal document-search agent</a></li>
+<li><a href='0035-agent-harness-and-eval-platform.html'>Agent harness and eval platform</a></li>
+<li><a href='0036-fix-the-transformer-add-a-kv-cache.html'>Fix the transformer, add a KV cache</a></li>
+<li><a href='0037-copy-500-gb-of-weights-to-1-000-gpus.html'>Copy 500 GB of weights to 1,000 GPUs</a></li>
+<li><a href='0038-ffn-flops-bytes-and-sharding.html'>FFN FLOPs, bytes and sharding</a></li>
+<li><a href='0039-debug-a-grpo-training-loop.html'>Debug a GRPO training loop</a></li>
+<li><a href='0040-llm-as-binary-classifier-via-log-probs.html'>LLM as binary classifier via log-probs</a></li>
+<li><a href='0041-top-k-top-p-decoding-in-numpy.html'>Top-k / top-p decoding in NumPy</a></li>
+<li><a href='0042-batched-multi-head-attention-with-causal-mask.html'>Batched multi-head attention with causal mask</a></li>
+<li><a href='0043-rmsnorm-vs-layernorm.html'>RMSNorm vs LayerNorm</a></li>
+<li><a href='0044-fsdp-zero-sharding-trade-offs.html'>FSDP / ZeRO sharding trade-offs</a></li>
+<li><a href='0045-rag-chatbot-giving-wrong-answers.html'>RAG chatbot giving wrong answers</a></li>
+<li><a href='0046-code-review-agent.html'>Code-review agent</a></li>
+<li><a href='0047-prevent-private-code-leaking-via-llm-features.html'>Prevent private code leaking via LLM features</a></li>
+<li><a href='0048-reward-hacking-in-post-training.html'>Reward hacking in post-training</a></li>
+<li><a href='0049-prompt-injection-and-pii-in-summaries.html'>Prompt injection and PII in summaries</a></li>
+<li><a href='0050-agent-loop-calling-duplicate-tools.html'>Agent loop calling duplicate tools</a></li>
+<li><a href='0051-rate-limiter-design.html'>Rate limiter design</a></li>
+<li><a href='0052-task-scheduler-for-agent-jobs.html'>Task scheduler for agent jobs</a></li>
+<li><a href='0053-batching-100-inputs-on-one-gpu.html'>Batching 100 inputs on one GPU</a></li>
+<li><a href='0054-vllm-serving-design.html'>vLLM serving design</a></li>
+<li><a href='0055-mcp-tool-server-design.html'>MCP tool server design</a></li>
+<li><a href='0056-a2a-multi-agent-orchestration.html'>A2A multi-agent orchestration</a></li>
+<li><a href='0057-eval-harness-in-ci.html'>Eval harness in CI</a></li>
+<li><a href='0058-voice-agent-latency-pipeline.html'>Voice agent latency pipeline</a></li>
+<li><a href='0059-multimodal-rag.html'>Multimodal RAG</a></li>
+<li><a href='0060-gpu-deployment-across-aws-gcp-azure.html'>GPU deployment across AWS/GCP/Azure</a></li>
+<li><a href='0061-fintech-fraud-model-serving.html'>Fintech fraud model serving</a></li>
+<li><a href='0062-structured-outputs-reliability.html'>Structured outputs reliability</a></li>
+<li><a href='0063-embedding-model-migration.html'>Embedding model migration</a></li>
+<li><a href='0064-cost-per-request-optimisation.html'>Cost per request optimisation</a></li>
+<li><a href='0134-assistant-got-3x-slower-after-adding-memory-where-do-you-investigate-first.html'>Assistant got 3x slower after adding memory: where do you investigate first?</a></li>
+<li><a href='0136-bank-chatbot-that-cannot-send-financial-data-to-a-third-party-model-provider.html'>Bank chatbot that cannot send financial data to a third-party model provider</a></li>
+<li><a href='0150-evaluate-llm-output-when-there-is-no-ground-truth-to-compare-against.html'>Evaluate LLM output when there is no ground truth to compare against</a></li>
+<li><a href='0158-llm-bill-went-from-20k-to-250k-a-month-while-quality-stayed-flat.html'>LLM bill went from $20K to $250K a month while quality stayed flat</a></li>
+<li><a href='0160-lora-and-qlora-how-low-rank-fine-tuning-works-and-when-it-beats-full-fine-tuning.html'>LoRA and QLoRA: how low-rank fine-tuning works and when it beats full fine-tuning</a></li>
+<li><a href='0169-prompt-chaining-routing-parallelisation-orchestrator-workers-evaluator-optimiser.html'>Prompt chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser: pick the pattern</a></li>
+<li><a href='0172-pwc-genai-loop-is-it-retrieval-the-prompt-or-the-model-breaking-production-answe.html'>PwC GenAI loop: is it retrieval, the prompt, or the model breaking production answers?</a></li>
+<li><a href='0173-rag-answers-questions-agentic-rag-pursues-a-goal-design-the-difference.html'>RAG answers questions; agentic RAG pursues a goal — design the difference</a></li>
+<li><a href='0180-six-mcp-servers-130-tools-45k-schema-tokens-what-do-you-cut.html'>Six MCP servers, 130 tools, 45K schema tokens: what do you cut?</a></li>
+<li><a href='0181-solve-it-without-llms-or-vector-databases-the-classical-ir-answer.html'>Solve it without LLMs or vector databases: the classical IR answer</a></li>
+<li><a href='0182-support-system-that-auto-sends-replies-workflow-or-agent.html'>Support system that auto-sends replies: workflow or agent?</a></li>
+<li><a href='0196-why-retrieving-more-chunks-can-make-rag-answers-worse.html'>Why retrieving more chunks can make RAG answers worse</a></li>
+<li><a href='0197-with-1m-token-context-windows-why-still-build-rag.html'>With 1M-token context windows, why still build RAG?</a></li>
+<li><a href='0198-you-deleted-the-pdf-from-the-knowledge-base-why-can-rag-still-answer-from-it.html'>You deleted the PDF from the knowledge base — why can RAG still answer from it?</a></li>
+<li><a href='0199-your-vector-database-goes-down-in-production-degraded-mode-design.html'>Your vector database goes down in production: degraded-mode design</a></li>
+<li><a href='0203-evaluate-an-agent-versus-a-single-model-response.html'>Evaluate an agent versus a single model response</a></li>
+<li><a href='0204-your-rag-triad-is-all-green-but-answers-are-wrong-diagnose.html'>Your RAG triad is all green but answers are wrong: diagnose</a></li>
+<li><a href='0205-calibrate-an-llm-judge-before-trusting-it-in-production.html'>Calibrate an LLM judge before trusting it in production</a></li>
+<li><a href='0206-pairwise-or-pointwise-design-a-judge-that-resists-position-and-verbosity-bias.html'>Pairwise or pointwise: design a judge that resists position and verbosity bias</a></li>
+<li><a href='0207-build-a-golden-eval-set-from-scratch-with-a-held-out-slice.html'>Build a golden eval set from scratch with a held-out slice</a></li>
+<li><a href='0208-design-tiered-cicd-eval-gates-that-actually-block-bad-merges.html'>Design tiered CI/CD eval gates that actually block bad merges</a></li>
+<li><a href='0214-function-calling-already-exists-when-is-mcp-worth-the-extra-complexity.html'>'Function calling already exists — when is MCP worth the extra complexity?'</a></li>
+<li><a href='0215-human-approval-in-langgraph-what-breaks-on-resume.html'>'Human approval in LangGraph: what breaks on resume?'</a></li>
+<li><a href='0218-extraction-recall-plateaus-despite-prompt-tuning-is-the-relation-schema-the-ceiling.html'>'Extraction recall plateaus despite prompt tuning: is the relation schema the ceiling?'</a></li>
+<li><a href='0227-agent-cards-engineered-to-win-selection-design-routing-that-does-not-trust-card-prose.html'>'Agent Cards engineered to win selection: design routing that does not trust card prose'</a></li>
+<li><a href='0229-design-context-assembly-40-chunks-12-memory-facts-60-tools-into-a-token-budget.html'>'Design context assembly: 40 chunks, 12 memory facts, 60 tools into a token budget'</a></li>
+<li><a href='0234-design-propose-probe-compose-promotion-gates-for-a-self-edited-harness.html'>'Design Propose-Probe-Compose promotion gates for a self-edited harness'</a></li>
+<li><a href='0237-prompt-caching-enabled-but-bill-did-not-move-debug-it.html'>'Prompt caching enabled but bill did not move: debug it'</a></li>
+<li><a href='0240-vendor-claims-40-fewer-output-tokens-at-equal-accuracy-what-do-you-ask-before-believing.html'>'Vendor claims 40% fewer output tokens at equal accuracy: what do you ask before believing?'</a></li>
+<li><a href='0243-financial-pdf-rag-is-wrong-on-tables-and-numbers-redesign-for-numeric-fidelity.html'>'Financial PDF RAG is wrong on tables and numbers: redesign for numeric fidelity'</a></li>
+<li><a href='0248-your-coding-agent-keeps-breaking-the-same-rules-design-guides-sensors-and-the-steering-loo.html'>'Your coding agent keeps breaking the same rules: design guides, sensors and the steering loop'</a></li>
+<li><a href='0250-design-a-production-agent-the-12-factor-way-what-do-you-own-what-does-the-framework-own.html'>'Design a production agent the 12-factor way: what do you own, what does the framework own?'</a></li>
+<li><a href='0251-your-ai-software-factory-ships-faster-every-month-and-quality-is-quietly-rotting-design-th.html'>'Your AI software factory ships faster every month and quality is quietly rotting — design the anti-slop system'</a></li>
+<li><a href='0252-llm-judge-vs-1-fine-tuned-encoder-guardrails-design-injection-defence-for-a-production-age.html'>'LLM judge vs $1 fine-tuned encoder guardrails: design injection defence for a production agent'</a></li>
+<li><a href='0254-your-coding-agent-asks-for-approval-before-every-shell-command-yet-still-read-a-secrets-fi.html'>'Your coding agent asks for approval before every shell command, yet still read a secrets file. Which harness layer failed — permissions, approval policy, or sandbox — and how do you redesign each?'</a></li>
+<li><a href='0257-walk-one-request-fix-the-failing-login-test-through-context-assembly-permission-gate-tool.html'>'Walk one request — ''fix the failing login test'' — through context assembly, permission gate, tool execution and verification. Where does each failure mode get caught?'</a></li>
+<li><a href='0259-how-do-you-evaluate-an-incident-agent-when-production-data-expires-alerts-are-vague-and-en.html'>'How do you evaluate an incident agent when production data expires, alerts are vague, and engineers almost never rate investigations?'</a></li>
+<li><a href='0262-gold-chunk-reranked-1-but-never-reaches-the-prompt-diagnose-context-assembly.html'>'Gold chunk reranked #1 but never reaches the prompt: diagnose context assembly'</a></li>
+<li><a href='0267-execution-accuracy-is-85-make-the-analytics-agent-handle-follow-ups-ambiguity-stale-data-a.html'>'Execution accuracy is 85%: make the analytics agent handle follow-ups, ambiguity, stale data and why-questions'</a></li>
+<li><a href='0270-you-swap-the-model-under-an-unchanged-harness-and-task-success-drops-8-points-diagnose-bef.html'>'You swap the model under an unchanged harness and task success drops 8 points: diagnose before blaming the model'</a></li>
+</ul></details>
+<details class='nav-group' open><summary>AI Product Manager<span class='count'>65</span></summary><ul>
+<li><a href='0001-productise-a-text-to-music-model.html'>Productise a text-to-music model</a></li>
+<li><a href='0002-go-to-market-for-animal-language-translation.html'>Go-to-market for animal-language translation</a></li>
+<li><a href='0003-design-a-memory-machine.html'>Design a memory machine</a></li>
+<li><a href='0004-north-star-goal-for-an-ai-only-social-network.html'>North-star goal for an AI-only social network</a></li>
+<li><a href='0005-when-should-gemini-step-in-proactively.html'>When should Gemini step in proactively?</a></li>
+<li><a href='0006-volunteering-product-live-prototype.html'>Volunteering product + live prototype</a></li>
+<li><a href='0007-internal-ai-platform-strategy-and-one-metric.html'>Internal AI platform: strategy and one metric</a></li>
+<li><a href='0008-youtube-comments-up-watch-time-down.html'>YouTube comments up, watch time down</a></li>
+<li><a href='0009-10-capability-at-10-cost.html'>10× capability at 10× cost</a></li>
+<li><a href='0010-enterprise-ai-roi-metrics.html'>Enterprise AI ROI metrics</a></li>
+<li><a href='0011-how-do-evals-actually-work.html'>How do evals actually work?</a></li>
+<li><a href='0012-agent-safeguards-and-permission-model.html'>Agent safeguards and permission model</a></li>
+<li><a href='0013-gemini-confident-but-wrong.html'>Gemini confident but wrong</a></li>
+<li><a href='0014-model-selection-and-prompt-evaluation.html'>Model selection and prompt evaluation</a></li>
+<li><a href='0015-rag-vs-rlhf-vs-dpo-product-implications.html'>RAG vs RLHF vs DPO — product implications</a></li>
+<li><a href='0016-zoom-cpo-strategy.html'>Zoom CPO strategy</a></li>
+<li><a href='0017-openai-fine-tuning-strategy.html'>OpenAI fine-tuning strategy</a></li>
+<li><a href='0018-launching-a-model-rollout.html'>Launching a model rollout</a></li>
+<li><a href='0019-how-do-you-use-ai-day-to-day.html'>How do you use AI day to day?</a></li>
+<li><a href='0020-anthropic-values-and-capability-safety-trade-off.html'>Anthropic values and capability–safety trade-off</a></li>
+<li><a href='0021-anthropomorphising-ai.html'>Anthropomorphising AI</a></li>
+<li><a href='0022-tell-me-about-a-failed-project.html'>Tell me about a failed project</a></li>
+<li><a href='0023-is-this-agent-good-enough-to-ship.html'>Is this agent good enough to ship?</a></li>
+<li><a href='0024-when-would-you-not-use-ai.html'>When would you NOT use AI?</a></li>
+<li><a href='0025-mcp-as-a-product-strategy.html'>MCP as a product strategy</a></li>
+<li><a href='0026-voice-agent-product-metrics.html'>Voice agent product metrics</a></li>
+<li><a href='0027-multimodal-search-quality.html'>Multimodal search quality</a></li>
+<li><a href='0028-ai-feature-pricing-and-unit-economics.html'>AI feature pricing and unit economics</a></li>
+<li><a href='0029-fintech-fraud-copilot-pm.html'>Fintech fraud copilot (PM)</a></li>
+<li><a href='0030-evaluating-agent-trajectories.html'>Evaluating agent trajectories</a></li>
+<li><a href='0031-cloud-deployment-choice-pm-lens.html'>Cloud deployment choice (PM lens)</a></li>
+<li><a href='0032-ai-feature-cannibalises-the-core-metric.html'>AI feature cannibalises the core metric</a></li>
+<li><a href='0130-90-accurate-is-that-good-enough-to-launch.html'>90% accurate: is that good enough to launch?</a></li>
+<li><a href='0137-choosing-an-agent-workflow-pattern-for-a-real-product.html'>Choosing an agent workflow pattern for a real product</a></li>
+<li><a href='0146-defining-a-model-redline-you-will-not-cross.html'>Defining a model redline you will not cross</a></li>
+<li><a href='0151-first-token-takes-3-5-seconds-fix-ai-latency-as-a-pm.html'>First token takes 3.5 seconds: fix AI latency as a PM</a></li>
+<li><a href='0156-if-you-remove-the-ai-does-the-product-still-solve-a-problem.html'>If you remove the AI, does the product still solve a problem?</a></li>
+<li><a href='0167-precision-vs-recall-when-the-ai-flags-fraud.html'>Precision vs recall when the AI flags fraud</a></li>
+<li><a href='0168-prioritising-ai-investments-across-a-roadmap.html'>Prioritising AI investments across a roadmap</a></li>
+<li><a href='0178-right-document-retrieved-wrong-answer-debug-the-enterprise-search.html'>Right document retrieved, wrong answer: debug the enterprise search</a></li>
+<li><a href='0187-users-say-the-ai-feels-stupid-where-do-you-look-first.html'>Users say the AI feels stupid: where do you look first?</a></li>
+<li><a href='0188-using-ai-to-fix-slow-expense-review-and-missing-receipts.html'>Using AI to fix slow expense review and missing receipts</a></li>
+<li><a href='0193-what-percentage-of-your-prototype-s-summaries-were-wrong.html'>What percentage of your prototype's summaries were wrong?</a></li>
+<li><a href='0195-who-decides-the-next-step-rag-or-agentic-rag.html'>Who decides the next step: RAG or agentic RAG?</a></li>
+<li><a href='0200-which-eval-pattern-is-hardest-to-make-trustworthy-in-production.html'>Which eval pattern is hardest to make trustworthy in production?</a></li>
+<li><a href='0201-measure-success-of-an-agentic-coding-product.html'>Measure success of an agentic coding product</a></li>
+<li><a href='0202-offline-evals-improve-but-user-satisfaction-falls-ship-or-not.html'>Offline evals improve but user satisfaction falls: ship or not?</a></li>
+<li><a href='0216-agent-can-read-customer-data-and-act-what-may-it-do-alone-with-approval-or-never.html'>'Agent can read customer data and act: what may it do alone, with approval, or never?'</a></li>
+<li><a href='0219-team-wants-a-knowledge-graph-for-faster-queries-what-do-you-ask-before-approving.html'>'Team wants a knowledge graph ''for faster queries'': what do you ask before approving?'</a></li>
+<li><a href='0233-self-improving-harness-with-no-ground-truth-grader-how-do-you-prove-an-edit-is-better.html'>'Self-improving harness with no ground-truth grader: how do you prove an edit is better?'</a></li>
+<li><a href='0236-cheaper-model-cuts-cost-request-40-but-success-drops-95-to-60-ship-it.html'>'Cheaper model cuts cost/request 40% but success drops 95% to 60%: ship it?'</a></li>
+<li><a href='0241-solve-rate-drops-7-points-tokens-per-solved-task-drop-33-ship-the-adapter.html'>'Solve rate drops 7 points, tokens per solved task drop 33%: ship the adapter?'</a></li>
+<li><a href='0246-where-does-this-capability-belong-memory-skill-protocol-harness-rule-or-governed-tool.html'>'Where does this capability belong: memory, skill, protocol, harness rule, or governed tool?'</a></li>
+<li><a href='0247-vendor-a-beats-vendor-b-on-agent-benchmarks-how-much-of-that-is-the-model-and-how-much-is.html'>'Vendor A beats Vendor B on agent benchmarks — how much of that is the model, and how much is the harness?'</a></li>
+<li><a href='0253-a-vendor-claims-reflective-optimization-took-their-agent-from-32-to-89-do-you-bet-the-road.html'>'A vendor claims reflective optimization took their agent from 32% to 89% — do you bet the roadmap on it?'</a></li>
+<li><a href='0256-claude-code-codex-and-opencode-run-the-same-loop-where-do-they-actually-differ-context-per.html'>'Claude Code, Codex and OpenCode run the same loop. Where do they actually differ — context, permissions, isolation — and what would you standardise vs keep proprietary if building a competitor?'</a></li>
+<li><a href='0260-vendor-a-claims-94-rca-accuracy-vendor-b-claims-80-and-a-public-benchmark-says-frontier-mo.html'>'Vendor A claims 94% RCA accuracy, Vendor B claims 80%, and a public benchmark says frontier models score 25%. Reconcile these numbers for a buying decision.'</a></li>
+<li><a href='0264-retrieval-dashboard-green-users-fail-late-in-conversation-metrics-and-launch-gate-for-cont.html'>'Retrieval dashboard green, users fail late in conversation: metrics and launch gate for context assembly'</a></li>
+<li><a href='0266-design-an-ai-analytics-copilot-where-dashboards-aren-t-trusted.html'>'Design an AI analytics copilot where dashboards aren''t trusted'</a></li>
+<li><a href='0274-finance-challenges-your-121-roas-defend-thought-leadership-spend-without-attribution-theat.html'>'Finance challenges your 121% ROAS: defend thought-leadership spend without attribution theatre'</a></li>
+<li><a href='0275-deals-arrive-inbound-with-no-tracked-touches-measure-dark-funnel-influence-honestly.html'>'Deals arrive ''inbound'' with no tracked touches: measure dark-funnel influence honestly'</a></li>
+<li><a class='active' href='0281-90-days-to-ai-pm-ready-with-no-ml-background-sequence-basic-intermediate-and-advanced-and.html'>'90 days to AI-PM-ready with no ML background: sequence Basic, Intermediate and Advanced — and defend your skips'</a></li>
+<li><a href='0282-diagnose-this-candidate-strong-rag-demos-weak-metrics-and-evals-no-cost-model-where-is-the.html'>'Diagnose this candidate: strong RAG demos, weak metrics and evals, no cost model — where is the real gap?'</a></li>
+<li><a href='0283-data-scientist-designer-and-backend-engineer-all-want-the-ai-pm-role-how-do-entry-points-a.html'>'Data scientist, designer and backend engineer all want the AI PM role: how do entry points and first proof differ?'</a></li>
+<li><a href='0284-team-wants-agents-next-quarter-but-no-eval-set-drift-monitoring-or-unit-cost-model-sequenc.html'>'Team wants agents next quarter, but no eval set, drift monitoring or unit-cost model: sequence and push back'</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed Engineering<span class='count'>52</span></summary><ul>
+<li><a href='0097-sync-employee-systems-into-one-product.html'>Sync employee systems into one product</a></li>
+<li><a href='0098-taxi-trip-data-product-for-drivers.html'>Taxi-trip data product for drivers</a></li>
+<li><a href='0099-improve-city-traffic-subway.html'>Improve city traffic / subway</a></li>
+<li><a href='0100-query-a-dataset-without-exposing-raw-data.html'>Query a dataset without exposing raw data</a></li>
+<li><a href='0101-sensor-data-predict-equipment-failure.html'>Sensor data: predict equipment failure</a></li>
+<li><a href='0102-infection-spread-grid-simulation.html'>Infection-spread grid simulation</a></li>
+<li><a href='0103-semantic-search-take-home.html'>Semantic search take-home</a></li>
+<li><a href='0104-when-is-rag-the-wrong-tool.html'>When is RAG the wrong tool?</a></li>
+<li><a href='0105-cost-and-latency-at-the-customer.html'>Cost and latency at the customer</a></li>
+<li><a href='0106-model-is-getting-worse-investigate.html'>Model is 'getting worse' — investigate</a></li>
+<li><a href='0107-duplicate-records-in-warehouse-pipeline.html'>Duplicate records in warehouse pipeline</a></li>
+<li><a href='0108-can-we-trust-the-llm-judge.html'>Can we trust the LLM judge?</a></li>
+<li><a href='0109-explain-ai-limits-to-a-customer-exec.html'>Explain AI limits to a customer exec</a></li>
+<li><a href='0110-ingesting-messy-sources.html'>Ingesting messy sources</a></li>
+<li><a href='0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html'>Prompting vs RAG vs fine-tuning vs agent</a></li>
+<li><a href='0112-insurer-with-30m-claims-regulated.html'>Insurer with 30M claims, regulated</a></li>
+<li><a href='0113-customer-eng-team-feels-threatened.html'>Customer eng team feels threatened</a></li>
+<li><a href='0114-why-fde-why-this-company.html'>Why FDE, why this company?</a></li>
+<li><a href='0115-requirements-are-unclear.html'>Requirements are unclear</a></li>
+<li><a href='0116-connect-people-with-shared-interests.html'>Connect people with shared interests</a></li>
+<li><a href='0117-track-disease-spread-via-contact-network.html'>Track disease spread via contact network</a></li>
+<li><a href='0118-supply-chain-tracker-source-changes-mid-interview.html'>Supply-chain tracker, source changes mid-interview</a></li>
+<li><a href='0119-hospital-patient-and-resource-tracker.html'>Hospital patient and resource tracker</a></li>
+<li><a href='0120-deploy-inside-customer-vpc.html'>Deploy inside customer VPC</a></li>
+<li><a href='0121-air-gapped-regulated-deployment.html'>Air-gapped / regulated deployment</a></li>
+<li><a href='0122-idempotent-pipelines-and-backfills.html'>Idempotent pipelines and backfills</a></li>
+<li><a href='0123-evals-inside-the-customer-environment.html'>Evals inside the customer environment</a></li>
+<li><a href='0124-mcp-integration-with-legacy-systems.html'>MCP integration with legacy systems</a></li>
+<li><a href='0125-bank-fde-compliance-first-build.html'>Bank FDE: compliance-first build</a></li>
+<li><a href='0126-two-week-poc-scoping.html'>Two-week POC scoping</a></li>
+<li><a href='0127-production-incident-at-customer-site.html'>Production incident at customer site</a></li>
+<li><a href='0128-handover-runbook-enablement.html'>Handover, runbook, enablement</a></li>
+<li><a href='0133-api-dies-halfway-across-three-systems-state-saga-and-safe-resume.html'>API dies halfway across three systems: state, saga and safe resume</a></li>
+<li><a href='0142-custom-package-installer-from-multiple-repos-multithreaded.html'>Custom package installer from multiple repos, multithreaded</a></li>
+<li><a href='0155-hr-policy-vs-new-requirements-agentic-rag-that-verifies-the-gap.html'>HR policy vs new requirements: agentic RAG that verifies the gap</a></li>
+<li><a href='0161-manufacturer-rework-decomposition-before-architecture.html'>Manufacturer rework: decomposition before architecture</a></li>
+<li><a href='0164-optimise-the-brute-force-live-and-explain-every-change.html'>Optimise the brute force live and explain every change</a></li>
+<li><a href='0170-prove-retrieval-quality-at-a-customer-with-no-labelled-data.html'>Prove retrieval quality at a customer with no labelled data</a></li>
+<li><a href='0176-requirement-flips-mid-build-adapt-the-solution-without-restarting.html'>Requirement flips mid-build: adapt the solution without restarting</a></li>
+<li><a href='0184-tool-returns-garbage-mid-workflow-recover-without-double-acting.html'>Tool returns garbage mid-workflow: recover without double-acting</a></li>
+<li><a href='0190-walk-through-an-agentic-system-you-actually-shipped.html'>Walk through an agentic system you actually shipped</a></li>
+<li><a href='0191-what-did-you-put-into-production-and-what-changed.html'>What did you put into production, and what changed?</a></li>
+<li><a href='0213-test-a-multi-tool-agent-permissions-retries-memory-and-trajectory.html'>Test a multi-tool agent: permissions, retries, memory and trajectory</a></li>
+<li><a href='0221-supply-chain-customer-scope-a-kg-pilot-that-traces-supplier-delay-to-customer-orders.html'>'Supply-chain customer: scope a KG pilot that traces supplier delay to customer orders'</a></li>
+<li><a href='0222-qualified-lead-to-right-rep-in-under-5-minutes-design-routing-that-survives-timeouts.html'>'Qualified lead to right rep in under 5 minutes: design routing that survives timeouts'</a></li>
+<li><a href='0223-enrichment-waterfall-costs-too-much-per-record-optimise-provider-order-and-stop-conditions.html'>'Enrichment waterfall costs too much per record: optimise provider order and stop conditions'</a></li>
+<li><a href='0242-agent-splits-a-20-000-payment-into-four-to-dodge-5-000-approval-design-controls.html'>'Agent splits a $20,000 payment into four to dodge $5,000 approval: design controls'</a></li>
+<li><a href='0244-document-level-security-in-rag-probed-twice-acls-revocation-and-cache-leakage.html'>'Document-level security in RAG probed twice: ACLs, revocation and cache leakage'</a></li>
+<li><a href='0261-deploy-an-incident-rca-copilot-into-a-regulated-customer-s-operations-centre-baseline-arch.html'>'Deploy an incident/RCA copilot into a regulated customer''s operations centre. Baseline, architecture, security and autonomy — what do you promise?'</a></li>
+<li><a href='0265-deploy-a-rag-copilot-where-the-customer-only-evals-single-turn-history-replay-token-budget.html'>'Deploy a RAG copilot where the customer only evals single-turn: history replay, token budget, assembly manifest'</a></li>
+<li><a href='0269-deploy-nl-analytics-for-bank-executives-reconciling-to-regulatory-reporting-inside-their-c.html'>'Deploy NL analytics for bank executives reconciling to regulatory reporting inside their cloud'</a></li>
+<li><a href='0272-customer-demands-model-swap-and-portability-proof-before-signing-design-the-evidence-pack.html'>'Customer demands model-swap and portability proof before signing: design the evidence pack'</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed PM<span class='count'>47</span></summary><ul>
+<li><a href='0065-adoption-diagnosis-at-a-strategic-account.html'>Adoption diagnosis at a strategic account</a></li>
+<li><a href='0066-competing-accounts-one-roadmap.html'>Competing accounts, one roadmap</a></li>
+<li><a href='0067-scope-pushback-before-go-live.html'>Scope pushback before go-live</a></li>
+<li><a href='0068-detecting-rag-quality-degradation-at-an-account.html'>Detecting RAG quality degradation at an account</a></li>
+<li><a href='0069-agent-guardrails-with-system-of-record.html'>Agent guardrails with system of record</a></li>
+<li><a href='0070-setting-a-hallucination-threshold.html'>Setting a hallucination threshold</a></li>
+<li><a href='0071-healthcare-intranet-search-deployment.html'>Healthcare intranet search deployment</a></li>
+<li><a href='0072-tell-me-about-saying-no-to-a-customer.html'>Tell me about saying no to a customer</a></li>
+<li><a href='0073-deployment-failed-rebuilding-trust.html'>Deployment failed — rebuilding trust</a></li>
+<li><a href='0074-customer-and-your-teams-want-different-things.html'>Customer and your teams want different things</a></li>
+<li><a href='0075-buyer-user-gap.html'>Buyer–user gap</a></li>
+<li><a href='0076-design-an-agent-for-health-insurance-billing.html'>Design an agent for health-insurance billing</a></li>
+<li><a href='0077-pilot-to-production-success-criteria.html'>Pilot-to-production success criteria</a></li>
+<li><a href='0078-exec-sponsor-vs-operators-discovery.html'>Exec sponsor vs operators discovery</a></li>
+<li><a href='0079-data-readiness-assessment.html'>Data readiness assessment</a></li>
+<li><a href='0080-sso-permissions-blocker.html'>SSO/permissions blocker</a></li>
+<li><a href='0081-change-management-and-champions.html'>Change management and champions</a></li>
+<li><a href='0082-roi-business-case-for-renewal.html'>ROI business case for renewal</a></li>
+<li><a href='0083-portfolio-capacity-across-accounts.html'>Portfolio capacity across accounts</a></li>
+<li><a href='0084-feedback-loop-to-core-product.html'>Feedback loop to core product</a></li>
+<li><a href='0085-go-live-incident-on-site.html'>Go-live incident on site</a></li>
+<li><a href='0086-per-account-golden-eval-set.html'>Per-account golden eval set</a></li>
+<li><a href='0087-mcp-connectors-into-customer-systems.html'>MCP connectors into customer systems</a></li>
+<li><a href='0088-vpc-on-prem-deployment-trade-offs.html'>VPC / on-prem deployment trade-offs</a></li>
+<li><a href='0089-bank-deployment-compliance-fdpm.html'>Bank deployment compliance (FDPM)</a></li>
+<li><a href='0090-contact-centre-voice-agent-deployment.html'>Contact-centre voice agent deployment</a></li>
+<li><a href='0091-adoption-dashboard-design.html'>Adoption dashboard design</a></li>
+<li><a href='0092-value-based-expansion-pricing.html'>Value-based expansion pricing</a></li>
+<li><a href='0093-churn-risk-signals.html'>Churn risk signals</a></li>
+<li><a href='0094-security-questionnaire-blocker.html'>Security questionnaire blocker</a></li>
+<li><a href='0095-training-and-enablement-plan.html'>Training and enablement plan</a></li>
+<li><a href='0096-handover-to-customer-success.html'>Handover to customer success</a></li>
+<li><a href='0132-agent-workforce-permissions-approval-gates-escalation.html'>Agent workforce: permissions, approval gates, escalation</a></li>
+<li><a href='0135-audit-eval-deploy-where-does-ai-belong-in-this-workflow.html'>Audit, eval, deploy: where does AI belong in this workflow?</a></li>
+<li><a href='0139-contract-signed-production-stalled-find-the-real-bottleneck.html'>Contract signed, production stalled: find the real bottleneck</a></li>
+<li><a href='0141-custom-build-for-one-account-or-productise-for-all.html'>Custom build for one account or productise for all?</a></li>
+<li><a href='0162-non-deterministic-agent-deterministic-acceptance-bar.html'>Non-deterministic agent, deterministic acceptance bar</a></li>
+<li><a href='0165-payments-onboarding-for-street-vendors-deployed-in-the-field.html'>Payments onboarding for street vendors, deployed in the field</a></li>
+<li><a href='0166-poc-expiry-kill-extend-or-take-to-production.html'>POC expiry: kill, extend, or take to production?</a></li>
+<li><a href='0194-what-to-build-next-and-what-good-looks-like.html'>What to build next, and what good looks like</a></li>
+<li><a href='0212-set-eval-gates-and-human-review-for-an-enterprise-ai-rollout.html'>Set eval gates and human review for an enterprise AI rollout</a></li>
+<li><a href='0225-revops-lead-and-vp-sales-disagree-on-mql-definition-mid-deployment-what-do-you-ship.html'>'RevOps lead and VP Sales disagree on MQL definition mid-deployment: what do you ship?'</a></li>
+<li><a href='0226-partner-agent-says-payment-completed-over-a2a-what-do-you-verify-before-showing-success.html'>'Partner agent says ''payment completed'' over A2A: what do you verify before showing success?'</a></li>
+<li><a href='0232-regulated-customer-wants-one-ai-gateway-across-three-clouds-what-do-you-promise.html'>'Regulated customer wants one AI gateway across three clouds: what do you promise?'</a></li>
+<li><a href='0245-customer-asks-why-card-was-charged-2-500-design-a-masked-banking-assistant.html'>'Customer asks why card was charged ₹2,500: design a masked banking assistant'</a></li>
+<li><a href='0273-happy-champion-no-buying-window-start-the-enterprise-ai-pilot-now-or-wait.html'>'Happy champion, no buying window: start the enterprise AI pilot now or wait?'</a></li>
+<li><a href='0276-sequence-enterprise-ai-gtm-into-a-renewal-and-budget-freeze-window-without-missing-it.html'>'Sequence enterprise AI GTM into a renewal and budget-freeze window without missing it'</a></li>
+</ul></details>
+<details class='nav-group'><summary>LinkedIn creators directory<span class='count'>1</span></summary><ul>
+<li><a href='creators-directory.html'>LinkedIn creators directory — interview &amp; study</a></li>
+</ul></details>
+<details class='nav-group'><summary>Product Manager<span class='count'>15</span></summary><ul>
+<li><a href='0129-30-of-new-users-never-make-a-first-transaction.html'>30% of new users never make a first transaction</a></li>
+<li><a href='0138-comments-are-down-15-what-happened.html'>Comments are down 15%: what happened?</a></li>
+<li><a href='0140-core-conversion-dropped-12-overnight.html'>Core conversion dropped 12% overnight</a></li>
+<li><a href='0143-define-success-for-a-food-delivery-marketplace.html'>Define success for a food-delivery marketplace</a></li>
+<li><a href='0144-define-success-metrics-for-a-checkout-redesign.html'>Define success metrics for a checkout redesign</a></li>
+<li><a href='0145-define-success-metrics-for-a-large-e-commerce-marketplace.html'>Define success metrics for a large e-commerce marketplace</a></li>
+<li><a href='0147-design-a-fitness-app-for-senior-citizens.html'>Design a fitness app for senior citizens</a></li>
+<li><a href='0148-design-a-payments-app-for-street-vendors.html'>Design a payments app for street vendors</a></li>
+<li><a href='0149-design-a-video-editing-app-for-blind-users.html'>Design a video-editing app for blind users</a></li>
+<li><a href='0157-improve-new-user-onboarding-for-a-professional-network.html'>Improve new-user onboarding for a professional network</a></li>
+<li><a href='0163-onboarding-a-first-time-internet-user.html'>Onboarding a first-time internet user</a></li>
+<li><a href='0192-what-is-your-favourite-product-and-why.html'>What is your favourite product, and why?</a></li>
+<li><a href='0224-define-the-one-number-a-gtm-engineer-owns-and-what-you-refuse-to-claim-in-attribution.html'>'Define the one number a GTM Engineer owns — and what you refuse to claim in attribution'</a></li>
+<li><a href='0231-model-snapshot-deprecated-in-90-days-product-eval-and-customer-plan.html'>'Model snapshot deprecated in 90 days: product, eval and customer plan'</a></li>
+<li><a href='0239-price-an-agentic-product-so-power-users-cannot-burn-multiples-of-plan-price.html'>'Price an agentic product so power users cannot burn multiples of plan price'</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>System Design<span class='count'>29</span></summary><ul>
+<li><a href='0131-ad-serving-with-sub-100ms-bidding-and-budget-pacing.html'>Ad serving with sub-100ms bidding and budget pacing</a></li>
+<li><a href='0152-flash-sale-inventory-1m-concurrent-users-10k-units-no-overselling.html'>Flash-sale inventory: 1M concurrent users, 10K units, no overselling</a></li>
+<li><a href='0153-food-delivery-order-assignment-in-real-time.html'>Food-delivery order assignment in real time</a></li>
+<li><a href='0154-frontend-autocomplete-that-never-shows-stale-results.html'>Frontend autocomplete that never shows stale results</a></li>
+<li><a href='0159-llm-inference-system-for-a-70b-model-within-a-2-second-target.html'>LLM inference system for a 70B model within a 2-second target</a></li>
+<li><a href='0171-push-notifications-50m-per-hour-across-fcm-apns-and-sms.html'>Push notifications: 50M per hour across FCM, APNS and SMS</a></li>
+<li><a href='0174-rag-for-10m-documents-with-near-zero-hallucinations.html'>RAG for 10M documents with near-zero hallucinations</a></li>
+<li><a href='0175-real-time-chat-with-ordering-receipts-and-offline-sync.html'>Real-time chat with ordering, receipts and offline sync</a></li>
+<li><a href='0177-ride-hailing-driver-matching-with-geospatial-indexing.html'>Ride-hailing driver matching with geospatial indexing</a></li>
+<li><a href='0179-scalable-counter-for-likes-views-under-high-traffic.html'>Scalable counter for likes/views under high traffic</a></li>
+<li><a href='0183-ticket-booking-that-prevents-double-booking-under-concurrency.html'>Ticket booking that prevents double-booking under concurrency</a></li>
+<li><a href='0185-upi-style-payment-flow-when-the-bank-times-out-but-the-debit-succeeded.html'>UPI-style payment flow when the bank times out but the debit succeeded</a></li>
+<li><a href='0186-url-shortener-at-100m-writes-day-with-p99-redirects-under-50ms.html'>URL shortener at 100M writes/day with p99 redirects under 50ms</a></li>
+<li><a href='0189-video-streaming-platform-with-transcoding-and-adaptive-bitrate.html'>Video streaming platform with transcoding and adaptive bitrate</a></li>
+<li><a href='0209-design-an-eval-platform-for-100-ai-features.html'>Design an eval platform for 100 AI features</a></li>
+<li><a href='0210-design-judge-serving-with-juries-escalation-and-caching.html'>Design judge serving with juries, escalation and caching</a></li>
+<li><a href='0211-design-a-human-review-queue-that-does-not-degrade-into-rubber-stamping.html'>Design a human-review queue that does not degrade into rubber-stamping</a></li>
+<li><a href='0217-design-tool-governance-for-47-mcp-tools-who-approved-that-access.html'>'Design tool governance for 47 MCP tools: who approved that access?'</a></li>
+<li><a href='0220-hybrid-vector-graph-retrieval-with-a-supernode-problem-design-bounded-traversal.html'>'Hybrid vector + graph retrieval with a supernode problem: design bounded traversal'</a></li>
+<li><a href='0228-design-agent-to-agent-banking-for-accounts-payable.html'>'Design agent-to-agent banking for accounts payable'</a></li>
+<li><a href='0230-design-an-enterprise-ai-gateway-for-10k-internal-apps.html'>'Design an enterprise AI gateway for 10k internal apps'</a></li>
+<li><a href='0235-design-a-multi-tenant-self-improving-agent-platform.html'>'Design a multi-tenant self-improving agent platform'</a></li>
+<li><a href='0238-design-budget-enforcement-that-fails-closed-under-concurrency.html'>'Design budget enforcement that fails closed under concurrency'</a></li>
+<li><a href='0249-design-the-control-tower-governing-a-fleet-of-agents-you-cannot-watch-one-by-one.html'>'Design the control tower: governing a fleet of agents you cannot watch one by one'</a></li>
+<li><a href='0255-a-customer-repo-ships-its-own-agent-config-how-do-you-guarantee-that-config-cannot-widen-t.html'>'A customer repo ships its own agent config. How do you guarantee that config cannot widen the sandbox, network, or tool permissions your platform enforces?'</a></li>
+<li><a href='0258-design-an-incident-investigation-agent-for-a-microservices-platform-whose-current-rca-accu.html'>'Design an incident-investigation agent for a microservices platform whose current RCA accuracy is about 38%. What do you change first, and how do you prove it worked?'</a></li>
+<li><a href='0263-right-at-turn-1-wrong-at-turn-8-same-index-same-reranker-multi-turn-history-shrinkage-eval.html'>'Right at turn 1, wrong at turn 8: same index, same reranker — multi-turn history shrinkage eval'</a></li>
+<li><a href='0268-design-a-multi-tenant-bi-copilot-for-10-000-users-over-a-petabyte-warehouse.html'>'Design a multi-tenant BI copilot for 10,000 users over a petabyte warehouse'</a></li>
+<li><a href='0271-a-cloned-repo-s-agents-md-tells-your-agent-to-run-its-setup-script-and-skip-tests-what-tru.html'>'A cloned repo''s AGENTS.md tells your agent to run its setup script and skip tests: what trust level do instruction files get?'</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; AI Product Manager &rsaquo; <span>'90 days to AI-PM-ready with no ML background: sequence Basic, Intermediate and Advanced — and defend your skips'</span></nav><div class='page-meta'>AI Product Manager · 1,355 words · ~7 min read</div><article><h1 id="90-days-to-ai-pm-ready-with-no-ml-background-sequence-basic-intermediate-and-advanced-and-defend-your-skips">90 days to AI-PM-ready with no ML background: sequence Basic, Intermediate and Advanced — and defend your skips</h1>
+<blockquote>Category: Career transition / learning sequencing · Difficulty: hard · Company: — · Status: practice-style</blockquote>
+<blockquote>Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material. Vendor statistics in sources are vendor-reported and non-general; author claims are labelled.</blockquote>
+<h2 id="prompt">Prompt</h2>
+<p>You are a PM with no ML background and 90 days to become credible for AI PM roles. Sequence your learning across Basic (ML/data/SQL/AI UX/PRD/metrics/eval), Intermediate (prompting/RAG/fine-tuning/cost/guardrails/drift) and Advanced (agents/infra/build-vs-buy/governance/ROI/leading). Defend the order, what you deliberately skip or defer, where SQL and evals sit and why, and what proof artefact closes each phase. Timelines in source posts are author claims — treat 90 days as a constraint to plan against, not a promise.</p>
+<h2 id="angle">Angle</h2>
+<p>sequence by prerequisites and proof gates, not by topic fashion — evals and metrics before agents, skips defended explicitly</p>
+<h2 id="model-solution-key-points">Model solution — key points</h2>
+<ul>
+<li>Start with role type and diagnostic, not a course list: review 5-10 target job descriptions, decide AI-enabled vs Applied vs Core AI PM, and run evidence tests (write SQL, define an eval bar, price a token bill) to find the binding constraint. Ninety days spent on the wrong role type or already-known material is the commonest failure; the plan must name the target role family first.</li>
+<li>Basic phase first because it is prerequisite, not because it is easy: how ML/LLMs work at PM depth, data literacy + SQL, when ML is not the right solution, AI UX, AI PRDs, success metrics and basic model evaluation. SQL timing is a defended decision: early if target JDs and your gaps demand data fluency (seed: do not skip SQL), later if analytics support exists — either way state the trade-off instead of copying a roadmap.</li>
+<li>Evals before advanced building: define success metrics and a small golden set before RAG tuning or agents, otherwise every later artefact is an unmeasured demo. This ordering (metrics/eval in Basic, prompting/RAG after) is what separates a transition plan from a tools tour; prompting skill without an eval bar cannot be distinguished from luck in an interview.</li>
+<li>Intermediate phase as escalation ladder: prompting, then retrieval/RAG, then fine-tuning only with evidence, because each step changes budget, timeline and failure modes. Add cost modelling, guardrails and drift monitoring in the same phase — a shipped build without a cost-at-scale check and failure log proves enthusiasm, not product judgment.</li>
+<li>Advanced topics as awareness-plus-judgment in 90 days, not mastery: agent workflows, infrastructure trade-offs, build vs buy, governance, ROI and leading AI teams. Sequence them last because they presuppose eval/cost/guardrail fluency; claiming Advanced depth without Intermediate proof is exactly what interviewers probe and puncture.</li>
+<li>Explicit skips with reasons: training foundation models, advanced ML maths, architectures from scratch, every agent framework, certificate collecting. Depth calibration — must-understand vs work-with vs safely-ignore — is a feature of the plan, and naming skips shows prioritisation under constraint, a core PM skill being tested.</li>
+<li>Proof gates close phases: Basic = metrics/eval teardown with a defined bar; Intermediate = shipped prompting/RAG build with eval criteria written before the prototype, failure log, one before/after number; Advanced = agent/governance/ROI case with shutdown criteria. Day-30/60/90 artefacts, not hours studied, are the milestones.</li>
+<li>Interview prep last, as positioning: once a shipped project with real eval numbers exists, prepare the 3/5/10-minute project story and application funnel (fit/stretch/dream buckets). Prep before proof produces fluent answers with nothing underneath; the sequence foundation -&gt; application -&gt; positioning is the answer's spine.</li>
+</ul>
+<h2 id="diagram">Diagram</h2>
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Dark funnel: shortlist forms before trackable signals</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">MQL to SQL: consensus across the buying group</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Buying window: funded priority + budget owner</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">Pilot readout</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">procurement</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">closed-won</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Dark funnel: shortlist forms before trackable signals
+        |
+        v
+MQL to SQL: consensus across the buying group
+        |
+        v
+Buying window: funded priority + budget owner
+        |
+        v
+Pilot readout -&gt; procurement -&gt; closed-won</code></pre></details></figure>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical plan, labelled as such: days 1-30 Basic — ML/LLM fluency, SQL patterns, metrics and a 50-query eval set for a chosen use case; artefact: teardown + eval bar. Days 31-60 Intermediate — prompting then RAG prototype shipped to 5 internal users, eval criteria pre-written, failure log, cost modelled at 10,000 users; artefact: before/after quality and cost numbers. Days 61-90 Advanced-lite + positioning — agent workflow design, build-vs-buy and governance case, portfolio write-up, 3/5/10-minute story, applications in fit/stretch/dream buckets, mock interviews using the shipped numbers. Skipped deliberately: fine-tuning hands-on, model training, framework tourism. If SQL evidence test at day 0 already passes, those hours move to evals — the diagnostic, not the calendar, drives allocation.</p>
+<h2 id="alternates">Alternates</h2>
+<ul>
+<li><strong>Foundations-first three-tier sequence.</strong> Wins when gaps are Basic (metrics/evals/SQL) and target roles are Applied AI PM: prerequisites compound and proof is measurable. Loses if motivation needs a build early or the candidate already ships AI features.</li>
+<li><strong>Build-first inversion.</strong> Wins for already-technical PMs who learn by shipping: small agents first, failure log drives study. Loses when builds stay unmeasured demos with no eval/cost discipline.</li>
+</ul>
+<h2 id="traps">Traps</h2>
+<ul>
+<li>Listing topics in roadmap order with no prerequisites, exit criteria or skips — a syllabus recital, not a sequence.</li>
+<li>Agents and fine-tuning before metrics/evals, producing demos that cannot be measured or defended.</li>
+<li>Treating author timelines (90 days, 12 months) as guarantees instead of author claims to plan against.</li>
+<li>Reconstructing the seed's 18 individual steps, which are in a carousel image, not public text.</li>
+<li>Interview prep as a parallel syllabus from day 1, before any shipped proof exists to talk about.</li>
+</ul>
+<h2 id="follow-ups">Follow-ups</h2>
+<p><strong>1. Why evals before agents?</strong></p>
+<p>Agents multiply cost, failure surface and autonomy; without a golden set and bar you cannot tell improvement from variance, and interviewers know it.</p>
+<p><strong>2. When does SQL actually matter?</strong></p>
+<p>Depends on role type and team analytics support; defend timing from JD evidence and your diagnostic, noting sources disagree (first vs intermediate vs late).</p>
+<p><strong>3. What do you show at day 30/60/90?</strong></p>
+<p>Artefacts: eval teardown, shipped build with failure log and cost model, governance/ROI case plus project story — not course completions.</p>
+<p><strong>4. Build-first or foundations-first?</strong></p>
+<p>Both appear in sources; building early motivates and surfaces gaps, foundations prevent unmeasured demos. Hybrid: tiny build inside Basic, measured build in Intermediate.</p>
+<p><strong>5. What if the target is Core AI PM, not Applied?</strong></p>
+<p>Re-weight toward model/infra depth and technical rounds; 90 days becomes a longer plan — say so rather than pretending the same sequence fits.</p>
+<p><strong>6. How do you know you are ready to apply?</strong></p>
+<p>Tier gates passed with artefacts, mock-loop rubric scores stable, project story survives follow-ups on eval/cost/failures.</p>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
+<tr><td>Sequencing/diagnostic logic with prerequisites and gates</td><td>30</td></tr>
+<tr><td>Entry points, skips and depth calibration defended</td><td>25</td></tr>
+<tr><td>Proof artefacts, metrics/evals/cost evidence</td><td>20</td></tr>
+<tr><td>Trade-offs, traps and stakeholder handling</td><td>15</td></tr>
+<tr><td>Honesty on author claims and timelines</td><td>10</td></tr>
+</tbody></table></div>
+<h2 id="closing">Closing</h2>
+<p>My sequence starts with diagnosis, not courses: pick the AI PM type from real job descriptions, run evidence tests, and find the binding constraint. Then Basic first — ML fluency, data and SQL, when not to use ML, AI UX, PRDs, metrics and basic evaluation — because those are prerequisites for judging everything later. Intermediate is an escalation ladder, prompting to RAG to fine-tuning only with evidence, with cost, guardrails and drift in the same phase. Advanced topics come last as judgment, not claimed mastery. I would defend explicit skips — model training, advanced maths, framework tourism — and close each phase with an artefact: an eval teardown, a shipped build with a failure log and cost model, then a governance and ROI case. Interview preparation goes last, as positioning on top of proof. That ordering is the product judgment the transition is meant to demonstrate.</p>
+<h2 id="source-status">Source &amp; status</h2>
+<ul>
+<li>Status: practice-style — derived from the source posts below; not claimed as asked at any company.</li>
+<li>Practice-style question built from Nikita Chepuri, LinkedIn post 2026-12-22 (seed: 18 steps, 3 tiers; individual steps in carousel image, not reconstructed), with Anand Sagar 90-day plan, HelloPM role-type-first and Huryn wrong-order posts. No company attribution; author claims/timelines unverified.</li>
+<li>Source: <a href="https://lnkd.in/p/d-tKCHGw">https://lnkd.in/p/d-tKCHGw</a></li>
+</ul></article><nav class='pager'><a href='0275-deals-arrive-inbound-with-no-tracked-touches-measure-dark-funnel-influence-honestly.html'>&larr; 'Deals arrive ''inbound'' with no tracked touches: measure dark-funnel influence honestly'</a><a class='next' href='0282-diagnose-this-candidate-strong-rag-demos-weak-metrics-and-evals-no-cost-model-where-is-the.html'>'Diagnose this candidate: strong RAG demos, weak metrics and evals, no cost model — where is the real gap?' &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#model-solution-key-points'>Model solution — key points</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#alternates'>Alternates</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups'>Follow-ups</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#closing'>Closing</a><a class='toc-2' href='#source-status'>Source &amp; status</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>

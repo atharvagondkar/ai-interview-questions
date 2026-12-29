@@ -7,16 +7,16 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**277 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**285 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 60 pages
-- **AI Engineering** — 71 pages
+- **AI Product Manager** — 65 pages
+- **AI Engineering** — 73 pages
 - **Forward Deployed PM** — 47 pages
 - **Forward Deployed Engineering** — 51 pages
 - **Product Manager** — 15 pages
-- **System Design** — 28 pages
+- **System Design** — 29 pages
 
 ## How to use this
 
@@ -101,3 +101,23 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- dreamdata-b2b-journey-bumped -->
+
+## New — PM to AI PM roadmap (Dec 2026)
+
+- [90 days to AI-PM-ready with no ML background: sequence Basic, Intermediate and Advanced — and defend your skips](0281-90-days-to-ai-pm-ready-with-no-ml-background-sequence-basic-intermediate-and-advanced-and.html)
+- [Diagnose this candidate: strong RAG demos, weak metrics and evals, no cost model — where is the real gap?](0282-diagnose-this-candidate-strong-rag-demos-weak-metrics-and-evals-no-cost-model-where-is-the.html)
+- [Data scientist, designer and backend engineer all want the AI PM role: how do entry points and first proof differ?](0283-data-scientist-designer-and-backend-engineer-all-want-the-ai-pm-role-how-do-entry-points-a.html)
+- [Team wants agents next quarter, but no eval set, drift monitoring or unit-cost model: sequence and push back](0284-team-wants-agents-next-quarter-but-no-eval-set-drift-monitoring-or-unit-cost-model-sequenc.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- pm-to-ai-roadmap-bumped -->
+
+## New — MCP 2027 (Dec 2026)
+
+- [Design an MCP Events trigger system: an agent that reacts to email and repo pushes without polling or double-acting](0277-design-an-mcp-events-trigger-system-an-agent-that-reacts-to-email-and-repo-pushes-without.html)
+- [A tool takes 20 minutes: MCP Tasks versus a synchronous tool call — decide, and design progress, cancellation and retries](0278-a-tool-takes-20-minutes-mcp-tasks-versus-a-synchronous-tool-call-decide-and-design-progres.html)
+- [MCP App versus text tool result: interactive UI in chat — sandboxing, host trust, state sync and fallback](0279-mcp-app-versus-text-tool-result-interactive-ui-in-chat-sandboxing-host-trust-state-sync-an.html)
+- [A vendor claims 6B MCP downloads: evaluate the adoption metric before you bet the roadmap on it](0280-a-vendor-claims-6b-mcp-downloads-evaluate-the-adoption-metric-before-you-bet-the-roadmap-o.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- mcp-2027-bumped -->
