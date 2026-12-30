@@ -7,15 +7,15 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**312 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**326 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 75 pages
-- **AI Engineering** — 85 pages
-- **Forward Deployed PM** — 48 pages
+- **AI Product Manager** — 76 pages
+- **AI Engineering** — 93 pages
+- **Forward Deployed PM** — 49 pages
 - **Forward Deployed Engineering** — 53 pages
-- **Product Manager** — 15 pages
+- **Product Manager** — 19 pages
 - **System Design** — 35 pages
 
 ## How to use this
@@ -208,3 +208,61 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- subagent-modes-bumped -->
+
+## New — RAG how it works: triad as launch evidence, citation audit, chunking evaluation (Dec 2026)
+
+- [Every answer has citations, but an audit finds a third don't support the claim: design citation verification and the failure policy](0312-every-answer-has-citations-but-an-audit-finds-a-third-don-t-support-the-claim-design-citation-verification-and.html)
+- [You halved chunk size and Recall@k went up, but answer quality went down: diagnose and design the chunking evaluation](0313-you-halved-chunk-size-and-recall-k-went-up-but-answer-quality-went-down-diagnose-and-design-the-chunking-evalu.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-how-it-works-bumped -->
+
+## New — PM frameworks: HEART/GSM metrics choice, RICE/Kano override defence (Dec 2026)
+
+- [RICE ranks a delight feature first, Kano says a reliability fix is a must-be, and an exec's pet feature jumps the queue: defend your roadmap and your overrides](0314-rice-ranks-a-delight-feature-first-kano-says-a-reliability-fix-is-a-must-be-and-an-exec-s-pet-feature-jumps-th.html)
+- [Define success for a feature that will not move the North Star: choose between HEART, Goals–Signals–Metrics, funnel and AARRR framing and defend the guardrails](0315-define-success-for-a-feature-that-will-not-move-the-north-star-choose-between-heart-goals-signals-metrics-funn.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- pm-frameworks-bumped -->
+
+## New — LangChain vs LangGraph post-1.0 layering (Dec 2026)
+
+- [Your team says we use LangChain not LangGraph because we don't need HITL or checkpointing yet: what's wrong with that sentence, and what do you actually decide?](0316-your-team-says-we-use-langchain-not-langgraph-because-we-don-t-need-hitl-or-checkpointing-yet-what-s-wrong-wit.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- langchain-vs-langgraph-bumped -->
+
+## New — RAG chunking experiments: equal-budget benchmarks and semantic fragmentation guardrails (Dec 2026)
+
+- [Your chunking benchmark fixed top-2 for every strategy: redesign it as an equal-budget comparison that can actually rank chunkers](0317-your-chunking-benchmark-fixed-top-2-for-every-strategy-redesign-it-as-an-equal-budget-comparison-that-can-actu.html)
+- [Semantic chunking fragmented your policy corpus into 40-token shards: diagnose the threshold failure and ship guardrails](0318-semantic-chunking-fragmented-your-policy-corpus-into-40-token-shards-diagnose-the-threshold-failure-and-ship-g.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-chunking-experiment-bumped -->
+
+## New — Product sense: building it deliberately, 90-day practice system, intuition vs A/B test (Dec 2026)
+
+- [You have 90 days and no mentor: design a deliberate-practice system to build your own product sense — reps, feedback sources and how you would know it is working](0319-you-have-90-days-and-no-mentor-design-a-deliberate-practice-system-to-build-your-own-product-sense-reps-feedba.html)
+- [Your product intuition says ship it, the A/B test says kill it: walk through how you decide, and what you record so the next call is better](0320-your-product-intuition-says-ship-it-the-a-b-test-says-kill-it-walk-through-how-you-decide-and-what-you-record.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- product-sense-bumped -->
+
+## New — Applied-AI study list: citation fidelity, codebase context, AlphaEvolve search, network fraud, voice vendor (Dec 2026)
+
+- [Your answer engine's citations look right but 8% don't support the claim: metrics, launch gate and publisher fallout](0321-your-answer-engine-s-citations-look-right-but-8-don-t-support-the-claim-metrics-launch-gate-and-publisher-fall.html)
+- [Design Cursor-style codebase context for a 2M-file monorepo: indexing, freshness, Tab vs agent latency and privacy](0322-design-cursor-style-codebase-context-for-a-2m-file-monorepo-indexing-freshness-tab-vs-agent-latency-and-privac.html)
+- [AlphaEvolve-style search for your optimisation problem: design the evaluator, population management and stopping rule — and when it beats fine-tuning](0323-alphaevolve-style-search-for-your-optimisation-problem-design-the-evaluator-population-management-and-stopping.html)
+- [Stripe-style network fraud signals vs your own model: build, buy or partner — false-positive pricing and label-delay handling](0324-stripe-style-network-fraud-signals-vs-your-own-model-build-buy-partner-false-positive-pricing-and-label-delay-h.html)
+- [A voice vendor claims 300ms TTS with cloning: evaluation plan, consent and abuse controls, and build-vs-buy maths](0325-a-voice-vendor-claims-300ms-tts-with-cloning-evaluation-plan-consent-and-abuse-controls-and-build-vs-buy-maths.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- applied-ai-study-list-bumped -->
+
+## New — Reranker threshold: negative-score empty context, calibrated-score claim (Dec 2026)
+
+- [The correct document reranks #1 with a negative score and your fixed threshold returns empty context: diagnose score semantics and redesign the filter](0326-correct-document-reranks-first-negative-score-fixed-threshold-empty-context-diagnose-and-redesign.html)
+- [A vendor claims calibrated reranker scores — 0.7 means 70%: validate the claim on your corpus and set the answer/abstain policy](0327-vendor-claims-calibrated-reranker-scores-0-7-means-70-percent-validate-on-your-corpus-answer-abstain.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- reranker-threshold-bumped -->
