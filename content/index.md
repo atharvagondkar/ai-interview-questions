@@ -7,7 +7,7 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**326 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**328 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
@@ -266,3 +266,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- reranker-threshold-bumped -->
+
+## New — Agent substrate: 100k idle sessions, VM snapshot vs checkpoint (Dec 2026)
+
+- [Design a platform hosting 100,000 coding-agent sessions that are idle 95% of the time: density, hibernation, wake latency and cost per session-day](0328-design-a-platform-hosting-100000-coding-agent-sessions-idle-95-percent-density-hibernation-wake-cost.html)
+- [Snapshot the whole VM vs checkpoint agent state: what each preserves and loses, and which do you ship?](0329-snapshot-the-whole-vm-vs-checkpoint-agent-state-what-each-preserves-and-loses-which-do-you-ship.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-substrate-bumped -->
