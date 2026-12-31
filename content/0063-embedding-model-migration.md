@@ -5,9 +5,9 @@ order: 63
 ---
 # Embedding model migration
 
-> Category: RAG / infra · Difficulty: hard · Company: — · Status: practice-style · Sourcename: Practice-style — authored for this bank, not reported as asked anywhere
+> Category: RAG / infra · Difficulty: hard · Company: Capgemini (claimed by author, unverified) · Status: reported-claimed · Sourcename: Chandra Sekhar, 2026-12-29, https://lnkd.in/p/djW7Cy4v — author claims this was asked at Capgemini; that attribution is unverified, handbook promotion flagged. Question and solution below were authored for this bank before the seed post; nothing here is leaked material.
 
-> Status tags distinguish reported questions from practice-style questions. Practice-style items are not attributed to any company; nothing here is leaked material.
+> Status tags distinguish reported questions from practice-style questions. Reported-claimed items carry the author's company claim, labelled unverified; nothing here is leaked material.
 
 ## Prompt
 

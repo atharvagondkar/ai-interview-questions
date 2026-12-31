@@ -7,12 +7,12 @@ order: 0
 
 AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.
 
-**328 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**330 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
-- **AI Product Manager** — 76 pages
-- **AI Engineering** — 93 pages
+- **AI Product Manager** — 77 pages
+- **AI Engineering** — 94 pages
 - **Forward Deployed PM** — 49 pages
 - **Forward Deployed Engineering** — 53 pages
 - **Product Manager** — 19 pages
@@ -274,3 +274,70 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-substrate-bumped -->
+
+## New — Embedding migration: 0063 provenance updated, no new question (Dec 2026)
+
+- [Embedding model migration (provenance updated to reported-claimed; company unverified)](0063-embedding-model-migration.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- embedding-migration-bumped -->
+
+## New — Grading methods: 0 new questions, saturated - existing eval questions cross-linked (Dec 2026)
+
+Grading-methods sweep (2026-12-30, seed Anurag Karuparti): 0 new pages/questions — saturated. Exact/deterministic-first grading, judge-bias catalogue, pairwise order-swap with flip-rate reporting, trajectory grading and human-gold kappa calibration are already taught on the existing pages below; page count unchanged.
+
+- [How do evals actually work?](0011-how-do-evals-actually-work.html)
+- [Calibrate an LLM judge before trusting it in production](0205-calibrate-an-llm-judge-before-trusting-it-in-production.html)
+- [Pairwise or pointwise: design a judge that resists position and verbosity bias](0206-pairwise-or-pointwise-design-a-judge-that-resists-position-and-verbosity-bias.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- grading-methods-bumped -->
+
+## New — Agent sprawl: 40 departmental agents, front door or one agent (Dec 2026)
+
+Agent-sprawl sweep (2026-12-30, seed Patrick Combe): two practice-style questions (company —; the seed is a pattern post, not a reported interview question, and nothing is attributed to Vercel/Sierra/Pinecone as asked-at). Patterns 1–2 of the seed image are not reconstructed.
+
+- [Your company has 40 departmental agents and employees don't know which one to ask. Front door, one agent, or neither — and how do you prove it worked?](0330-your-company-has-40-departmental-agents-and-employees-dont-know-which-to-ask-front-door-or-one-agent.html)
+- [Design the front door for 40 specialist agents: routing, context handoff and permissions — and when would you replace it with one agent loading skills dynamically?](0331-design-the-front-door-for-40-specialist-agents-routing-context-handoff-permissions-vs-one-agent.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-sprawl-bumped -->
+
+## New — Admission waist: code cheap, proof expensive (Dec 2026)
+
+- [Your agents generate 10× the pull requests, review wait has tripled, and leadership wants no-review merges — design the admission waist](0332-agents-generate-10x-pull-requests-review-wait-tripled-no-review-merges-design-the-admission-waist.html)
+- [A vendor wants to charge per verified outcome for agent work — define the outcome, the evidence that admits it, and who pays when admitted work is reverted](0333-vendor-charges-per-verified-outcome-define-outcome-evidence-and-who-pays-when-admitted-work-is-reverted.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- admission-waist-bumped -->
+
+## New — AWS AI stack: choosing inside AWS, layer confusion (Dec 2026)
+
+AWS AI stack sweep (2026-12-30, seed Alok Sharan): two practice-style questions (company —; within-AWS layer/user selection and migration, not hyperscaler comparison). Creators directory unchanged in this sweep.
+
+- [Standardised on AWS: customer support agent, employee analytics copilot and a custom fraud model — which AWS AI services, in what composition, and what do you refuse to build?](0334-standardised-on-aws-customer-support-agent-employee-analytics-copilot-custom-fraud-model.html)
+- [Your team built the customer-facing agent inside the employee BI surface and trained a custom model where a catalogue model sufficed — diagnose the layer confusion and migrate without downtime](0335-customer-agent-inside-employee-bi-surface-custom-model-where-catalogue-sufficed-layer-confusion-migration.html)
+<!-- aws-ai-stack-bumped -->
+
+## New — AI system-design topics: speculative decoding diagnosis (Dec 2026)
+
+AI SD 12-topics sweep (2026-12-31, seed Rohit Jain; 30k claim unverified, sweetcodey promo flagged): one practice-style question (company —; acceptance collapse vs batch-size crossover under load). Creators directory unchanged in this Interview-only sweep.
+
+- [Speculative decoding made staging faster and production p95 worse: diagnose acceptance collapse under load](0336-speculative-decoding-made-staging-faster-production-p95-worse-diagnose-acceptance-collapse-under-load.html)
+<!-- ai-sd-12-topics-interview-bumped -->
+
+## New — Microsoft Foundry: platform composition, Teams governance migration (Dec 2026)
+
+Microsoft Foundry sweep (2026-12-31, seed Anurag Karuparti; newsletter subscriber claim unverified): two practice-style questions (company —; GA core vs preview shell and the Agent 365 boundary, and diagnosing/migrating ungoverned Teams agents to a private-network posture). Creators directory unchanged in this Interview-only sweep.
+
+- [Standardised on Microsoft: compose the enterprise agent platform on Foundry — GA core, preview shell, and where Agent 365 begins](0337-standardised-on-microsoft-compose-enterprise-agent-platform-foundry-ga-preview-agent-365.html)
+- [Your team published agents to Teams with no governance and no private network: diagnose the exposure and migrate without downtime](0338-published-agents-to-teams-no-governance-no-private-network-diagnose-migrate.html)
+<!-- microsoft-foundry-interview-bumped -->
+
+## New — Agent frameworks: re-decide the pick, migrate off archived AutoGen (Dec 2026)
+
+Agent-frameworks sweep (2026-12-31, seed Raju K): two practice-style questions (company —; re-deciding a ranking-driven framework pick by stack/problem/debug-maintain gates, and migrating production AutoGen/Semantic Kernel agents to Microsoft Agent Framework or an alternative). Creators directory unchanged in this sweep.
+
+- [Your team picked CrewAI because a post ranked it first — re-decide the framework choice by stack, problem shape and debug/maintain surface](0339-team-picked-crewai-from-a-ranking-typescript-stateful-approval-workflow-re-decide-framework-by-stack.html)
+- [Your team is still on archived AutoGen (and Semantic Kernel) in production — migrate to Microsoft Agent Framework or an alternative](0340-team-on-archived-autogen-semantic-kernel-migrate-to-microsoft-agent-framework-vs-alternatives.html)
+<!-- agent-frameworks-interview-bumped -->
