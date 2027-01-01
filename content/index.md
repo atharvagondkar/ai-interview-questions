@@ -341,3 +341,45 @@ Agent-frameworks sweep (2026-12-31, seed Raju K): two practice-style questions (
 - [Your team picked CrewAI because a post ranked it first — re-decide the framework choice by stack, problem shape and debug/maintain surface](0339-team-picked-crewai-from-a-ranking-typescript-stateful-approval-workflow-re-decide-framework-by-stack.html)
 - [Your team is still on archived AutoGen (and Semantic Kernel) in production — migrate to Microsoft Agent Framework or an alternative](0340-team-on-archived-autogen-semantic-kernel-migrate-to-microsoft-agent-framework-vs-alternatives.html)
 <!-- agent-frameworks-interview-bumped -->
+
+## New — LLM gateway: flat API traffic, doubled bill (Dec 2026)
+
+LLM-gateway sweep (2026-12-31, seed Priyanka Todkar): one practice-style question (company —; diagnose 200-token requests becoming 8,000-token requests, design API + LLM gateway together, token vs request limits, budgets, routing/fallback, semantic-cache caveats, when to introduce/refuse, blurred product boundary). Creators directory unchanged in this Interview-only sweep.
+
+- [API traffic is flat but the LLM bill doubled — diagnose 200-token requests becoming 8,000-token requests, and design the API gateway and LLM gateway together](0341-api-traffic-flat-llm-bill-doubled-200-vs-8000-tokens-api-llm-gateway.html)
+<!-- llm-gateway-interview-bumped -->
+
+## New — TinyLoRA claim diligence and LoRA variant selection (Dec 2026)
+
+TinyLoRA sweep (2026-12-31, seed Lan Chu): two practice-style questions (company —; diligencing a vendor 13-parameter adapter claim against the exact GRPO/SFT evidence, and choosing a LoRA variant under memory, activation and quality constraints with whole-model counts). LoRA/QLoRA basics stay in 0160.
+
+- [Vendor claims a 13-parameter adapter matches LoRA fine-tuning — diligence the claim before you ship it (AI engineering)](0342-vendor-claims-13-parameter-adapter-matches-lora-fine-tuning-diligence-the-claim.html)
+- [Choose a LoRA variant under memory, activation and quality constraints: LoRA vs QLoRA vs LoRA-FA vs VeRA vs DoRA vs TinyLoRA](0343-choose-lora-variant-under-memory-activation-quality-constraints-qlora-lora-fa-vera-dora-tinylora.html)
+<!-- tinylora-interview-bumped -->
+
+## New — FDE coding/decomposition/take-home questions (Dec 2026)
+
+- [FDE coding screen: dedupe and rate-limit a customer event stream live — duplicates, ordering and tenant fairness](0344-fde-coding-screen-dedupe-and-rate-limit-a-customer-event-stream-live-duplicates.html)
+- [Debug an unfamiliar codebase live: duplicate charges after webhook retries — reproduce, localise, minimal fix, regression proof](0345-debug-an-unfamiliar-codebase-live-duplicate-charges-after-webhook-retries-reprod.html)
+- [Concurrency coding drill: build an effectively-once job processor — idempotency, per-key ordering, race tests](0346-concurrency-coding-drill-build-an-effectively-once-job-processor-idempotency-per.html)
+- [FDE decomposition: a warehouse operator says stockouts are killing us — scope, prototype and prove value in two weeks](0347-fde-decomposition-a-warehouse-operator-says-stockouts-are-killing-us-scope-proto.html)
+- [Take-home deep dive: defend your shipped FDE project — evals, cost, security, failures and what you would rebuild](0348-take-home-deep-dive-defend-your-shipped-fde-project-evals-cost-security-failures.html)
+- [Learning on the spot: integrate an unfamiliar customer API in 90 minutes — docs, auth, pagination, errors, idempotent writes](0349-learning-on-the-spot-integrate-an-unfamiliar-customer-api-in-90-minutes-docs-aut.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- fde-instagram-bumped -->
+
+## New — RAG pattern selection under cost cap + long-document attention (Dec 2026)
+
+RAG-patterns sweep (2026-12-31, seed Palanisamy Ramasamy, framing only): two practice-style questions (company —; compose Self/CRAG/Adaptive/Agentic/GraphRAG under a hard per-query cap with a refusal list, and diagnose buried-clause long-document retrieval — chunking, rerank weighting, ordering, compression).
+
+- [Standard RAG keeps failing and finance capped cost per query: choose and compose Self-RAG, CRAG, Adaptive, Agentic or GraphRAG — and say what you refuse to add](0350-standard-rag-failing-cost-cap-choose-compose-self-crag-adaptive-agentic-graphrag-refuse.html)
+- [Answers are buried in 300-page contracts: diagnose long-document retrieval and redesign chunking, rerank weighting, context ordering and compression](0351-answers-buried-300-page-contracts-long-document-chunking-rerank-ordering-compression.html)
+<!-- rag-patterns-interview-bumped -->
+
+## New — AI voice blind-test claim diligence (Jan 2027)
+
+Practice-style, company —: evaluate 3/12 caught (chance-compatible, false positives missing), then design own-voice approve-before-publish pipeline you'd ship.
+
+- [Founder claims AI posts fooled him 9/12 — evaluate, then design](0352-founder-ai-posts-fooled-9-of-12-blind-test-evaluate-claim-design-pipeline.html)
+<!-- ai-voice-blind-test-interview-bumped -->

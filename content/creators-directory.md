@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**709 creators** in this directory (AI PM: 116, PM: 50, AI Engineering: 299, FDPM / FDE: 35, System Design: 74; a creator can appear in more than one category).
+**806 creators** in this directory (AI PM: 134, PM: 50, AI Engineering: 353, FDPM / FDE: 50, System Design: 85; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -2043,3 +2043,360 @@ Agent-framework selection sweep (2026-12-31), seed Raju K. Honesty: the seed lis
   [Decision tree across ~15 frameworks by use case/budget/cloud (agent-frameworks sweep, 2026-12-31)](https://www.linkedin.com/posts/venkat968_aiengineering-llmops-genai-activity-7414859084455378945-OpFg) · AI Engineering · study · 2026-01-08 · author claims unverified
 - **Max N. (slug: nanaev-max)** — Enterprise RAG framework choice (LangChain vs LlamaIndex vs Haystack); 'the winner is the one your team can debug at 2am' - direct ancestor of the seed's debuggability rule. No promo.
   [Enterprise RAG choice: LangChain vs LlamaIndex vs Haystack (agent-frameworks sweep, 2026-12-31)](https://www.linkedin.com/posts/nanaev-max_choosing-a-rag-framework-for-enterprise-data-activity-7405919969303031808-w4Rn) · AI Engineering · study · 2025-12-14 · author claims unverified
+
+## Dec 2026 llm-gateway creators (20 new in this directory; 3 updated in place)
+
+LLM gateway sweep (2026-12-31), seed Priyanka Todkar https://lnkd.in/p/dkjQfpkG (new id 710). Honesty: the API-vs-LLM gateway boundary has blurred (Kong/Azure APIM/Apigee add token/cost policies, semantic cache and guardrails inside the API gateway; AWS classic API Gateway does not - token limiting is in Bedrock/AgentCore Gateway); 'LLM gateway' does not guarantee semantic cache (Cloudflare/Helicone exact-match only) or token rate limiting; token quota is not a dollar budget; token enforcement is approximate/post-hoc, not a hard ceiling; Portkey is now Prisma AIRS AI Gateway, Helicone new signups disabled; all savings/cache-hit numbers (40-60%, 80%, 98%, 93%) are author claims, unverified. Kummara Siva Rudra (copy/promo) and INFRO (vendor) excluded. Promo/copy flags per entry.
+
+- **Priyanka Todkar** — SEED creator. API gateway vs LLM gateway: same API traffic but LLM bill doubled (200 vs 8,000 tokens); API gateway = auth/request rate/routing/load balancing/monitoring, LLM gateway = token rate/model routing/cost budget/fallback/semantic cache/guardrails; the two work together; interview angle = when to introduce an LLM gateway. Also listed in System Design directory (architecture/interview angle); not AI PM. Promo flag: seed author's other indexed posts funnel to a paid 'Forge' kit - keep seed teaching separate from that funnel; a separate earlier indexed post by her on LLM gateways exists and is not assumed to be the seed.
+  [SEED: API gateway vs LLM gateway - same traffic, doubled bill (llm-gateway sweep, 2026-12-31)](https://lnkd.in/p/dkjQfpkG) · AI Engineering · study · date not verified · author claims unverified
+
+- **Rushikesh Lodhe** — API gateway routes/auth/rate-limits/monitors service traffic; LLM gateway routes models, tracks tokens/cost, fallbacks, guardrails. Copy/quality flag: very generic listicle, near-identical structure to many others, low depth, possible templated/AI-assisted style - theme reference only.
+  [API Gateway vs LLM Gateway - what's the difference (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/rushikesh-lodhe_artificialintelligence-llm-systemdesign-activity-7534852129405075457-ek0L) · System Design · study · 2026-12-05 · author claims unverified
+
+- **Vansh Budhiraja** — API vs AI vs MCP gateways: services vs models vs tools; guardrails, model routing, semantic cache, token tracking; all three together in one support-app architecture. Promo flag: follow-me CTA; otherwise clean, original framing.
+  [API vs AI vs MCP gateways - services vs models vs tools (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/vansh-budhirajaa_ai-apigateway-aigateway-activity-7519589755270090752-LjYO) · System Design · study · 2026-10-24 · author claims unverified
+
+- **Rui Min** — Deepest contrast in the sweep: traditional gateway invariants (short-lived, uniform cost, buffered, deterministic, binary failure) vs LLM traffic (30-120s streams, cost variance of orders of magnitude, non-determinism, natural-language payloads); request vs token/cost, exact vs semantic cache, static vs dynamic routing. No promo flag seen; best single reference for mechanism depth.
+  [Your API Gateway Is Not an AI Gateway (Pulse) (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/pulse/your-api-gateway-ai-pretending-otherwise-cost-you-rui-min-gynse) · System Design · study · date not verified · author claims unverified
+
+- **Rohan Dave** — Rate limiting -> token budgets, circuit breakers -> provider failover, caching -> semantic caching, routing -> model selection; new problems = non-determinism, token cost, model drift, PII; 'first LLM call is a prototype, the hundredth is a platform problem'. Promo flag: links own Medium piece, light self-promo.
+  [Microservices needed API gateways; now relearning it for LLMs (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/rohandave88_platformengineering-softwarearchitecture-activity-7464788878940418048-WgXT) · System Design · study · 2026-05-25 · author claims unverified
+
+- **Biswajit Sahu** — Token (not request) rate limits, real-user identity injection, tool-level permission, prompt redaction, hard spend caps ($2,000/day example - author example, unverified); control plane vs data-plane choke point. AI PM category: budget-ownership/identity angle is the PM lens in this set. No promo flag seen.
+  [AI gateway vs API gateway for LLM calls - identity, caps, control plane (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/biswajitsahu_appliedai-llmengineering-backendarchitecture-activity-7502596608954404864-gYom) · AI PM · study · 2026-09-07 · author claims unverified
+
+- **Sudarshan Narayanan** — Cost explosions, hard-coded models, fragmented observability; routing/caching/governance/observability; LiteLLM/Portkey/MLflow/Kong/Envoy landscape. Promo flag: newsletter self-promo; some dated/forward claims (e.g. semantic-cache savings share) unverified.
+  [The AI Gateway: routing, caching, governance for LLM traffic (Pulse) (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/pulse/ai-gateway-routing-caching-governance-llm-traffic-sudarshan-narayanan-ikk4c) · System Design · study · date not verified · author claims unverified
+
+- **Yuvaraj Shanmugam** — Model routing by task, fallback chains, per-user token budgets + spend alerts + max-token caps, semantic cache, rate limiting + observability (p50/p95). Unverified numbers flagged: 'routing cuts spend 40-60%', cache hit 20-40%, and model prices need re-checking before any reuse - savings claims unverified.
+  [Designing an LLM Gateway (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/yuvaraj-shanmugam-75a656150_aisystemdesign-llmgateway-mlengineering-activity-7483128859207393280-Gv1_) · System Design · study · 2026-07-15 · author claims unverified
+
+- **KarthiKeyan Shanmugam** — Unified API, routing by complexity/cost/latency, security/governance, token quotas/budgets, observability, fallback; enterprise apps -> gateway -> router -> models. Quality flag: generic enterprise listicle style, overlaps heavily with similar explainers in this sweep.
+  [LLM gateway architecture - unified API, routing, quotas (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/karthiklink_llmgateway-llmops-aiarchitecture-activity-7533016888520650753-_7f3) · AI Engineering · study · 2026-11-30 · author claims unverified
+
+- **Divya Chandan** — Routing, governance, cost, quotas, prompt/response logging, caching, failover; tool list (Portkey, Helicone, LiteLLM, Kong, Azure, Apigee, Bedrock). Quality flag: tool-list post, 'control tower' framing, no evidence/numbers; vendor status caveats in honesty labels (Portkey/Helicone).
+  [LLM Gateways: managing enterprise AI at scale (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/divya-chandan-6a446a167_ai-generativeai-llm-activity-7475166702305996800-FlPl) · AI Engineering · study · 2026-06-23 · author claims unverified
+
+- **Sunil Mehta** — Request path: auth/virtual keys -> token-bucket on requests+tokens/min -> guardrails -> fallback -> SSE/TTFT -> async metering feeding budgets; checklist incl. fallback tested by killing primary in staging; one 100k-token prompt can cost more than a hundred short chats. No promo flag seen; one of the most operationally specific.
+  [LLM gateway as control plane for every token (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/sunilmehta-si_llmops-mlops-platformengineering-activity-7520689512126259200-maWW) · AI Engineering · study · 2026-10-27 · author claims unverified
+
+- **Tim Yurchenko** — One API, fallbacks, routing, caching, cost tracking, guardrails; API-gateway-for-microservices analogy. Quality flag: beginner listicle; comment thread adds MCP/tool-decision nuance.
+  [What does an LLM gateway actually do? (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/tim-yurchenko_what-does-an-llm-gateway-actually-do-if-activity-7538977490703130626-MY8i) · AI Engineering · study · 2026-12-16 · author claims unverified
+
+- **Saif Khan** — Build-in-public: multi-provider routing/retries/circuit breakers/fallback, per-user cache, API keys, Redis rate limiting, daily spend quotas + kill switch, per-request cost, Prometheus/Grafana, eval harness (LLM-as-judge CI gate), AWS/Terraform deploy. Promo flag: repo self-promo; ~1.2ms overhead and benchmark numbers are author's own, workload-specific, unverified.
+  [Built production-style LLM gateway (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/saifkhan21_github-msaifkmsllm-gateway-production-style-activity-7529764817964896256-eaEo) · AI Engineering · study · 2026-11-21 · author claims unverified
+
+- **Harsh Rao** — Build-in-public: Go gateway (Groq/Gemini/Ollama), token-bucket rate limiting, exact (SHA-256) + semantic cache (cosine >=0.95), failover with backoff, SSE streaming, Prometheus, k6 load test. Promo flag: repo self-promo; 93% cache-hit is a repeated-prompt workload, not production - unverified as a production claim.
+  [LLM Gateway v1.0.0 in Go (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/harsh-rao-81a0581b0_golang-llm-backend-activity-7512805919823634432-2DRO) · AI Engineering · study · 2026-10-05 · author claims unverified
+
+- **Kosi Ashara** — Build-in-public: auth, per-team budget cap, token-bucket rate limit, circuit-breaker failover; key lesson - reserve worst-case cost (input + max_tokens) before the call, reconcile after; atomic Lua script to stop race-condition budget bypass. Promo flag: blog/repo self-promo; budget-reservation detail is genuinely original and teachable.
+  [Built LLM gateway for multi-team org - budget reservation (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/kosi-ashara-917bba164_github-ashara-kosillm-gateway-activity-7479806611474071554-CobB) · AI Engineering · study · 2026-07-06 · author claims unverified
+
+- **Anupam Sharma** — One OpenAI-compatible API, config-only model switching, fallbacks, local Docker; token-based rate limits match how LLMs are billed, virtual keys, central observability. Promo flag: article/repo self-promo; POC, not production.
+  [LiteLLM + Spring Boot POC (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/sharma-anupam_llm-genai-litellm-activity-7517233894652489728-Qfsl) · AI Engineering · study · 2026-10-17 · author claims unverified
+
+- **Satyyam Das** — Token-aware rate limiting (budgets in tokens, not requests), semantic cache, circuit breakers, cost-per-completion observability; 'LLM Gateway = API Gateway of the AI era'. Unverified savings claims flagged: 30-60% cache hit, 25-50% spend reduction - author claims, unverified.
+  [Enterprise LLM gateway architecture (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/satyamkumar_ai-llm-aiarchitecture-activity-7446797634373332992-lVLO) · AI Engineering · study · 2026-04-06 · author claims unverified
+
+- **Nguyễn Minh Trí** — Semantic cache, guardrails/prompt-injection shield, complexity router (small local model vs frontier). Unverified claims flagged: ~30-40% cache hits, '80% cost reduction' and latency claims with no baseline/quality data - savings claims unverified.
+  [Scaling LLMs for low cost/throughput - semantic cache, router (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/nguy%E1%BB%85n-minh-tr%C3%AD-0182181b4_aiengineering-machinelearning-systemdesign-activity-7443643059298353152-2oqn) · System Design · study · 2026-03-28 · author claims unverified
+
+- **Venkat Appineni** — Semantic routing (vector intent vs LLM router), SLM-first cascades with escalation, semantic caching; gateway as agentic-AI infrastructure. Extreme unverified claims flagged: up to 98% inference-cost cut, routing latency 5,000ms->100ms - author claims, unverified, never reuse.
+  [Stop Overpaying for Intelligence - semantic routing, SLM cascades (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/venkat-appineni-56493718_enterpriseai-llmops-aigateway-activity-7468122021953060865-EaI8) · AI Engineering · study · 2026-06-04 · author claims unverified
+
+- **Aniket Vast** — Semantic response caching for repeated enterprise questions, semantic routing (frontier vs cheap/self-hosted), fallback resilience; RAG-context-token angle complements the seed's bill-doubled hook. Flag: thought-leadership, no numbers.
+  [RAG + LLM gateway - semantic caching/routing (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/aniketvast_rag-and-the-gateway-activity-7473321174635065345-bDo7) · AI Engineering · study · 2026-06-18 · author claims unverified
+
+Updated in place (already listed; not counted again):
+
+- **Christopher Biddle** (Space id 304); LLM gateway sweep update (2026-12-31): API-gateway analogy (Kong/AWS), unified endpoint, translation, routing, token/cost tracking, budgets/retries, key protection, vendor abstraction; hands-on LiteLLM angle is the value. Promo flag: tutorial/article funnel. Updated in place, no recount
+  [LLM Gateways Explained - configure LiteLLM end-to-end (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/christopherbiddle_llm-gateways-explained-why-you-need-one-activity-7493215995918987264-bXIF) · study · author claims unverified
+
+- **Shivam Saini** (Space id 27); LLM gateway sweep update (2026-12-31): Multi-provider design via LLM gateway (router, abstraction, fallback, rate limits, token/cost monitoring); 10k concurrent requests; cost reduction via routing/caching. Promo/quality flag: interview-prep content series; answers are checklists, not worked designs. Updated in place, no recount
+  [LLM system-design interview Qs - multi-provider gateway (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/shivamtnd7_aiengineering-llm-systemdesign-activity-7540272508545949696-HwlN) · study · author claims unverified
+
+- **Chandra Sekhar** (Space id 1); LLM gateway sweep update (2026-12-31): Unified API, smart router (task/cost/latency), health checks/circuit breakers, fallback chain, observability, idempotency keys. PROMO flag: funnels to paid 'AI Engineering Interview Master Bundle'; 'Microsoft asked' is an unverified author claim, do not repeat as fact. Updated in place, no recount
+  [Design an AI gateway for GPT/Claude/Gemini with auto-fallback (llm-gateway sweep, 2026-12-31)](https://www.linkedin.com/posts/v-chandra-sekhar_microsoft-asked-this-in-a-senior-ai-engineer-activity-7465588882122637312-oiUW) · study · author claims unverified
+
+## Dec 2026 tinylora creators (15 new in this directory; 4 updated in place)
+
+TinyLoRA / LoRA-variants sweep (2026-12-31), seed Lan Chu https://lnkd.in/p/dyZ-yg8V (already listed, Space id 198 - updated in place, counted once). 20 posts in research section 4 reconcile as 15 genuinely new creators (ids 730-744, all AI Engineering study) + 4 existing creators updated in place (Lan Chu id 198 seed + earlier 70B version, Avi Chawla id 117 - Daily Dose of DS is his brand, counted once, not a separate creator - Sebastian Raschka id 106 DoRA, Suresh Manikandan Natarajan id 265 LoRA vs VeRA); no exclusions. Copy clusters A/B/C flagged per entry and counted once as content units. Honesty labels (tinylora sweep research, 2026-12-31, primary papers): TinyLoRA's '13 numbers' is GRPO reinforcement learning on GSM8K math with a verifiable reward on an already-strong Qwen2.5-7B-Instruct (base 76% -> 91% at 13 tied scalars, full FT ~95%; SFT at the same 13 parameters reaches only 83%) - elicitation of existing capability, not generic fine-tuning or new-knowledge injection, and 13 total only because one v vector is tied/shared across every adapted module (untied per-module counts are far larger; VeRA's 6,160 is per matrix, ~576,576 whole-model on Qwen3-1.7B r=16 all-linear). Mechanism: frozen truncated SVD (r=2) + R = sum v_i P_i with fixed random P_i, via LoRA-XS (the missing middle step most posts skip). Per-variant savings differ: LoRA trainable+optimiser, QLoRA frozen-weight storage only (same model at 4-bit NF4, not a smaller model, not total VRAM/speed), LoRA-FA adapter activation only, VeRA adapter params/storage (b is output-dim per module, d is r-dim - posts saying b in R^r are wrong), LoRA+ convergence via asymmetric LR (lambda tuned ~2-16), DoRA quality at same rank (per-column magnitude vector), Delta-LoRA moves W itself (scaled delta, warmup, no clean removable adapter; weakest evidence base). Copy clusters A (70B/800x500/TinyLoRA-13), B (5-techniques list) and C (DoRA text) are one content unit each echoed across accounts - authors listed individually, cluster flagged per entry, never independent corroboration, and cluster copies introduce errors. Author claims unverified; promo flags per entry. Profile URLs shown only where already verified on existing entries; for new creators only verified post links are given and no profile URL was guessed from a post slug.
+
+- **ARYAN RAJ** — COPY-CLUSTER A (near-identical 'Full finetune: 70B, LoRA: 1B, TinyLoRA: 13' text; earliest dated in cluster in index). ERR: presents TinyLoRA as a full-matrix random tensor lambda 800x500 shared across layers - not the paper's SVD + r x r random-projection mechanism; 70B/13 extrapolation untested. Theme reference only, do not reuse numbers.
+  [How many parameters do we need to finetune - 70B/LoRA/TinyLoRA-13 (copy-cluster A; mechanism error flagged)](https://www.linkedin.com/posts/arynnraj_how-many-parameters-do-we-need-to-finetune-share-7521455512606142464-PK2a) · AI Engineering · study · author claims unverified
+
+- **Muzahid Hussain** — COPY-CLUSTER A: same 70B/800x500/TinyLoRA-13 text as Aryan Raj/Lan Chu 70B version/Prashant Dixit. One content unit, not corroboration; mechanism error as cluster A.
+  [Fine-tuning a 70B model can come down to 13 parameters (copy-cluster A)](https://www.linkedin.com/posts/muzahid-hussain_fine-tuning-a-70b-model-can-come-down-to-activity-7485554437302738944-YAxA) · AI Engineering · study · author claims unverified
+
+- **Prashant Dixit** — COPY-CLUSTER A: same 70B text, 'TineLORA' typo preserved as copy evidence. One content unit, not corroboration.
+  [Finetuning isn't about updating all the parameters (copy-cluster A)](https://www.linkedin.com/posts/prashant-dixit0_finetuning-isnt-about-updating-all-the-activity-7485686401737580544-ORG4) · AI Engineering · study · author claims unverified
+
+- **Arnav** — Paper summary done right: 91% vs full FT 95%, RL vs SFT distinction kept. OK explainer (slug arnavinvariant; surname not verified, none asserted).
+  [Learning to Reason in 13 Parameters - paper summary, RL vs SFT (tinylora sweep, 2026-12-31)](https://www.linkedin.com/posts/arnavinvariant_learning-to-reason-in-13-parameters-john-activity-7441883077192163328-l5wB) · AI Engineering · study · author claims unverified
+
+- **Wali Amit** — Abstract repost of the TinyLoRA paper. PROMO/repost flag: low added value beyond the primary source.
+  [Learning to Reason in 13 Parameters - abstract repost (promo/repost flagged)](https://www.linkedin.com/posts/waliamit_learning-to-reason-in-13-parameters-activity-7426694047123173376-OYg8) · AI Engineering · study · author claims unverified
+
+- **GenAI Works** — Newsletter (Pulse) issue embedding copy-cluster A 70B text. PROMO + COPY-CLUSTER A: organisation/newsletter brand, counted once as a creator entry, not independent corroboration.
+  [GenAI Works newsletter issue embedding the 70B TinyLoRA text (promo + copy-cluster A)](https://www.linkedin.com/pulse/spacexs-cursor-just-killed-github-genai-works-jl0ef) · AI Engineering · study · author claims unverified
+
+- **Pallavi Ahuja** — COPY-CLUSTER B (same 5 methods LoRA/LoRA-FA/VeRA/Delta-LoRA/LoRA+, repeated at least 3x) + ERR: 'b in R^r and d in R^r' - VeRA b is output-dim (e.g. 6,144 in the seed example), only d is r-dim. Do not reuse the dimension claim.
+  [Everyone is fine-tuning LLMs, almost nobody understands - 5 methods (copy-cluster B; VeRA dimension error flagged)](https://www.linkedin.com/posts/progressivethinker_everyone-is-fine-tuning-llms-almost-nobody-activity-7524367043643637760-3Ahf) · AI Engineering · study · author claims unverified
+
+- **Ravena O** — COPY-CLUSTER B: same 5-methods text, but links the papers - better than most cluster copies. Still one content unit, not corroboration.
+  [Everyone is fine-tuning LLMs - 5 methods with resource links (copy-cluster B)](https://www.linkedin.com/posts/ravena-o_everyone-is-fine-tuning-llms-but-how-many-activity-7527947452813836290-NIMV) · AI Engineering · study · author claims unverified
+
+- **Ali Hassan** — COPY-CLUSTER B: 'great breakdown' repost of the 5-methods text. One content unit, not corroboration.
+  [A great breakdown of what actually changes - 5 PEFT methods repost (copy-cluster B)](https://www.linkedin.com/posts/alihassanml_a-great-breakdown-of-what-actually-changes-activity-7507523013714829312-hvGy) · AI Engineering · study · author claims unverified
+
+- **Shubhendu Sharma** — Fine-Tuning series Day 5: DoRA/AdaLoRA/LoRA-FA/VeRA + when-to-use. OK, series/PROMO-lite flag; 'QLoRA 4x less VRAM' overstates - frozen-weight storage only.
+  [LoRA, DoRA, AdaLoRA - fine-tuning series Day 5 (tinylora sweep, 2026-12-31)](https://www.linkedin.com/posts/shubhendu-sharma_lora-dora-adalora-activity-7447740901826732032--qTp) · AI Engineering · study · author claims unverified
+
+- **Sheetanshu Garg** — 'Beyond LoRA: 7 techniques' listicle incl. Delta-LoRA/DoRA. Generic listicle flag: OK one-liners, no numbers/sources - theme reference only.
+  [Beyond LoRA: 7 techniques (generic listicle flagged)](https://www.linkedin.com/posts/sheetanshu-garg-a72b1219_generativeai-llm-finetuning-activity-7521787327715651584-wuz4) · AI Engineering · study · author claims unverified
+
+- **Robin K Philip** — COPY-CLUSTER C (identical DoRA text under many names) + ERR/ambiguous 'rank 8 beats LoRA by 37%': paper is +3.7 points commonsense average on LLaMA-7B, not 37% relative at rank 8 as stated.
+  [DoRA - not Dora the Explorer (copy-cluster C; 37% claim flagged)](https://www.linkedin.com/posts/robinkphilip_machinelearning-llms-finetuning-activity-7455886570844446720-sHKo) · AI Engineering · study · author claims unverified
+
+- **Shivam Bharadwaj** — PEFT rank-as-memory-knob diagnostic: LoRA/AdaLoRA/DoRA/VeRA/LoHa with arXiv links. OK, sourced, diagnostic framing - one of the stronger entries in this set.
+  [Many PEFT runs fail because rank is treated as a memory knob (tinylora sweep, 2026-12-31)](https://www.linkedin.com/posts/shivam-bharadwaj-ai_many-peft-runs-fail-because-rank-is-treated-activity-7471878342493921280-yPLw) · AI Engineering · study · author claims unverified
+
+- **A. Anand** — Day 28 LoRA/QLoRA with formulas, NF4/double-quantisation. OK maths; ERR terminology 'Low Order Rank Adaptation' (it is Low-Rank). Initial-only name as in research, none expanded.
+  [AI engineering Day 28: LoRA/QLoRA formulas, NF4 (terminology error flagged)](https://www.linkedin.com/posts/a-anand01_aiengineering-finetuning-lora-activity-7513501721139191808-F1q3) · AI Engineering · study · author claims unverified
+
+- **Anup Patwardhan** — LoRA vs QLoRA beginner explainer: 4096x4096 r8 = 65K trainable, 8B memory ladder. OK beginner explainer.
+  [LoRA vs QLoRA - parameter and memory ladder (tinylora sweep, 2026-12-31)](https://www.linkedin.com/posts/anup-patwardhan-4068b7285_generativeai-llm-lora-activity-7508020020900294656-4iu0) · AI Engineering · study · author claims unverified
+
+Updated in place (already listed; not counted again):
+
+- **Lan Chu** (Space id 198); TinyLoRA sweep update (2026-12-31): SEED creator (already listed, counted once) - worked example on one 6,144x2,048 Qwen3-1.7B matrix across LoRA, LoRA+, QLoRA, LoRA-FA, VeRA, Delta-LoRA, DoRA, TinyLoRA; per-matrix arithmetic correct, framing omits the GRPO-RL/GSM8K condition, weight tying and SFT 83% caveat; her earlier 70B version is copy-cluster A text. Updated in place, no recount
+  [SEED: fine-tune a 7B model by updating only 13 numbers - LoRA variants worked example (tinylora sweep, 2026-12-31)](https://lnkd.in/p/dyZ-yg8V) · AI Engineering · study · author claims unverified
+  [Earlier 70B version of the same post (copy-cluster A source text)](https://www.linkedin.com/posts/lanchuhuong_how-many-parameters-do-we-need-to-finetune-activity-7537907290679447552-LM6u) · AI Engineering · study · author claims unverified
+
+- **Avi Chawla** (Space id 117); TinyLoRA sweep update (2026-12-31): Daily Dose of DS is Avi Chawla's brand - counted once under Avi Chawla, not a separate creator; TinyLoRA post broadly OK numbers incl. SFT 83% caveat, PROMO newsletter flag; his 5-methods post is the likely source of copy-cluster B, PROMO creator-brand flag but OK. Updated in place, no recount
+  [Daily Dose of DS: Meta dropped another banger - 76% to 91% with 13 params (promo flagged; SFT caveat kept)](https://www.linkedin.com/posts/daily-dose-of-ds_meta-dropped-another-banger-76-to-91-activity-7508382713729703936-4P3U) · AI Engineering · study · author claims unverified
+  [Fine-tuning LLMs for over 2 years - 5 methods LoRA/LoRA-FA/VeRA/Delta-LoRA/LoRA+ (cluster B likely source)](https://www.linkedin.com/posts/avi-chawla_i-have-been-fine-tuning-llms-for-over-2-years-activity-7445076691380518912-AR88) · AI Engineering · study · author claims unverified
+
+- **Sebastian Raschka** (Space id 106); TinyLoRA sweep update (2026-12-31): DoRA explainer (2024-02-16) - authoritative, magnitude vector adds ~0.01% parameters, DoRA at half rank matches/beats LoRA. Updated in place, no recount
+  [DoRA paper explainer - magnitude adds ~0.01% params, DoRA at half rank >= LoRA (tinylora sweep, 2026-12-31)](https://www.linkedin.com/posts/sebastianraschka_while-everyone-is-talking-about-sora-theres-activity-7164268573756960770-N7Hu) · AI Engineering · study · author claims unverified
+
+- **Suresh Manikandan Natarajan** (Space id 265); TinyLoRA sweep update (2026-12-31): LoRA vs VeRA video/post, GPT-3 r16 figures; VeRA count depends on adapted modules, verify before reuse. Updated in place, no recount
+  [LoRA vs VeRA - GPT-3 r16 75.5M/288MB vs VeRA 49.2K (module-dependent, verify before reuse)](https://www.linkedin.com/posts/sureshnsm_genai-machinelearning-llm-activity-7478422659828174848-tfp8) · AI Engineering · study · author claims unverified
+
+## Dec 2026 fde-instagram creators (15 new in this directory; 8 updated in place)
+
+Seed Rupesh Yadav (@appliedai.tech) id 745. All FDPM/FDE. Copy-cluster, promo/DM-gate and salary-hype flags preserved; primary salary caveats: Anthropic US $280,000-$320,000 / London £225,000-£255,000 posted annual salary checked Dec 2026, not stated base+equity/total comp; creator salary claims unverified. Excluded: Tech Indro (copy-cluster compressed template + salary hook unverified), Evolvv/Techvito (programme enrolment promo), Sridhar Balasundaram/Regenesys AI (paid programme promo), TechLens, Career Decoded (small-account template/brand), Simplilearn, Naresh IT, upGrad (EdTech course promo, salary bands unverified), AI AUTOMATION @ai01automation and SmartAIWorld @agenticmind (reposts of Brij infographic).
+
+- **Rupesh Yadav (@appliedai.tech)** (id 745) — SEED: FDE roadmap post, 72 topics / 6 projects across SWE/AI/agents-MCP-evals/cloud/system design/behaviour/interview (author claim as briefed; individual titles not in workspace, nothing copied)
+  [Post](https://www.instagram.com/p/DhAm4HEDFuT/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Harshit Ahluwalia** (id 746) — FDE in 2026 roadmap + free resources; paid Packt workshop promo with discount code flagged; 800%+ listings growth claim unverified
+  [Post](https://www.linkedin.com/feed/update/urn:li:activity:7513093942918455296) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Anteneh Tessema** (id 747) — Full Stack to Forward Deployed career roadmap (Pulse article); progression angle, generic headings
+  [Post](https://www.linkedin.com/pulse/from-full-stack-forward-deployed-fde-career-roadmap-anteneh-tessema-vq4uc) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Naman Pandey** (id 748) — Become an FDE without changing companies: internal-transition 90-day angle, distinct from generic roadmaps
+  [Post](https://www.linkedin.com/posts/namanpandey0796_how-to-become-an-fde-without-changing-companies-activity-7524460566275543040-vE09) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Suunil Pingaley** (id 749) — SWE to FDE 6-month roadmap; month-label sequence overlaps template cluster, do not mirror
+  [Post](https://www.linkedin.com/posts/suunil-pingaley-630805112_forwarddeployedengineer-fde-aiengineering-activity-7505675466989703168-vWOo) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Maryam Miradi** (id 750) — FDE for production AI agents 7-step roadmap; close-the-product-loop ending, FDE != AI engineering at customer site
+  [Post](https://www.linkedin.com/posts/maryammiradi_how-to-become-a-forward-deployed-engineer-activity-7497379039519739905-sjhx) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Amine Zaghoud** (id 751) — FDE zero to production-ready, honest 12-24 month timeline at 10-12 hrs/week, capstone artefacts; capstone name is his
+  [Post](https://www.linkedin.com/posts/amine-zaghoud-81b5082a1_forwarddeployedengineer-enterpriseai-aiengineering-activity-7517497400467501056-RPWQ) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Rahul Y. (Rahul Yadav)** (id 752) — FDE complete roadmap 2027 checklist; course/notes funnel flagged, generic checklist
+  [Post](https://www.linkedin.com/posts/rahul-y-642ba13a3_forward-deployed-engineer-fde-complete-activity-7543480917735108608-YK5Y) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Rohak Arya (@rohak_arya)** (id 753) — COPY CLUSTER earliest dated found: six 15-day blocks 90-day carousel; comment-FDE gate; structure burned, do not reuse
+  [Post](https://www.instagram.com/p/Dey_szpjcK7/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Jyothi Swaroop Bevara (@codewithswaroop)** (id 754) — COPY CLUSTER: same six 15-day blocks; comment-FDE DM gate flagged
+  [Post](https://www.instagram.com/p/DfkJrhBmsFE/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Hari Prasad (@hari.prasad_)** (id 755) — COPY CLUSTER + webinar funnel; distinct person from Hari Prasad Renganathan, do not merge; employer-office cover imagery not to emulate
+  [Post](https://www.instagram.com/p/Df7GlzHiMVt/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Upasana Singh (@codewithupasana)** (id 756) — Become an FDE in 2026 five-pillar carousel; comment-FDE gate flagged
+  [Post](https://www.instagram.com/p/DcXy-xemmVW/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Anjali Kumari (@rbanjali.codes)** (id 757) — FDE preparation handbook reel; comment-FDE DM gate; salary ranges creator-claimed unverified
+  [Post](https://www.instagram.com/reel/DalI0rUzTFu/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Veeraj Gadda (@vee_daily19)** (id 758) — 25-day FDE interview question-bank reel; comment-FDE gate, fulfilment complaints in comments; salary claims unverified
+  [Post](https://www.instagram.com/reel/Dglr5XNMC8r/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+- **Abhi Singh (@dataspoof)** (id 759) — FDE roadmap infographic reel, 8 stages; winding-road genre, generic stages
+  [Post](https://www.instagram.com/reel/DevofLkRRe2/) · FDPM/FDE · study · fde-instagram sweep 2026-12-31, author claims unverified
+
+Updated in place (no recount):
+- **Aiswarya Venkitesh** (id 401) — FDE Instagram sweep update: Junior to Staff FDE ladder + newsletter funnel flagged
+  [Post](https://www.linkedin.com/posts/aiswarya-venkitesh_want-to-become-a-forward-deployed-engineer-activity-7524450408413458432-JQaH) · FDPM/FDE · study · author claims unverified
+- **Greg Coquillo** (id 290) — FDE Instagram sweep update: 2026 FDE roadmap 11 blocks; exhaustive-checklist taxonomy, do not reproduce
+  [Post](https://www.linkedin.com/posts/greg-coquillo_forward-deployed-engineers-build-where-the-activity-7474833611511209984-cuAz) · FDPM/FDE · study · author claims unverified
+- **Hari Prasad Renganathan** (id 400) — FDE Instagram sweep update: 8-week one-evolving-project roadmap; mentorship funnel + outcome claim flagged, do not emulate; distinct from @hari.prasad_
+  [Post](https://www.linkedin.com/posts/hariprasad20_forward-deployed-engineer-roadmap-2027-i-activity-7540058930534600706-cTFP) · FDPM/FDE · study · author claims unverified
+- **Reyhan Merekar** (id 55) — FDE Instagram sweep update: 6-month FDE roadmap, enterprise/compliance depth SSO/SCIM; starter-kit newsletter funnel on companion post; 1000%+ claim unverified
+  [Post](https://www.linkedin.com/posts/reyhanmerekar_nobody-hires-a-forward-deployed-engineer-activity-7506811267303669760-FMSz) · FDPM/FDE · study · author claims unverified
+- **Brij Pandey** (id 356) — FDE Instagram sweep update: 6-month agentic stack roadmap, opinionated cuts; his 8-step infographic widely reposted, do not reuse artwork/wording
+  [Post](https://www.linkedin.com/posts/brijpandeyji_you-dont-need-12-months-to-become-a-forward-activity-7480236830022373376-lonH) · FDPM/FDE · study · author claims unverified
+- **Reshma Sriraman** (id 7) — FDE Instagram sweep update: Become an FDE post; comment-FDE DM gate; roadmap image credited to Brij Kishore Pandey, repost case
+  [Post](https://www.linkedin.com/posts/reshmawithai_ai-forwarddeployedengineer-aiengineer-activity-7473601195668852736-DEe5) · FDPM/FDE · study · author claims unverified
+- **Anu Sharma** (id 61) — FDE Instagram sweep update: Ex-Palantir FDE roadmap reel (creator-stated, not independently verified); comment-FDE gate; 60% claim not to borrow
+  [Post](https://www.instagram.com/reel/Dgm2JapvlLT/) · FDPM/FDE · study · author claims unverified
+- **Amit Shekhar** (id 188) — FDE Instagram sweep update: Outcome School FDE roadmap GitHub, 15-step lifecycle, free/ungated with course funnel at repo level; do not adopt step order
+  [Post](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap) · FDPM/FDE · study · author claims unverified
+
+## Dec 2026 rag-patterns creators (21 new in this directory; 3 updated in place)
+
+RAG architecture patterns sweep (2026-12-31), seed Palanisamy Ramasamy 2026-12-29 https://lnkd.in/p/dBVAHG2g (new creator id 760 - not previously listed, counted once; explicit LuMay AI vendor promo with book-a-demo link, flagged in his entry). 25 research posts reconcile as 21 genuinely new creators (ids 760-780) + 3 existing creators updated in place (Greg Coquillo id 290 retrieval-first 8, Naresh Edagotti id 9 different-10 with Interview Kit promo flagged, Lakin Mohapatra id 440 complexity ladder - post already listed there, re-flagged only, no duplicate) + ashwinig20's second post under the same new creator (counted once); no exclusions. Copy-template clusters A (seed-10: Palanisamy/Vikas Jain/waseemhassanshk/Abhijeet Bhairi), B (Branched/HyDE-10: Gaurav Dhote/ssinha098/ashwinig20) and C (9-pattern set: Parvathavarthini Raman/Durga Prasad Mokara) are flagged per entry and counted once as content units, never independent corroboration. Honesty labels (rag-patterns sweep research + verification, 2026-12-31, primary papers): the seed 10-pattern list (Standard, Agentic, Memory, Self-RAG, Adaptive, Corrective/CRAG, Attention-Based, Hybrid/KG, Cost-Constrained, Explainable) is a circulating LinkedIn template, not an original taxonomy - the same 10 in the same order were posted earlier by Vikas Jain and waseemhassanshk (2026-04-29) and Abhijeet Bhairi (2026-07-22); do not copy the list/order, teach selection logic instead. Only 3 of the 10 are exact canonical named methods from a defining paper (Self-RAG Asai et al. 2023 arXiv:2310.11511, reflection tokens trained in - a training method, not a prompt trick; Adaptive-RAG Jeong et al. 2024 arXiv:2403.14403, query-complexity routing; CRAG Yan et al. 2024 arXiv:2401.15884, retrieval evaluator), plus RAG itself (Lewis et al. 2020 arXiv:2005.11401) behind 'Standard' and GraphRAG (Edge/Microsoft 2024 arXiv:2404.16130) behind 'Hybrid/KG'. Agentic and Memory are families (Singh et al. survey arXiv:2501.09136; MemGPT/Mem0), Attention-Based has no canonical general method (nearest REALM/AttentionRAG are different things; operationally it is reranking/context compression/ordering), and Cost-Constrained and Explainable are cross-cutting objectives engineered into any pattern (routing/caching/budgets; claim-level citations + entailment checks, ALCE arXiv:2305.14627 - a citation is not a faithful explanation). The 10 mix axes and compose; they are not mutually exclusive alternatives. 'Hybrid' is ambiguous: hybrid search (BM25+dense+rerank) vs HybridAI/KG (vector+knowledge graph/symbolic) - always disambiguate. Start Standard and add complexity only for a measured failure pattern; sometimes no RAG at all. Unsourced in-post numbers flagged per entry (e.g. '80% lift', 'hallucinations drop 70-90%', '99% confidently', '10x-ing AI accuracy') must not be repeated as fact; benchmark numbers are author-run, dataset/backbone-specific. Copy-template clusters A (seed-10), B (Branched/HyDE-10) and C (9-pattern set) are one content unit each echoed across accounts - authors listed individually, cluster flagged per entry, counted once, never independent corroboration. Seed post is explicit LuMay AI vendor promo (book-a-demo link), not a neutral tutorial. Author claims unverified; promo flags per entry. Profile URLs shown only where already verified on existing entries; for new creators only verified post links are given and no profile URL was guessed from a post slug; handle-only authors are named by handle, no display name invented.
+
+- **Palanisamy Ramasamy** — SEED creator (new - not previously listed, counted once). '10 RAG architecture patterns and when to use them'; best line: knowing when NOT to add complexity, patterns combine, choice by data/business/risk/operations (AI PM + SD secondary angles). PROMO explicit: LuMay AI vendor positioning + 'Book a demo' link + save/repost CTAs - vendor thought-leadership, not a neutral tutorial. COPY-TEMPLATE CLUSTER A: same exact 10/order as Vikas Jain + waseemhassanshk (2026-04-29, ~8 months earlier) and Abhijeet Bhairi - recycled taxonomy, wording is his condensed rewrite; do not copy list/order.
+  [SEED: 10 RAG architecture patterns and when to use them (LuMay AI promo; copy-template cluster A) (rag-patterns sweep, 2026-12-31)](https://lnkd.in/p/dBVAHG2g) · AI Engineering · study · author claims unverified
+
+- **Vikas Jain** — COPY-TEMPLATE CLUSTER A, earliest found instance of the seed list (same exact 10/order, 2026-04-29) with escalation ladder: start Standard, quality issues add Self/Corrective, cost pressure add Adaptive/Cost-Constrained, compliance move to XAI (SD secondary). No product promo seen, engagement question only. One content unit with the seed, not corroboration.
+  [10 RAG patterns, escalation ladder - earliest found seed-list instance (copy-template cluster A)](https://www.linkedin.com/posts/vikas-jain-6b8235223_rag-aiengineering-llm-activity-7455151381377875968-slXh) · AI Engineering · study · author claims unverified
+
+- **Abhijeet Bhairi** — COPY-TEMPLATE CLUSTER A: same exact seed 10/order, emoji 'best for' version (FAQ, research, personal assistant, SaaS scale, finance/health/legal). Soft self-promo sign-off. One content unit with the seed, not corroboration.
+  [RAG architectures - same seed 10, best-for version (copy-template cluster A)](https://www.linkedin.com/posts/abhijeet-bhairi-9a311612b_rag-architectures-activity-7485698728855523330-N6tY) · AI Engineering · study · author claims unverified
+
+- **Gaurav Dhote** — COPY-TEMPLATE CLUSTER B: alternative viral 10 ranked simple to powerful (Simple, Memory, Branched, HyDE, Adaptive, CRAG, Self, Agentic, Multimodal, Graph), same sequence as ssinha098 + ashwinig20 (AI PM secondary). Repost CTA only. One content unit, not corroboration.
+  [10 RAG types ranked simple to powerful (copy-template cluster B)](https://www.linkedin.com/posts/gauravdhote_rag-aiengineering-llm-activity-7452983327936061440-xh97) · AI Engineering · study · author claims unverified
+
+- **ssinha098 (handle; display name not shown publicly)** — Best AI PM angle in the sweep: COPY-TEMPLATE CLUSTER B list (Simple, Memory, Branched, HyDE, Adaptive) but PM framing genuinely additive - simplest retrieval strategy that solves the user's problem reliably; Build-Measure-Learn, add complexity only when the failure pattern justifies it (AI Eng secondary). No promo seen. Cluster counted once as content; framing is the value.
+  [RAG as a product decision - simplest reliable strategy, complexity on evidence (copy-template cluster B, PM framing additive)](https://www.linkedin.com/posts/ssinha098_productmanagement-artificialintelligence-activity-7481386300898664449--jvn) · AI PM · study · author claims unverified
+
+- **Syed Ali Shah** — When-NOT core: Classic vs Graph vs Agentic; wrong choice = latency, cost, poor retrieval, hallucinations, over-engineering; do not jump to Agentic because it is trending (AI PM + SD secondary). No promo seen. Original selection framing, not a template copy.
+  [Knowing what RAG is won't make you an AI engineer - Classic vs Graph vs Agentic, when NOT](https://www.linkedin.com/posts/ali-dev009_knowing-what-rag-is-wont-make-you-an-ai-activity-7480114582758342656-oHaM) · AI Engineering · study · author claims unverified
+
+- **Parvathavarthini Raman** — COPY-TEMPLATE CLUSTER C: 9-pattern map (Standard, Conversational, CRAG, Adaptive, Self, Fusion, HyDE, Agentic, GraphRAG) + chunking/embedding/hybrid-search pipeline; near-identical 9-set to Durga Prasad Mokara. Series post, no product promo. ERR/unsourced: '80% lift' from embedding fine-tuning is unsourced in-post - flag, do not repeat.
+  [9 RAG patterns + pipeline, Day 5 series (copy-template cluster C; unsourced 80% claim flagged)](https://www.linkedin.com/posts/parvathavarthini-raman-9748994a_rag-agenticai-llm-activity-7430294465417789441-QLyU) · AI Engineering · study · author claims unverified
+
+- **ashwinig20 (handle; display name not shown publicly)** — Two posts, counted once as one creator. Post 1 COPY-TEMPLATE CLUSTER B 10 + anti-giant-context-window argument (cost/latency/lost-in-the-middle) + composition (Adaptive routes, Simple handles most, Branched for complex, CRAG quality gate, Multimodal+Graph layer in; chunking is the boring secret) (SD secondary). Post 2: 7 advanced patterns (HyDE, re-ranking, Self, CRAG, Adaptive, Graph, Agentic) vs blind top-k. Follow CTA only; composition/cost framing additive over the template.
+  [Types of RAG + composition vs giant context window (copy-template cluster B)](https://www.linkedin.com/posts/ashwinig20_types-of-rag-activity-7486608673553903616-bVS-) · AI Engineering · study · author claims unverified
+  [Advanced RAG patterns - adapt/verify/rerank/reason vs blind top-k](https://www.linkedin.com/posts/ashwinig20_advanced-rag-patterns-activity-7497842440859627521-3eBP) · AI Engineering · study · author claims unverified
+
+- **waseemhassanshk (handle; display name not shown publicly)** — COPY-TEMPLATE CLUSTER A: same exact seed 10/order posted 2026-04-29 (~4 hours after Vikas Jain), enterprise framing, 'which RAG when separates pros from amateurs', Standard is a starting point rarely the endpoint (AI PM secondary). Hashtag-heavy founder/strategy positioning, no direct product link seen; '10x-ing AI accuracy' style claim unsourced - do not repeat. One content unit with the seed, not corroboration.
+  [10 RAG patterns, enterprise framing (copy-template cluster A, same day as earliest instance)](https://www.linkedin.com/posts/waseemhassanshk_rag-generativeai-agenticai-activity-7455213590258532353-zpqK) · AI Engineering · study · author claims unverified
+
+- **Karthik Chakravarthy** — Credited repost ('Credit: Dr. Habib Shaikh' - credited author not a separate creator entry, counted once under the poster) + follow CTA: 25 types incl. HybridAI, XAI, Attention-Based, Cost-Constrained (misspells Agentic as 'Agenetic'). Low depth, several dubious labels (Grokking, ECO, Attention Unet) - useful only as evidence the labels circulate, not as a taxonomy source.
+  [25 types of RAG architecture (credited repost; dubious labels flagged)](https://www.linkedin.com/posts/karthikchakravarthy_25-types-of-rag-architecture-activity-7478055262814187520-Jgwy) · AI Engineering · study · author claims unverified
+
+- **Ishan Umayangana** — 9 patterns with best-for AND limitations (Naive, Advanced, Agentic, Graph, Multimodal, Hierarchical, CRAG, Self, Hybrid vector+keyword+graph+agentic) - limitations sections make it more teachable than most listicles (SD secondary). No promo seen.
+  [9 RAG patterns with best-for and limitations](https://www.linkedin.com/posts/ishan-umayangana_rag-agenticai-generativeai-activity-7458379928632209409-1HiB) · AI Engineering · study · author claims unverified
+
+- **Chandradip Banerjee** — Focused 4-way comparison with why/where/when-how: Standard, CRAG ('fact-checker', grades retrieval before generation), Self-RAG ('self-critic', reflection tokens), Agentic ('researcher') - cleanest Self-vs-CRAG distinction in the sweep. No promo seen.
+  [Standard vs CRAG vs Self-RAG vs Agentic - why/where/when-how](https://www.linkedin.com/posts/chandradip-banerjee-71a73836_generativeai-rag-machinelearning-activity-7486854166665957377-wbqg) · AI Engineering · study · author claims unverified
+
+- **Valentyn Badiul** — 6 patterns (Simple, Hybrid, CRAG, Self, Graph, Agentic) as 'not a maturity ladder - a decision framework', with escalation triggers per pattern (AI PM + SD secondary). No promo seen. Strong selection-logic reference.
+  [Most RAG systems don't fail because of the model - decision framework, not maturity ladder](https://www.linkedin.com/posts/valentyn-badiul-ab541a56_most-rag-systems-dont-fail-because-of-activity-7477364053208854528-lqRZ) · AI Engineering · study · author claims unverified
+
+- **Mahfooz Alam** — 6 patterns (Naive, Advanced, Hybrid, Graph, Agentic, CRAG) + explicit chooser (simple to Naive, poor retrieval to Advanced, exact terms to Hybrid, relationships to Graph, multi-step to Agentic, unreliable evidence to CRAG); complexity only for a measurable problem (AI PM secondary). No promo seen.
+  [6 RAG patterns with explicit chooser](https://www.linkedin.com/posts/mahfooz-alam-max_rag-aiengineering-llm-activity-7519850113691992064-Olna) · AI Engineering · study · author claims unverified
+
+- **Durga Prasad Mokara** — COPY-TEMPLATE CLUSTER C: same 9-pattern set as Parvathavarthini Raman (Standard, Conversational, CRAG, Adaptive, Self, Fusion, HyDE, Agentic, GraphRAG) + maturity flow, closing on 'simplest architecture that solves your retrieval problem reliably'. No promo seen. One content unit with cluster C, not corroboration.
+  [9 RAG patterns + maturity flow (copy-template cluster C)](https://www.linkedin.com/posts/durga-prasad-mokara_rag-retrievalaugmentedgeneration-aiengineering-activity-7497496838250487808-1Y0t) · AI Engineering · study · author claims unverified
+
+- **medikondanagasekhar (handle; display name not shown publicly)** — Explainable RAG done properly as system design: deterministic chunk IDs (doc_page_paragraph), SHA-256 doc hash, citation-first structured output, reject uncited answers, WORM evidence store, audit replay ('Retrieval-Augmented Justification') (AI Eng secondary). Series post, no product promo. ERR/unsourced: 'hallucinations drop 70-90%' is an unsourced in-post claim - do not repeat as fact.
+  [AI system design series Day 3: explainability - chunk IDs, citation-first, audit replay (unsourced 70-90% claim flagged)](https://www.linkedin.com/posts/medikondanagasekhar_ai-system-design-series-day-3-explainability-activity-7429691128008056832-418M) · System Design · study · author claims unverified
+
+- **Shreya H S** — Only benchmark-style post in the sweep: Vector vs Hybrid (BM25+dense) vs Graph vs Parent-Child vs Multi-Query on Recall@5/Precision@5/MRR, latency and cost; Hybrid ~+20% recall but 2-3x slower, Multi-Query cost without benefit; dashboard/repo in comments (AI Eng secondary). Repo-sharing, no sales promo. Numbers are the author's own benchmark, dataset unspecified publicly - directional only, not universal.
+  [Vector vs Hybrid vs Graph vs Parent-Child vs Multi-Query benchmark (author-run, directional)](https://www.linkedin.com/posts/shreya-h-s_ai-rag-dataengineering-activity-7440978031911002112-6wXM) · System Design · study · author claims unverified
+
+- **Ritesh Rai** — Enterprise 10, different set (Standard, Agentic, Graph, Modular, Memory-Augmented, Multimodal, Federated, Streaming, Hybrid, Adaptive); choice by latency/compliance/data complexity/personalisation/decision depth (SD secondary). Learning-series post (Day 70), no product promo.
+  [Enterprise RAG patterns Day 70 - choice by latency/compliance/complexity](https://www.linkedin.com/posts/ritesh-rai-8475672a7_day70-activity-7455278330985177089-sXQJ) · AI Engineering · study · author claims unverified
+
+- **Dileep KS** — 7 RAG types with named product examples (Standard FAQ bot, Hybrid ServiceNow AI Search/Perplexity, Memory ChatGPT Memory, Graph Security Copilot, Agentic Now Assist/Copilot, Multimodal, Self) (AI Eng secondary). ServiceNow/PM positioning + DM CTA flagged; product examples are the author's mapping, not verified vendor architecture - do not present as vendor fact.
+  [7 RAG types with product examples (author mapping, DM CTA flagged)](https://www.linkedin.com/posts/dileep-ks_aitransformation-aiagents-ragarchitecture-activity-7475823765147512832-hbM3) · AI PM · study · author claims unverified
+
+- **vinaykiranreddy (handle; display name not shown publicly)** — When-NOT to use RAG at all: levels Prompting to RAG to Agentic to Fine-tuning, start lowest; no RAG for general knowledge, creative tasks, global summarisation, extreme low latency, small static data, messy data, or when maintenance cost exceeds value (AI PM secondary). No promo seen.
+  [When NOT to use RAG - start at the lowest level that works](https://www.linkedin.com/posts/vinaykiranreddy_ai-machinelearning-rag-activity-7411117710849388546-D1Gy) · AI Engineering · study · author claims unverified
+
+- **Jothi Rubini Lokesh** — 12 types (Naive, Advanced, Modular, Agentic, CRAG, Self, Graph, Hybrid, Multi-hop, Adaptive, Multimodal, Hierarchical) each with best-for. No promo seen; generic listicle - theme reference only.
+  [12 types of RAG with best-for (generic listicle flagged)](https://www.linkedin.com/posts/jothi-rubini-l_artificialintelligence-generativeai-rag-activity-7485515905897103360-Hb_8) · AI Engineering · study · author claims unverified
+
+Updated in place (already listed; not counted again):
+
+- **Greg Coquillo** (Space id 290); RAG patterns sweep update (2026-12-31): retrieval-first 8 (Hybrid Search, Reranking, Query Rewriting, HyDE, Parent-Child, GraphRAG, Corrective, Agentic), 'smarter retrieval, not bigger LLM'; soft promo follow/repost CTA, large creator (242k followers shown in research). Updated in place, no recount
+  [Better RAG starts with better retrieval - retrieval-first 8 (rag-patterns sweep, 2026-12-31)](https://www.linkedin.com/posts/greg-coquillo_better-rag-starts-with-better-retrieval-activity-7533178590180392960-6YKz) · AI Engineering · study · author claims unverified
+
+- **Naresh Edagotti** (Space id 9); RAG patterns sweep update (2026-12-31): different 10 (Traditional, Naive, Corrective, Adaptive, Multi-Vector, Reranker, Self, Agentic, Hybrid Search, Sub-question), architecture = demo vs production. PROMO: paid Interview Kit enrol link, 'clear AI interviews 99% confidently' is an unverified claim - do not repeat; sloppy definitions flagged (Naive = 'retrieval only when needed' conflates Adaptive). Updated in place, no recount
+  [If you don't choose the right RAG architecture - different 10 (Interview Kit promo flagged) (rag-patterns sweep, 2026-12-31)](https://www.linkedin.com/posts/naresh-edagotti-6a71a1233_if-you-dont-choose-the-right-rag-architecture-activity-7453058584780800000-g43G) · AI Engineering · study · author claims unverified
+
+- **Lakin Mohapatra (slug-derived)** (Space id 440); RAG patterns sweep update (2026-12-31): complexity ladder beyond RAG (Rules-ML-LLM-RAG-Tools-Workflow-Agent; deterministic=software, prediction=ML, provided-context=LLM no RAG, changing docs=RAG, known process=workflow, dynamic decisions=agent; fine-tuning is not a knowledge fix) - post already listed on this entry from the ai-feature-marble-run sweep, re-flagged only, no duplicate post, no recount (AI PM + SD secondary angles; client-work framing, no direct product link seen)
+  [Complexity ladder beyond RAG: Rules to ML to LLM to RAG to Tools to Workflow to Agent (already listed on this entry; rag-patterns sweep re-flags it, no duplicate)](https://www.linkedin.com/posts/lakin-mohapatra_one-of-the-most-expensive-mistakes-in-ai-activity-7508503675657412609-p0Xp) · AI Engineering · study · author claims unverified
+
+## Jan 2027 ai-voice-blind-test creators (26 new in this directory)
+
+AI voice / blind-test / AI-slop sweep (2027-01-01), seed Veer Adyani 2026-12-31 https://lnkd.in/p/d_gmMCUX (new creator id 781 - not previously listed, counted once; not Veeraj Gadda id 758; author claims unverified). 26 research items + seed reconcile as 26 genuinely new creators (ids 781-806): Katharine Gordon's 2 posts sit under one creator (counted once), every other item is a distinct author/organisation, 0 existing creators updated, 0 excluded. Copy clusters C1 (Katharine Gordon tells-list: originator + Ben Ditzel, Syeda Fatima Ali, Rudy A. Zacharias, joshejsanders, LeverBrands echoes) and C2 (Jake Schincariol skill pack via Ayush Girme) are flagged per entry and counted once as content units, never independent corroboration. Honesty labels (ai-voice-blind-test sweep research + verification, 2027-01-01): the seed's headline inference is NOT established - catching 3/12 AI posts is statistically compatible with chance (two-sided p=0.146 under Binomial(12,0.5); 95% Wilson interval for sensitivity ~8.9-53.2%), the false-positive count on the 12 real posts is missing so overall accuracy/precision are unknowable, the sole rater built the system and iterated slop-flagging before re-testing (training on the test), the 50% base rate was announced, the rewriter was handed idea+facts from the holdout posts (surface rendering only, no novel-content test), selection of 'some of the 40' is undisclosed, and there is no no-guide control - so nothing attributes indistinguishability to the writing guide vs Claude's default pastiche. Human detection of AI text is near chance in the literature generally, so 'a human could not tell' is weak evidence for any voice-clone claim; AI detectors score statistical patterns, not authorship, and are brittle/biased (e.g. Liang et al. 2023 non-native-English false positives); short-post stylometry is a ranking/triage signal, not single-name identification. Corpus sizes (~200x10, 160 train/40 holdout) and treg legality are author claims unverified: treg is a real gateway with 200 free social calls/day, but its terms push upstream compliance onto the user, LinkedIn User Agreement 8.2 prohibits scraping/copying incl. via third-party aggregators, and X prohibits scraping outside published interfaces - do not present scraping other creators as recommended practice. Buffer publishing with genuine human approval of the exact text is the legitimate leg (official integrations; approval-requiring workflow is a Team-plan feature, so seed approve/skip is most plausibly in his own app); Buffer's AI-Generated toggle passes labels to X original posts but NOT LinkedIn, where disclosure would be in-text. Own-voice drafting with editorial responsibility is a different act from publishing in a named other person's voice without consent/disclosure (impersonation-adjacent). Copy clusters counted once as content units, never independent corroboration: C1 Katharine Gordon tells-list (originator items 11-12; echoes Ben Ditzel, Syeda Fatima Ali, Rudy A. Zacharias, Josh S./joshejsanders, LeverBrands) and C2 Jake Schincariol 11-skill LinkedIn-agent pack (Ayush Girme item 9 plus mirrors; check comment/DM gate before recommending). Promo/DM flags per entry; search-relative dates must be verified on the live post before citing as exact. Profile URLs shown only where already verified on existing entries; for new creators only verified post/guide links are given and no profile URL was guessed from a post slug; handle-only authors (shah, nicolasai, joshejsanders) are named by handle, no display name invented.
+
+- **Veer Adyani** — SEED creator (new - not previously listed, counted once; not Veeraj Gadda id 758). Build-in-public experiment: ~200 posts each from 5 X + 5 LinkedIn creators (~2,000 via treg free calls, author claim), Claude writing guide per person from 160 with 40 held out, agent rewrites given idea+facts+guide, self blind test 24 anonymised posts (12 AI/12 real) catching 3/12 AI, iterated slop-flagging, phone approve/skip app with Buffer publishing approved posts (AI Eng eval + SD pipeline secondary angles). Author claims unverified (3/12, corpus sizes, treg legality) - see honesty labels: 3/12 does not prove indistinguishability, scraping leg is ToS-weak, own-voice vs others'-voice line blurred in seed.
+  [SEED: voice guides from creator corpora, 3/12 blind test, approve/skip + Buffer pipeline (author claims unverified) (ai-voice-blind-test sweep, 2027-01-01)](https://lnkd.in/p/d_gmMCUX) · AI PM · study · author claims unverified
+
+- **shah (handle/slug; display name not shown publicly)** — Upload 5-10 best pieces to a Claude Project, extract voice profile, ban-list, memory + custom instructions. PROMO flag: playbook-style, likely lead-gen; author first name not in snippet - verify on live post, do not invent.
+  [Your AI clone: authentic output with Claude from 5-10 pieces (promo flag; handle-only)](https://www.linkedin.com/pulse/your-ai-clone-ready-master-authentic-output-claude-minutes-shah-yv14c) · AI PM · study · author claims unverified
+
+- **Yesha Pandit** — 'Career twin': profile PDF + transcripts + 10 best posts into Claude Project, syntax audit, interview-before-drafting rule. PROMO: framework/prompt giveaway in post.
+  [Career twin in Claude: profile + transcripts + 10 best posts, syntax audit](https://www.linkedin.com/posts/yeshapandit_artificialintelligence-linkedingrowth-activity-7505100462598242304-UI3m) · AI PM · study · author claims unverified
+
+- **Akos Mayer** — Voice-clone framework: 15 own posts + 5-10 admired writers into Claude, extract patterns, never-write list, lock into Project - closest research item to seed's borrowing other creators' styles (consent/impersonation line applies). PROMO: creator-strategy funnel close.
+  [Voice-clone framework: 15 own + admired writers' posts, never-write list (promo flag)](https://www.linkedin.com/posts/akos-mayer_most-people-let-ai-write-for-them-the-top-activity-7430310033311133696-qXDg) · AI PM · study · author claims unverified
+
+- **Dan Sherrard-Smith** — voice.md (5 real sentences, 10 banned words, sentence-length rule) + 'Write Like Me' Claude Skill; notes spoken-cadence limit. PROMO flag: 'steal my exact setup' hook - check for comment/DM gate on live post before recommending.
+  [voice.md + Write Like Me Claude Skill (check DM gate)](https://www.linkedin.com/posts/dan-sherrard-smith_the-only-claude-skill-that-writes-in-your-activity-7464948730048245760-sDC_) · AI Engineering · study · author claims unverified
+
+- **MJ Jaindl** — 30-minute Claude voice setup: memory, Project with voice doc + 10 best posts, voice.md/prompts.md/review.md scorecard, dictated-then-AI-written disclosure. PROMO: listicle playbook.
+  [30-minute Claude voice setup: voice doc + 10 posts + review scorecard](https://www.linkedin.com/posts/jaindl_i-know-you-think-they-cant-tell-but-activity-7506319298949308416-RTeF) · AI PM · study · author claims unverified
+
+- **Scale Content Labs** — Web guide (organisation, not a person): Claude reads last 30 LinkedIn posts in its browser, script counts patterns, voice file + draft checker + ban list from rejections - very close to seed corpus-to-guide-to-check loop. PROMO: downloadable skill/prompt pack. Browser-reading others' posts carries the same ToS caution as scraping.
+  [Teach Claude your voice: last-30-posts corpus, voice file + draft checker (web guide, promo flag)](https://www.scalecontentlabs.com/resources/teach-claude-your-voice) · AI Engineering · study · author claims unverified
+
+- **Code for Creatives** — Blog (organisation): Claude Code ghostwriting - research, voice analysis of real posts (scraping/Apify discussed), drafting, human pushback produces final. PROMO: agency/blog funnel. Scraping discussion is not a recommendation - ToS risk flagged.
+  [Ghostwriting LinkedIn posts with Claude Code: voice analysis + human pushback (blog, promo flag)](https://codeforcreatives.com/blog/how-to-ghostwrite-linkedin-posts-with-claude-code/) · AI Engineering · study · author claims unverified
+
+- **nicolasai (handle; display name not shown publicly)** — DEV post: five sample posts as voice-matching threshold for Claude, prompt structure, prompt-caching cost, what transfers / does not. Promo low; product context in samples.
+  [Voice-matching LinkedIn posts with Claude: 5-sample threshold, caching cost (DEV)](https://dev.to/nicolasai/voice-matching-linkedin-posts-with-claude-5-sample-posts-39ma) · AI Engineering · study · author claims unverified
+
+- **Ayush Girme** — Medium: tested Jake Schincariol's 11-skill LinkedIn agent on self for 4 days; voice.md from 3 old posts, humanizer, 'it writes, you post'. COPY CLUSTER C2: one skill-pack artefact with many promoters/mirrors, counted once; PROMO skill-pack amplification, check comment/DM gate ('comment LINKEDIN' pattern seen in related guide) before recommending. Jake Schincariol is not a separate entry (no verified post of his in dossier).
+  [I gave Claude a LinkedIn agent: 4-day self-test, voice.md from 3 posts (cluster C2, promo flag)](https://medium.com/@ayush.girme/i-gave-claude-a-linkedin-agent-heres-what-it-did-to-my-profile-in-4-days-3b5e3d98b296) · AI Engineering · study · author claims unverified
+
+- **Vignesh Wadarajan** — Web guide: Claude Code assistant with voice.md/plan.md, scheduled drafting, explicitly never publishes - human presses Post (SD secondary: approval gate). PROMO: guide with files; CTA-word field in template - check DM-gate use.
+  [LinkedIn AI assistant guide: voice.md/plan.md, drafts only, human posts (web guide)](https://www.thisisvignesh.com/guides/linkedin-ai-assistant) · AI Engineering · study · author claims unverified
+
+- **Katharine Gordon** — Two posts, counted once as one creator. COPY CLUSTER C1 ORIGINATOR: 25 AI-writing tells cheat sheet (rule-of-three, em dashes, robotic cadence) + vocabulary list, and 7 steps to fix AI writing (read aloud, specificity, voice check, delete tells). Echoes by Ben Ditzel/Syeda Fatima Ali/Rudy A. Zacharias/Josh S./LeverBrands are the same content unit, not corroboration. Tells-lists are contested vs near-chance human detection in studies. PROMO: newsletter subscribe / follow-me closes.
+  [Beat AI slop: 25 AI-writing tells cheat sheet (cluster C1 origin)](https://www.linkedin.com/posts/katharine-gordon_the-only-way-to-beat-ai-slop-is-to-understand-activity-7508118189822607360-Xlou) · AI PM · study · author claims unverified
+  [7 simple steps to fix AI writing (cluster C1 origin variant)](https://www.linkedin.com/posts/katharine-gordon_7-simple-steps-to-fix-ai-writing-activity-7421896523166208001-x1QK) · AI PM · study · author claims unverified
+
+- **John Snow** — Five ways to avoid sounding like AI; negative parallelism, tricolon, AI-favourite words. Promo low. Independent of cluster C1 (similar theme, not the copied list).
+  [Five ways to avoid sounding like AI: negative parallelism, tricolon](https://www.linkedin.com/posts/johngsnow_trial-tip-46-five-ways-to-avoid-sounding-activity-7421624386757193728-QPlG) · AI PM · study · author claims unverified
+
+- **Joe Lazer** — 'Claudish': humans mimicking AI style via priming/enregisterment; detectors flagging human writing. PROMO: paid-subscriber workshop in snippet.
+  [Claudish is sabotaging your writing: humans mimicking AI style (workshop promo flag)](https://www.linkedin.com/pulse/claudish-sabotaging-your-writing-joe-lazer-q6j8c) · AI PM · study · author claims unverified
+
+- **Arthi Rajendran** — LinkedIn slop classifiers/button, Hari Srinivasan updates, empty-vs-AI distinction, X slop-label aside. PROMO: own programs/blog linked. Hari Srinivasan mentioned, not a separate entry (no verified post of his in dossier).
+  [Don't avoid AI, avoid empty writing: LinkedIn slop classifiers](https://www.linkedin.com/pulse/dont-avoid-ai-empty-writing-linkedin-arthi-rajendran-815kc) · AI PM · study · author claims unverified
+
+- **Ben Ditzel** — Slop definition debate; snippet embeds Katharine Gordon's 25-tells list - COPY CLUSTER C1 echo (likely repost/quote), counted once under originator, not independent corroboration.
+  [AI slop definition debate, embeds Gordon 25-tells list (cluster C1 echo)](https://www.linkedin.com/posts/benditzel_wikipedia-claims-that-ai-slop-also-known-activity-7460384464662056960-sZDR) · AI PM · study · author claims unverified
+
+- **Syeda Fatima Ali** — Reposts Katharine Gordon's 10-quirks slop list with credit - COPY CLUSTER C1 echo, counted once, not independent corroboration.
+  [Repost with credit: Gordon 10-quirks slop list (cluster C1 echo)](https://www.linkedin.com/posts/syeda-fatima-ali1_writing-writingcommunity-writingcraft-activity-7487389052309262337--frR) · AI PM · study · author claims unverified
+
+- **Rudy A. Zacharias** — Same Gordon 10-quirks list embedded plus human-writers argument - COPY CLUSTER C1 echo, counted once, not independent corroboration.
+  [Gordon 10-quirks list + human-writers argument (cluster C1 echo)](https://www.linkedin.com/posts/rudyazacharias_humanintelligence-ai-activity-7488253851683364865-nbAw) · AI PM · study · author claims unverified
+
+- **joshejsanders (handle; Josh S. in snippet, full display name not verified)** — 25-tells remix with shoutout to Katharine Gordon, adds watermark claim unverified in snippet - COPY CLUSTER C1 echo, counted once. PROMO follow close. Handle-only naming; no surname invented.
+  [25-tells remix, shoutout to Gordon, unverified watermark claim (cluster C1 echo)](https://www.linkedin.com/posts/joshejsanders_i-dont-even-need-to-finish-reading-a-post-activity-7504138936164814848-uyqD) · AI PM · study · author claims unverified
+
+- **LeverBrands** — Company page reshare of Katharine Gordon post - COPY CLUSTER C1 brand amplification, counted once, not independent corroboration.
+  [Reshare of Gordon slop post (cluster C1 echo, company page)](https://www.linkedin.com/posts/lever-brands_i-know-you-think-youre-getting-away-with-activity-7534594641531260928-0MKN) · AI PM · study · author claims unverified
+
+- **Georgetown McCourt (university study report)** — PNAS study report (institution, not a person): 1,100+ participants, 19,500 paired comparisons, human vs LLM political posts incl. X; 58.6% correct, X at chance - directly counters/qualifies seed self-test (AI PM secondary). No promo. Study numbers as reported by university; check primary paper before citing precisely.
+  [People struggle to tell AI from human political posts: 58.6%, X at chance (study report)](https://mccourt.georgetown.edu/news/mccourt-faculty-find-people-struggle-to-tell-ai-from-human-political-posts/) · AI Engineering · study · author claims unverified
+
+- **The Marketing Verdict** — Web blind test (site, not a person): 200 marketers, 30 posts (LinkedIn/X/Instagram), 61% correct; generic content near chance, brand voice/story detectable. PROMO/method flag: marketing-tool evaluation site, methodology self-reported - verify before citing numbers.
+  [AI vs human content blind test: 200 marketers, 61% correct (self-reported method, verify)](https://themarketingverdict.com/ai-vs-human-content) · AI PM · study · author claims unverified
+
+- **Mihir Khandekar** — Idiolect AI research page: pre-registered style-imitation test - prompting/fine-tuning/style-transfer all below real author's range (LUAR), separate machine-detection test. Strongest technical counterpoint to 'guide = clone'. PROMO/interest flag: founder research for own product.
+  [Present but unreproducible: pre-registered style-imitation test, LUAR (founder research flag)](https://idiolect.app/research/present-but-unreproducible) · AI Engineering · study · author claims unverified
+
+- **Sashank Sura** — Agent drafts, explicit human approval, only then LinkedIn action; approval gate as design centre (SD secondary). Promo low, build-in-public.
+  [Build-in-public: agent drafts, human approval before any LinkedIn action](https://www.linkedin.com/posts/sashank-sura-46a3b3313_ai-buildinpublic-activity-7512220217457131521-I94q) · AI Engineering · study · author claims unverified
+
+- **Arslaan Khan** — ReachLoop build-in-public series: human approval per post, official API only, no engagement automation, queue + scheduler architecture (AI Eng secondary). PROMO: own product build-in-public. Official-API/approval design is the compliant pattern vs scraping/automated engagement.
+  [ReachLoop: approval per post, official API only, queue+scheduler (own-product promo flag)](https://www.linkedin.com/posts/arslaankhan_my-linkedin-ai-has-one-hard-rule-it-will-activity-7478750230847438848-csQA) · System Design · study · author claims unverified
+
+- **Queen Ikwuji** — Telegram topic to AI draft to Supabase hold to reply approve/cancel to LinkedIn API, documented in public - closest phone approve/skip analogue to seed (SD secondary). PROMO: automation-services branding in hashtags.
+  [Telegram approve/cancel pipeline: AI draft, Supabase hold, LinkedIn API](https://www.linkedin.com/posts/queen-ikwuji-8b925524a_aiautomation-n8n-linkedinautomation-activity-7482338318945304576-DyM3) · AI Engineering · study · author claims unverified
+
+No update bullets in this directory from this sweep: 0 existing creators were updated (all 26 research items + seed were new authors/organisations; Katharine Gordon's second post sits under her new entry, counted once). Seed Veer Adyani (id 781, AI PM primary, AI Eng/SD secondary) appears in the AI PM/interview directories; no second-category bullet was added for one post, which would break the coordinated counts.

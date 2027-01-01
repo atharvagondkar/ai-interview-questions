@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>'Vendor claims a 13-parameter adapter matches LoRA fine-tuning — diligence the claim before you ship it (AI engineering)' · AI Interview Questions</title>
+<meta name="description" content="AI PM, AI engineering, forward-deployed PM and forward-deployed engineering interview questions with detailed solutions. Reported vs practice-style is tagged per question; nothing here is leaked.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI Interview Questions</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav class="site-nav site-nav-side" aria-label="All study sites"><div class="site-nav-title">All study sites</div><div class="site-nav-links"><a href="https://atharvagondkar.github.io/ai-pm-syllabus/">AI PM Syllabus</a><a href="https://atharvagondkar.github.io/ai-engineering-syllabus/">AI Engineering Syllabus</a><a href="https://atharvagondkar.github.io/system-design-syllabus/">System Design Syllabus</a><a href="https://atharvagondkar.github.io/ai-pm-case-studies/">AI PM Case Studies</a><a href="https://atharvagondkar.github.io/pm-case-studies/">PM Case Studies</a><a href="https://atharvagondkar.github.io/ai-engineering-case-studies/">AI Engineering Case Studies</a><a href="https://atharvagondkar.github.io/system-design-case-studies/">System Design Case Studies</a><a class="current" aria-current="page" href="https://atharvagondkar.github.io/ai-interview-questions/">AI Interview Questions</a><a href="https://atharvagondkar.github.io/ai-interview-questions/creators-directory.html">LinkedIn Creators</a></div></nav><nav><details class='nav-group'><summary>AI Engineering<span class='count'>96</span></summary><ul>
+<li><a href='0033-multi-tenant-rag-under-latency-and-cost-targets.html'>Multi-tenant RAG under latency and cost targets</a></li>
+<li><a href='0034-internal-document-search-agent.html'>Internal document-search agent</a></li>
+<li><a href='0035-agent-harness-and-eval-platform.html'>Agent harness and eval platform</a></li>
+<li><a href='0036-fix-the-transformer-add-a-kv-cache.html'>Fix the transformer, add a KV cache</a></li>
+<li><a href='0037-copy-500-gb-of-weights-to-1-000-gpus.html'>Copy 500 GB of weights to 1,000 GPUs</a></li>
+<li><a href='0038-ffn-flops-bytes-and-sharding.html'>FFN FLOPs, bytes and sharding</a></li>
+<li><a href='0039-debug-a-grpo-training-loop.html'>Debug a GRPO training loop</a></li>
+<li><a href='0040-llm-as-binary-classifier-via-log-probs.html'>LLM as binary classifier via log-probs</a></li>
+<li><a href='0041-top-k-top-p-decoding-in-numpy.html'>Top-k / top-p decoding in NumPy</a></li>
+<li><a href='0042-batched-multi-head-attention-with-causal-mask.html'>Batched multi-head attention with causal mask</a></li>
+<li><a href='0043-rmsnorm-vs-layernorm.html'>RMSNorm vs LayerNorm</a></li>
+<li><a href='0044-fsdp-zero-sharding-trade-offs.html'>FSDP / ZeRO sharding trade-offs</a></li>
+<li><a href='0045-rag-chatbot-giving-wrong-answers.html'>RAG chatbot giving wrong answers</a></li>
+<li><a href='0046-code-review-agent.html'>Code-review agent</a></li>
+<li><a href='0047-prevent-private-code-leaking-via-llm-features.html'>Prevent private code leaking via LLM features</a></li>
+<li><a href='0048-reward-hacking-in-post-training.html'>Reward hacking in post-training</a></li>
+<li><a href='0049-prompt-injection-and-pii-in-summaries.html'>Prompt injection and PII in summaries</a></li>
+<li><a href='0050-agent-loop-calling-duplicate-tools.html'>Agent loop calling duplicate tools</a></li>
+<li><a href='0051-rate-limiter-design.html'>Rate limiter design</a></li>
+<li><a href='0052-task-scheduler-for-agent-jobs.html'>Task scheduler for agent jobs</a></li>
+<li><a href='0053-batching-100-inputs-on-one-gpu.html'>Batching 100 inputs on one GPU</a></li>
+<li><a href='0054-vllm-serving-design.html'>vLLM serving design</a></li>
+<li><a href='0055-mcp-tool-server-design.html'>MCP tool server design</a></li>
+<li><a href='0056-a2a-multi-agent-orchestration.html'>A2A multi-agent orchestration</a></li>
+<li><a href='0057-eval-harness-in-ci.html'>Eval harness in CI</a></li>
+<li><a href='0058-voice-agent-latency-pipeline.html'>Voice agent latency pipeline</a></li>
+<li><a href='0059-multimodal-rag.html'>Multimodal RAG</a></li>
+<li><a href='0060-gpu-deployment-across-aws-gcp-azure.html'>GPU deployment across AWS/GCP/Azure</a></li>
+<li><a href='0061-fintech-fraud-model-serving.html'>Fintech fraud model serving</a></li>
+<li><a href='0062-structured-outputs-reliability.html'>Structured outputs reliability</a></li>
+<li><a href='0063-embedding-model-migration.html'>Embedding model migration</a></li>
+<li><a href='0064-cost-per-request-optimisation.html'>Cost per request optimisation</a></li>
+<li><a href='0134-assistant-got-3x-slower-after-adding-memory-where-do-you-investigate-first.html'>Assistant got 3x slower after adding memory: where do you investigate first?</a></li>
+<li><a href='0136-bank-chatbot-that-cannot-send-financial-data-to-a-third-party-model-provider.html'>Bank chatbot that cannot send financial data to a third-party model provider</a></li>
+<li><a href='0150-evaluate-llm-output-when-there-is-no-ground-truth-to-compare-against.html'>Evaluate LLM output when there is no ground truth to compare against</a></li>
+<li><a href='0158-llm-bill-went-from-20k-to-250k-a-month-while-quality-stayed-flat.html'>LLM bill went from $20K to $250K a month while quality stayed flat</a></li>
+<li><a href='0160-lora-and-qlora-how-low-rank-fine-tuning-works-and-when-it-beats-full-fine-tuning.html'>LoRA and QLoRA: how low-rank fine-tuning works and when it beats full fine-tuning</a></li>
+<li><a href='0169-prompt-chaining-routing-parallelisation-orchestrator-workers-evaluator-optimiser.html'>Prompt chaining, routing, parallelisation, orchestrator-workers, evaluator-optimiser: pick the pattern</a></li>
+<li><a href='0172-pwc-genai-loop-is-it-retrieval-the-prompt-or-the-model-breaking-production-answe.html'>PwC GenAI loop: is it retrieval, the prompt, or the model breaking production answers?</a></li>
+<li><a href='0173-rag-answers-questions-agentic-rag-pursues-a-goal-design-the-difference.html'>RAG answers questions; agentic RAG pursues a goal — design the difference</a></li>
+<li><a href='0180-six-mcp-servers-130-tools-45k-schema-tokens-what-do-you-cut.html'>Six MCP servers, 130 tools, 45K schema tokens: what do you cut?</a></li>
+<li><a href='0181-solve-it-without-llms-or-vector-databases-the-classical-ir-answer.html'>Solve it without LLMs or vector databases: the classical IR answer</a></li>
+<li><a href='0182-support-system-that-auto-sends-replies-workflow-or-agent.html'>Support system that auto-sends replies: workflow or agent?</a></li>
+<li><a href='0196-why-retrieving-more-chunks-can-make-rag-answers-worse.html'>Why retrieving more chunks can make RAG answers worse</a></li>
+<li><a href='0197-with-1m-token-context-windows-why-still-build-rag.html'>With 1M-token context windows, why still build RAG?</a></li>
+<li><a href='0198-you-deleted-the-pdf-from-the-knowledge-base-why-can-rag-still-answer-from-it.html'>You deleted the PDF from the knowledge base — why can RAG still answer from it?</a></li>
+<li><a href='0199-your-vector-database-goes-down-in-production-degraded-mode-design.html'>Your vector database goes down in production: degraded-mode design</a></li>
+<li><a href='0203-evaluate-an-agent-versus-a-single-model-response.html'>Evaluate an agent versus a single model response</a></li>
+<li><a href='0204-your-rag-triad-is-all-green-but-answers-are-wrong-diagnose.html'>Your RAG triad is all green but answers are wrong: diagnose</a></li>
+<li><a href='0205-calibrate-an-llm-judge-before-trusting-it-in-production.html'>Calibrate an LLM judge before trusting it in production</a></li>
+<li><a href='0206-pairwise-or-pointwise-design-a-judge-that-resists-position-and-verbosity-bias.html'>Pairwise or pointwise: design a judge that resists position and verbosity bias</a></li>
+<li><a href='0207-build-a-golden-eval-set-from-scratch-with-a-held-out-slice.html'>Build a golden eval set from scratch with a held-out slice</a></li>
+<li><a href='0208-design-tiered-cicd-eval-gates-that-actually-block-bad-merges.html'>Design tiered CI/CD eval gates that actually block bad merges</a></li>
+<li><a href='0214-function-calling-already-exists-when-is-mcp-worth-the-extra-complexity.html'>'Function calling already exists — when is MCP worth the extra complexity?'</a></li>
+<li><a href='0215-human-approval-in-langgraph-what-breaks-on-resume.html'>'Human approval in LangGraph: what breaks on resume?'</a></li>
+<li><a href='0218-extraction-recall-plateaus-despite-prompt-tuning-is-the-relation-schema-the-ceiling.html'>'Extraction recall plateaus despite prompt tuning: is the relation schema the ceiling?'</a></li>
+<li><a href='0227-agent-cards-engineered-to-win-selection-design-routing-that-does-not-trust-card-prose.html'>'Agent Cards engineered to win selection: design routing that does not trust card prose'</a></li>
+<li><a href='0229-design-context-assembly-40-chunks-12-memory-facts-60-tools-into-a-token-budget.html'>'Design context assembly: 40 chunks, 12 memory facts, 60 tools into a token budget'</a></li>
+<li><a href='0234-design-propose-probe-compose-promotion-gates-for-a-self-edited-harness.html'>'Design Propose-Probe-Compose promotion gates for a self-edited harness'</a></li>
+<li><a href='0237-prompt-caching-enabled-but-bill-did-not-move-debug-it.html'>'Prompt caching enabled but bill did not move: debug it'</a></li>
+<li><a href='0240-vendor-claims-40-fewer-output-tokens-at-equal-accuracy-what-do-you-ask-before-believing.html'>'Vendor claims 40% fewer output tokens at equal accuracy: what do you ask before believing?'</a></li>
+<li><a href='0243-financial-pdf-rag-is-wrong-on-tables-and-numbers-redesign-for-numeric-fidelity.html'>'Financial PDF RAG is wrong on tables and numbers: redesign for numeric fidelity'</a></li>
+<li><a href='0248-your-coding-agent-keeps-breaking-the-same-rules-design-guides-sensors-and-the-steering-loo.html'>'Your coding agent keeps breaking the same rules: design guides, sensors and the steering loop'</a></li>
+<li><a href='0250-design-a-production-agent-the-12-factor-way-what-do-you-own-what-does-the-framework-own.html'>'Design a production agent the 12-factor way: what do you own, what does the framework own?'</a></li>
+<li><a href='0251-your-ai-software-factory-ships-faster-every-month-and-quality-is-quietly-rotting-design-th.html'>'Your AI software factory ships faster every month and quality is quietly rotting — design the anti-slop system'</a></li>
+<li><a href='0252-llm-judge-vs-1-fine-tuned-encoder-guardrails-design-injection-defence-for-a-production-age.html'>'LLM judge vs $1 fine-tuned encoder guardrails: design injection defence for a production agent'</a></li>
+<li><a href='0254-your-coding-agent-asks-for-approval-before-every-shell-command-yet-still-read-a-secrets-fi.html'>'Your coding agent asks for approval before every shell command, yet still read a secrets file. Which harness layer failed — permissions, approval policy, or sandbox — and how do you redesign each?'</a></li>
+<li><a href='0257-walk-one-request-fix-the-failing-login-test-through-context-assembly-permission-gate-tool.html'>'Walk one request — ''fix the failing login test'' — through context assembly, permission gate, tool execution and verification. Where does each failure mode get caught?'</a></li>
+<li><a href='0259-how-do-you-evaluate-an-incident-agent-when-production-data-expires-alerts-are-vague-and-en.html'>'How do you evaluate an incident agent when production data expires, alerts are vague, and engineers almost never rate investigations?'</a></li>
+<li><a href='0262-gold-chunk-reranked-1-but-never-reaches-the-prompt-diagnose-context-assembly.html'>'Gold chunk reranked #1 but never reaches the prompt: diagnose context assembly'</a></li>
+<li><a href='0267-execution-accuracy-is-85-make-the-analytics-agent-handle-follow-ups-ambiguity-stale-data-a.html'>'Execution accuracy is 85%: make the analytics agent handle follow-ups, ambiguity, stale data and why-questions'</a></li>
+<li><a href='0270-you-swap-the-model-under-an-unchanged-harness-and-task-success-drops-8-points-diagnose-bef.html'>'You swap the model under an unchanged harness and task success drops 8 points: diagnose before blaming the model'</a></li>
+<li><a href='0278-a-tool-takes-20-minutes-mcp-tasks-versus-a-synchronous-tool-call-decide-and-design-progres.html'>'A tool takes 20 minutes: MCP Tasks versus a synchronous tool call — decide, and design progress, cancellation and retries'</a></li>
+<li><a href='0279-mcp-app-versus-text-tool-result-interactive-ui-in-chat-sandboxing-host-trust-state-sync-an.html'>'MCP App versus text tool result: interactive UI in chat — sandboxing, host trust, state sync and fallback'</a></li>
+<li><a href='0286-an-order-must-have-exactly-one-customer-and-price-must-be-0-but-bad-rows-keep-reaching-the.html'>'An order must have exactly one customer and price must be &gt; 0, but bad rows keep reaching the agent: SHACL vs OWL vs app-code checks — what goes where, and what runs in CI?'</a></li>
+<li><a href='0289-p50-is-800ms-but-p99-is-9-seconds-in-production-rag-find-the-tail-and-fix-it-without-hurti.html'>'p50 is 800ms but p99 is 9 seconds in production RAG: find the tail and fix it without hurting answer quality'</a></li>
+<li><a href='0291-build-this-agent-in-google-adk-sub-agent-tree-session-state-scopes-callbacks-for-guardrail.html'>'Build this agent in Google ADK: sub-agent tree, session state scopes, callbacks for guardrails — then deploy it to Agent Runtime. What breaks at 10k concurrent sessions?'</a></li>
+<li><a href='0292-fundamentals-over-frameworks-implement-the-agent-loop-tool-dispatch-and-stop-conditions-fr.html'>'Fundamentals over frameworks: implement the agent loop, tool dispatch and stop conditions from scratch — now what would LangGraph/ADK/OpenAI Agents SDK have given you, and when do you refuse the framework?'</a></li>
+<li><a href='0293-mcp-server-or-cli-tool-your-agent-needs-git-a-database-and-an-internal-api-choose-per-tool.html'>'MCP server or CLI tool? Your agent needs git, a database and an internal API — choose per tool on token cost, security and governance'</a></li>
+<li><a href='0295-beyond-vibe-coding-your-team-ships-with-coding-agents-and-defect-rate-is-climbing-spec-tes.html'>'Beyond vibe coding: your team ships with coding agents and defect rate is climbing — spec, tests/evals as gates, review discipline, when to write it yourself'</a></li>
+<li><a href='0296-your-agent-averages-9-tool-calls-per-task-and-the-bill-tripled-after-you-added-retries-red.html'>'Your agent averages 9 tool calls per task and the bill tripled after you added retries: redesign the loop to cut cost without losing success rate'</a></li>
+<li><a href='0298-error-code-queries-fail-while-paraphrase-queries-pass-tune-hybrid-fusion-weighted-rrf-lexical-boost-rerank-poo.html'>'Error-code queries fail while paraphrase queries pass: tune hybrid fusion — weighted RRF, lexical boost, rerank pool depth — with slice-wise Recall@k/nDCG ablation'</a></li>
+<li><a href='0306-your-agent-test-suite-is-flaky-and-expensive-because-every-test-calls-the-live-model-design-record-replay-cass.html'>'Your agent test suite is flaky and expensive because every test calls the live model: design record/replay cassettes with strict-miss failures'</a></li>
+<li><a href='0309-your-coding-agent-keeps-going-green-by-weakening-the-tests-design-the-verification-loop-so-it-cannot-game-its.html'>'Your coding agent keeps going green by weakening the tests. Design the verification loop so it cannot game its own gates'</a></li>
+<li><a href='0311-design-the-coordination-layer-for-a-team-of-coding-agents-sharing-one-task-list-claiming-dependencies-crashes.html'>'Design the coordination layer for a team of coding agents sharing one task list: claiming, dependencies, crashes and synthesis — and when would you refuse the team and use a supervisor instead?'</a></li>
+<li><a href='0312-every-answer-has-citations-but-an-audit-finds-a-third-don-t-support-the-claim-design-citation-verification-and.html'>'Every answer has citations, but an audit finds a third don't support the claim: design citation verification and the failure policy'</a></li>
+<li><a href='0313-you-halved-chunk-size-and-recall-k-went-up-but-answer-quality-went-down-diagnose-and-design-the-chunking-evalu.html'>'You halved chunk size and Recall@k went up, but answer quality went down: diagnose and design the chunking evaluation'</a></li>
+<li><a href='0316-your-team-says-we-use-langchain-not-langgraph-because-we-don-t-need-hitl-or-checkpointing-yet-what-s-wrong-wit.html'>'Your team says we use LangChain not LangGraph because we don''t need HITL or checkpointing yet: what''s wrong with that sentence, and what do you actually decide?'</a></li>
+<li><a href='0317-your-chunking-benchmark-fixed-top-2-for-every-strategy-redesign-it-as-an-equal-budget-comparison-that-can-actu.html'>'Your chunking benchmark fixed top-2 for every strategy: redesign it as an equal-budget comparison that can actually rank chunkers'</a></li>
+<li><a href='0318-semantic-chunking-fragmented-your-policy-corpus-into-40-token-shards-diagnose-the-threshold-failure-and-ship-g.html'>'Semantic chunking fragmented your policy corpus into 40-token shards: diagnose the threshold failure and ship guardrails'</a></li>
+<li><a href='0322-design-cursor-style-codebase-context-for-a-2m-file-monorepo-indexing-freshness-tab-vs-agent-latency-and-privac.html'>'Design Cursor-style codebase context for a 2M-file monorepo: indexing, freshness, Tab vs agent latency and privacy'</a></li>
+<li><a href='0323-alphaevolve-style-search-for-your-optimisation-problem-design-the-evaluator-population-management-and-stopping.html'>'AlphaEvolve-style search for your optimisation problem: design the evaluator, population management and stopping rule — and when it beats fine-tuning'</a></li>
+<li><a href='0325-a-voice-vendor-claims-300ms-tts-with-cloning-evaluation-plan-consent-and-abuse-controls-and-build-vs-buy-maths.html'>'A voice vendor claims 300ms TTS with cloning: evaluation plan, consent and abuse controls, and build-vs-buy maths'</a></li>
+<li><a href='0326-correct-document-reranks-first-negative-score-fixed-threshold-empty-context-diagnose-and-redesign.html'>'The correct document reranks #1 with a negative score and your fixed threshold returns empty context: diagnose score semantics and redesign the filter'</a></li>
+<li><a href='0329-snapshot-the-whole-vm-vs-checkpoint-agent-state-what-each-preserves-and-loses-which-do-you-ship.html'>'Snapshot the whole VM vs checkpoint agent state: what each preserves and loses, and which do you ship?'</a></li>
+<li><a href='0331-design-the-front-door-for-40-specialist-agents-routing-context-handoff-permissions-vs-one-agent.html'>'Design the front door for 40 specialist agents: routing, context handoff and permissions — and when would you replace it with one agent loading skills dynamically?'</a></li>
+</ul></details>
+<details class='nav-group'><summary>AI PM<span class='count'>2</span></summary><ul>
+<li><a href='0308-your-coding-agent-asks-approval-before-every-shell-command-and-users-approve-98-within-two-seconds-redesign-th.html'>'Your coding agent asks approval before every shell command and users approve 98% within two seconds. Redesign the autonomy controls — and how do you prove the redesign is safer?'</a></li>
+<li><a href='0310-your-coding-agent-offers-plain-isolated-subagent-background-and-multi-agent-team-modes-a-customer-asks-which-t.html'>'Your coding agent offers plain, isolated-subagent, background and multi-agent team modes. A customer asks which to use for a large refactor — how do you answer, price it, and prove the expensive mode earned its cost?'</a></li>
+</ul></details>
+<details class='nav-group'><summary>AI Product Manager<span class='count'>76</span></summary><ul>
+<li><a href='0001-productise-a-text-to-music-model.html'>Productise a text-to-music model</a></li>
+<li><a href='0002-go-to-market-for-animal-language-translation.html'>Go-to-market for animal-language translation</a></li>
+<li><a href='0003-design-a-memory-machine.html'>Design a memory machine</a></li>
+<li><a href='0004-north-star-goal-for-an-ai-only-social-network.html'>North-star goal for an AI-only social network</a></li>
+<li><a href='0005-when-should-gemini-step-in-proactively.html'>When should Gemini step in proactively?</a></li>
+<li><a href='0006-volunteering-product-live-prototype.html'>Volunteering product + live prototype</a></li>
+<li><a href='0007-internal-ai-platform-strategy-and-one-metric.html'>Internal AI platform: strategy and one metric</a></li>
+<li><a href='0008-youtube-comments-up-watch-time-down.html'>YouTube comments up, watch time down</a></li>
+<li><a href='0009-10-capability-at-10-cost.html'>10× capability at 10× cost</a></li>
+<li><a href='0010-enterprise-ai-roi-metrics.html'>Enterprise AI ROI metrics</a></li>
+<li><a href='0011-how-do-evals-actually-work.html'>How do evals actually work?</a></li>
+<li><a href='0012-agent-safeguards-and-permission-model.html'>Agent safeguards and permission model</a></li>
+<li><a href='0013-gemini-confident-but-wrong.html'>Gemini confident but wrong</a></li>
+<li><a href='0014-model-selection-and-prompt-evaluation.html'>Model selection and prompt evaluation</a></li>
+<li><a href='0015-rag-vs-rlhf-vs-dpo-product-implications.html'>RAG vs RLHF vs DPO — product implications</a></li>
+<li><a href='0016-zoom-cpo-strategy.html'>Zoom CPO strategy</a></li>
+<li><a href='0017-openai-fine-tuning-strategy.html'>OpenAI fine-tuning strategy</a></li>
+<li><a href='0018-launching-a-model-rollout.html'>Launching a model rollout</a></li>
+<li><a href='0019-how-do-you-use-ai-day-to-day.html'>How do you use AI day to day?</a></li>
+<li><a href='0020-anthropic-values-and-capability-safety-trade-off.html'>Anthropic values and capability–safety trade-off</a></li>
+<li><a href='0021-anthropomorphising-ai.html'>Anthropomorphising AI</a></li>
+<li><a href='0022-tell-me-about-a-failed-project.html'>Tell me about a failed project</a></li>
+<li><a href='0023-is-this-agent-good-enough-to-ship.html'>Is this agent good enough to ship?</a></li>
+<li><a href='0024-when-would-you-not-use-ai.html'>When would you NOT use AI?</a></li>
+<li><a href='0025-mcp-as-a-product-strategy.html'>MCP as a product strategy</a></li>
+<li><a href='0026-voice-agent-product-metrics.html'>Voice agent product metrics</a></li>
+<li><a href='0027-multimodal-search-quality.html'>Multimodal search quality</a></li>
+<li><a href='0028-ai-feature-pricing-and-unit-economics.html'>AI feature pricing and unit economics</a></li>
+<li><a href='0029-fintech-fraud-copilot-pm.html'>Fintech fraud copilot (PM)</a></li>
+<li><a href='0030-evaluating-agent-trajectories.html'>Evaluating agent trajectories</a></li>
+<li><a href='0031-cloud-deployment-choice-pm-lens.html'>Cloud deployment choice (PM lens)</a></li>
+<li><a href='0032-ai-feature-cannibalises-the-core-metric.html'>AI feature cannibalises the core metric</a></li>
+<li><a href='0130-90-accurate-is-that-good-enough-to-launch.html'>90% accurate: is that good enough to launch?</a></li>
+<li><a href='0137-choosing-an-agent-workflow-pattern-for-a-real-product.html'>Choosing an agent workflow pattern for a real product</a></li>
+<li><a href='0146-defining-a-model-redline-you-will-not-cross.html'>Defining a model redline you will not cross</a></li>
+<li><a href='0151-first-token-takes-3-5-seconds-fix-ai-latency-as-a-pm.html'>First token takes 3.5 seconds: fix AI latency as a PM</a></li>
+<li><a href='0156-if-you-remove-the-ai-does-the-product-still-solve-a-problem.html'>If you remove the AI, does the product still solve a problem?</a></li>
+<li><a href='0167-precision-vs-recall-when-the-ai-flags-fraud.html'>Precision vs recall when the AI flags fraud</a></li>
+<li><a href='0168-prioritising-ai-investments-across-a-roadmap.html'>Prioritising AI investments across a roadmap</a></li>
+<li><a href='0178-right-document-retrieved-wrong-answer-debug-the-enterprise-search.html'>Right document retrieved, wrong answer: debug the enterprise search</a></li>
+<li><a href='0187-users-say-the-ai-feels-stupid-where-do-you-look-first.html'>Users say the AI feels stupid: where do you look first?</a></li>
+<li><a href='0188-using-ai-to-fix-slow-expense-review-and-missing-receipts.html'>Using AI to fix slow expense review and missing receipts</a></li>
+<li><a href='0193-what-percentage-of-your-prototype-s-summaries-were-wrong.html'>What percentage of your prototype's summaries were wrong?</a></li>
+<li><a href='0195-who-decides-the-next-step-rag-or-agentic-rag.html'>Who decides the next step: RAG or agentic RAG?</a></li>
+<li><a href='0200-which-eval-pattern-is-hardest-to-make-trustworthy-in-production.html'>Which eval pattern is hardest to make trustworthy in production?</a></li>
+<li><a href='0201-measure-success-of-an-agentic-coding-product.html'>Measure success of an agentic coding product</a></li>
+<li><a href='0202-offline-evals-improve-but-user-satisfaction-falls-ship-or-not.html'>Offline evals improve but user satisfaction falls: ship or not?</a></li>
+<li><a href='0216-agent-can-read-customer-data-and-act-what-may-it-do-alone-with-approval-or-never.html'>'Agent can read customer data and act: what may it do alone, with approval, or never?'</a></li>
+<li><a href='0219-team-wants-a-knowledge-graph-for-faster-queries-what-do-you-ask-before-approving.html'>'Team wants a knowledge graph ''for faster queries'': what do you ask before approving?'</a></li>
+<li><a href='0233-self-improving-harness-with-no-ground-truth-grader-how-do-you-prove-an-edit-is-better.html'>'Self-improving harness with no ground-truth grader: how do you prove an edit is better?'</a></li>
+<li><a href='0236-cheaper-model-cuts-cost-request-40-but-success-drops-95-to-60-ship-it.html'>'Cheaper model cuts cost/request 40% but success drops 95% to 60%: ship it?'</a></li>
+<li><a href='0241-solve-rate-drops-7-points-tokens-per-solved-task-drop-33-ship-the-adapter.html'>'Solve rate drops 7 points, tokens per solved task drop 33%: ship the adapter?'</a></li>
+<li><a href='0246-where-does-this-capability-belong-memory-skill-protocol-harness-rule-or-governed-tool.html'>'Where does this capability belong: memory, skill, protocol, harness rule, or governed tool?'</a></li>
+<li><a href='0247-vendor-a-beats-vendor-b-on-agent-benchmarks-how-much-of-that-is-the-model-and-how-much-is.html'>'Vendor A beats Vendor B on agent benchmarks — how much of that is the model, and how much is the harness?'</a></li>
+<li><a href='0253-a-vendor-claims-reflective-optimization-took-their-agent-from-32-to-89-do-you-bet-the-road.html'>'A vendor claims reflective optimization took their agent from 32% to 89% — do you bet the roadmap on it?'</a></li>
+<li><a href='0256-claude-code-codex-and-opencode-run-the-same-loop-where-do-they-actually-differ-context-per.html'>'Claude Code, Codex and OpenCode run the same loop. Where do they actually differ — context, permissions, isolation — and what would you standardise vs keep proprietary if building a competitor?'</a></li>
+<li><a href='0260-vendor-a-claims-94-rca-accuracy-vendor-b-claims-80-and-a-public-benchmark-says-frontier-mo.html'>'Vendor A claims 94% RCA accuracy, Vendor B claims 80%, and a public benchmark says frontier models score 25%. Reconcile these numbers for a buying decision.'</a></li>
+<li><a href='0264-retrieval-dashboard-green-users-fail-late-in-conversation-metrics-and-launch-gate-for-cont.html'>'Retrieval dashboard green, users fail late in conversation: metrics and launch gate for context assembly'</a></li>
+<li><a href='0266-design-an-ai-analytics-copilot-where-dashboards-aren-t-trusted.html'>'Design an AI analytics copilot where dashboards aren''t trusted'</a></li>
+<li><a href='0274-finance-challenges-your-121-roas-defend-thought-leadership-spend-without-attribution-theat.html'>'Finance challenges your 121% ROAS: defend thought-leadership spend without attribution theatre'</a></li>
+<li><a href='0275-deals-arrive-inbound-with-no-tracked-touches-measure-dark-funnel-influence-honestly.html'>'Deals arrive ''inbound'' with no tracked touches: measure dark-funnel influence honestly'</a></li>
+<li><a href='0280-a-vendor-claims-6b-mcp-downloads-evaluate-the-adoption-metric-before-you-bet-the-roadmap-o.html'>'A vendor claims 6B MCP downloads: evaluate the adoption metric before you bet the roadmap on it'</a></li>
+<li><a href='0281-90-days-to-ai-pm-ready-with-no-ml-background-sequence-basic-intermediate-and-advanced-and.html'>'90 days to AI-PM-ready with no ML background: sequence Basic, Intermediate and Advanced — and defend your skips'</a></li>
+<li><a href='0282-diagnose-this-candidate-strong-rag-demos-weak-metrics-and-evals-no-cost-model-where-is-the.html'>'Diagnose this candidate: strong RAG demos, weak metrics and evals, no cost model — where is the real gap?'</a></li>
+<li><a href='0283-data-scientist-designer-and-backend-engineer-all-want-the-ai-pm-role-how-do-entry-points-a.html'>'Data scientist, designer and backend engineer all want the AI PM role: how do entry points and first proof differ?'</a></li>
+<li><a href='0284-team-wants-agents-next-quarter-but-no-eval-set-drift-monitoring-or-unit-cost-model-sequenc.html'>'Team wants agents next quarter, but no eval set, drift monitoring or unit-cost model: sequence and push back'</a></li>
+<li><a href='0285-sales-turnover-and-income-mean-three-different-things-in-three-systems-and-your-agents-kee.html'>'Sales, turnover and income mean three different things in three systems and your agents keep picking the wrong one: design the certified-term layer — ownership, synonyms, refusal path'</a></li>
+<li><a href='0300-three-ai-pm-job-descriptions-three-different-bars-decode-must-haves-vs-wish-list-stratify-by-role-family-and-s.html'>'Three AI PM job descriptions, three different bars: decode must-haves vs wish-list, stratify by role family, and say which proof artefact wins each'</a></li>
+<li><a href='0301-overseas-ai-pm-applications-separate-eligibility-signals-from-skill-signals-verify-silence-instead-of-assuming.html'>'Overseas AI PM applications: separate eligibility signals from skill signals, verify silence instead of assuming support, and sequence the funnel so verification comes before tailoring'</a></li>
+<li><a href='0302-the-jd-asks-for-python-and-sql-what-must-an-ai-pm-actually-do-live-by-segment-and-where-is-the-honest-line-aga.html'>'The JD asks for Python and SQL: what must an AI PM actually do live, by segment — and where is the honest line against an AI engineer?'</a></li>
+<li><a href='0303-walk-me-through-your-best-portfolio-project-in-four-answers-what-and-why-prototype-and-validate-how-you-know-i.html'>'Walk me through your best portfolio project in four answers: what and why, prototype and validate, how you know it works, and whether it makes economic sense to scale'</a></li>
+<li><a href='0304-your-ai-feature-demos-perfectly-and-leadership-wants-to-launch-next-week-walk-the-five-gates-problem-fit-prd-p.html'>'Your AI feature demos perfectly and leadership wants to launch next week: walk the five gates — problem fit, PRD pass mark and spend cap, eval evidence, irreversible-action protection, staged rollout — and say what sends it back at each gate'</a></li>
+<li><a href='0307-a-prompt-change-passed-ci-but-broke-production-behaviour-the-suite-was-cache-on-miss-diagnose-it-and-set-the-m.html'>'A prompt change passed CI but broke production behaviour: the suite was cache-on-miss — diagnose it and set the miss policy'</a></li>
+<li><a href='0321-your-answer-engine-s-citations-look-right-but-8-don-t-support-the-claim-metrics-launch-gate-and-publisher-fall.html'>'Your answer engine''s citations look right but 8% don''t support the claim: metrics, launch gate and publisher fallout'</a></li>
+<li><a href='0327-vendor-claims-calibrated-reranker-scores-0-7-means-70-percent-validate-on-your-corpus-answer-abstain.html'>'A vendor claims calibrated reranker scores — 0.7 means 70%: validate the claim on your corpus and set the answer/abstain policy'</a></li>
+<li><a href='0330-your-company-has-40-departmental-agents-and-employees-dont-know-which-to-ask-front-door-or-one-agent.html'>'Your company has 40 departmental agents and employees don''t know which one to ask. Front door, one agent, or neither — and how do you prove it worked?'</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed Engineering<span class='count'>53</span></summary><ul>
+<li><a href='0097-sync-employee-systems-into-one-product.html'>Sync employee systems into one product</a></li>
+<li><a href='0098-taxi-trip-data-product-for-drivers.html'>Taxi-trip data product for drivers</a></li>
+<li><a href='0099-improve-city-traffic-subway.html'>Improve city traffic / subway</a></li>
+<li><a href='0100-query-a-dataset-without-exposing-raw-data.html'>Query a dataset without exposing raw data</a></li>
+<li><a href='0101-sensor-data-predict-equipment-failure.html'>Sensor data: predict equipment failure</a></li>
+<li><a href='0102-infection-spread-grid-simulation.html'>Infection-spread grid simulation</a></li>
+<li><a href='0103-semantic-search-take-home.html'>Semantic search take-home</a></li>
+<li><a href='0104-when-is-rag-the-wrong-tool.html'>When is RAG the wrong tool?</a></li>
+<li><a href='0105-cost-and-latency-at-the-customer.html'>Cost and latency at the customer</a></li>
+<li><a href='0106-model-is-getting-worse-investigate.html'>Model is 'getting worse' — investigate</a></li>
+<li><a href='0107-duplicate-records-in-warehouse-pipeline.html'>Duplicate records in warehouse pipeline</a></li>
+<li><a href='0108-can-we-trust-the-llm-judge.html'>Can we trust the LLM judge?</a></li>
+<li><a href='0109-explain-ai-limits-to-a-customer-exec.html'>Explain AI limits to a customer exec</a></li>
+<li><a href='0110-ingesting-messy-sources.html'>Ingesting messy sources</a></li>
+<li><a href='0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html'>Prompting vs RAG vs fine-tuning vs agent</a></li>
+<li><a href='0112-insurer-with-30m-claims-regulated.html'>Insurer with 30M claims, regulated</a></li>
+<li><a href='0113-customer-eng-team-feels-threatened.html'>Customer eng team feels threatened</a></li>
+<li><a href='0114-why-fde-why-this-company.html'>Why FDE, why this company?</a></li>
+<li><a href='0115-requirements-are-unclear.html'>Requirements are unclear</a></li>
+<li><a href='0116-connect-people-with-shared-interests.html'>Connect people with shared interests</a></li>
+<li><a href='0117-track-disease-spread-via-contact-network.html'>Track disease spread via contact network</a></li>
+<li><a href='0118-supply-chain-tracker-source-changes-mid-interview.html'>Supply-chain tracker, source changes mid-interview</a></li>
+<li><a href='0119-hospital-patient-and-resource-tracker.html'>Hospital patient and resource tracker</a></li>
+<li><a href='0120-deploy-inside-customer-vpc.html'>Deploy inside customer VPC</a></li>
+<li><a href='0121-air-gapped-regulated-deployment.html'>Air-gapped / regulated deployment</a></li>
+<li><a href='0122-idempotent-pipelines-and-backfills.html'>Idempotent pipelines and backfills</a></li>
+<li><a href='0123-evals-inside-the-customer-environment.html'>Evals inside the customer environment</a></li>
+<li><a href='0124-mcp-integration-with-legacy-systems.html'>MCP integration with legacy systems</a></li>
+<li><a href='0125-bank-fde-compliance-first-build.html'>Bank FDE: compliance-first build</a></li>
+<li><a href='0126-two-week-poc-scoping.html'>Two-week POC scoping</a></li>
+<li><a href='0127-production-incident-at-customer-site.html'>Production incident at customer site</a></li>
+<li><a href='0128-handover-runbook-enablement.html'>Handover, runbook, enablement</a></li>
+<li><a href='0133-api-dies-halfway-across-three-systems-state-saga-and-safe-resume.html'>API dies halfway across three systems: state, saga and safe resume</a></li>
+<li><a href='0142-custom-package-installer-from-multiple-repos-multithreaded.html'>Custom package installer from multiple repos, multithreaded</a></li>
+<li><a href='0155-hr-policy-vs-new-requirements-agentic-rag-that-verifies-the-gap.html'>HR policy vs new requirements: agentic RAG that verifies the gap</a></li>
+<li><a href='0161-manufacturer-rework-decomposition-before-architecture.html'>Manufacturer rework: decomposition before architecture</a></li>
+<li><a href='0164-optimise-the-brute-force-live-and-explain-every-change.html'>Optimise the brute force live and explain every change</a></li>
+<li><a href='0170-prove-retrieval-quality-at-a-customer-with-no-labelled-data.html'>Prove retrieval quality at a customer with no labelled data</a></li>
+<li><a href='0176-requirement-flips-mid-build-adapt-the-solution-without-restarting.html'>Requirement flips mid-build: adapt the solution without restarting</a></li>
+<li><a href='0184-tool-returns-garbage-mid-workflow-recover-without-double-acting.html'>Tool returns garbage mid-workflow: recover without double-acting</a></li>
+<li><a href='0190-walk-through-an-agentic-system-you-actually-shipped.html'>Walk through an agentic system you actually shipped</a></li>
+<li><a href='0191-what-did-you-put-into-production-and-what-changed.html'>What did you put into production, and what changed?</a></li>
+<li><a href='0213-test-a-multi-tool-agent-permissions-retries-memory-and-trajectory.html'>Test a multi-tool agent: permissions, retries, memory and trajectory</a></li>
+<li><a href='0221-supply-chain-customer-scope-a-kg-pilot-that-traces-supplier-delay-to-customer-orders.html'>'Supply-chain customer: scope a KG pilot that traces supplier delay to customer orders'</a></li>
+<li><a href='0222-qualified-lead-to-right-rep-in-under-5-minutes-design-routing-that-survives-timeouts.html'>'Qualified lead to right rep in under 5 minutes: design routing that survives timeouts'</a></li>
+<li><a href='0223-enrichment-waterfall-costs-too-much-per-record-optimise-provider-order-and-stop-conditions.html'>'Enrichment waterfall costs too much per record: optimise provider order and stop conditions'</a></li>
+<li><a href='0242-agent-splits-a-20-000-payment-into-four-to-dodge-5-000-approval-design-controls.html'>'Agent splits a $20,000 payment into four to dodge $5,000 approval: design controls'</a></li>
+<li><a href='0244-document-level-security-in-rag-probed-twice-acls-revocation-and-cache-leakage.html'>'Document-level security in RAG probed twice: ACLs, revocation and cache leakage'</a></li>
+<li><a href='0261-deploy-an-incident-rca-copilot-into-a-regulated-customer-s-operations-centre-baseline-arch.html'>'Deploy an incident/RCA copilot into a regulated customer''s operations centre. Baseline, architecture, security and autonomy — what do you promise?'</a></li>
+<li><a href='0265-deploy-a-rag-copilot-where-the-customer-only-evals-single-turn-history-replay-token-budget.html'>'Deploy a RAG copilot where the customer only evals single-turn: history replay, token budget, assembly manifest'</a></li>
+<li><a href='0269-deploy-nl-analytics-for-bank-executives-reconciling-to-regulatory-reporting-inside-their-c.html'>'Deploy NL analytics for bank executives reconciling to regulatory reporting inside their cloud'</a></li>
+<li><a href='0272-customer-demands-model-swap-and-portability-proof-before-signing-design-the-evidence-pack.html'>'Customer demands model-swap and portability proof before signing: design the evidence pack'</a></li>
+<li><a href='0288-crm-says-acme-inc-erp-says-acme-documents-say-acme-ltd-map-all-three-onto-one-ontology-ins.html'>'CRM says ''ACME Inc.'', ERP says ''Acme'', documents say ''ACME Ltd'': map all three onto one ontology instance with entity resolution, lineage and a human-review threshold — and say what you refuse to auto-merge'</a></li>
+</ul></details>
+<details class='nav-group'><summary>Forward Deployed PM<span class='count'>49</span></summary><ul>
+<li><a href='0065-adoption-diagnosis-at-a-strategic-account.html'>Adoption diagnosis at a strategic account</a></li>
+<li><a href='0066-competing-accounts-one-roadmap.html'>Competing accounts, one roadmap</a></li>
+<li><a href='0067-scope-pushback-before-go-live.html'>Scope pushback before go-live</a></li>
+<li><a href='0068-detecting-rag-quality-degradation-at-an-account.html'>Detecting RAG quality degradation at an account</a></li>
+<li><a href='0069-agent-guardrails-with-system-of-record.html'>Agent guardrails with system of record</a></li>
+<li><a href='0070-setting-a-hallucination-threshold.html'>Setting a hallucination threshold</a></li>
+<li><a href='0071-healthcare-intranet-search-deployment.html'>Healthcare intranet search deployment</a></li>
+<li><a href='0072-tell-me-about-saying-no-to-a-customer.html'>Tell me about saying no to a customer</a></li>
+<li><a href='0073-deployment-failed-rebuilding-trust.html'>Deployment failed — rebuilding trust</a></li>
+<li><a href='0074-customer-and-your-teams-want-different-things.html'>Customer and your teams want different things</a></li>
+<li><a href='0075-buyer-user-gap.html'>Buyer–user gap</a></li>
+<li><a href='0076-design-an-agent-for-health-insurance-billing.html'>Design an agent for health-insurance billing</a></li>
+<li><a href='0077-pilot-to-production-success-criteria.html'>Pilot-to-production success criteria</a></li>
+<li><a href='0078-exec-sponsor-vs-operators-discovery.html'>Exec sponsor vs operators discovery</a></li>
+<li><a href='0079-data-readiness-assessment.html'>Data readiness assessment</a></li>
+<li><a href='0080-sso-permissions-blocker.html'>SSO/permissions blocker</a></li>
+<li><a href='0081-change-management-and-champions.html'>Change management and champions</a></li>
+<li><a href='0082-roi-business-case-for-renewal.html'>ROI business case for renewal</a></li>
+<li><a href='0083-portfolio-capacity-across-accounts.html'>Portfolio capacity across accounts</a></li>
+<li><a href='0084-feedback-loop-to-core-product.html'>Feedback loop to core product</a></li>
+<li><a href='0085-go-live-incident-on-site.html'>Go-live incident on site</a></li>
+<li><a href='0086-per-account-golden-eval-set.html'>Per-account golden eval set</a></li>
+<li><a href='0087-mcp-connectors-into-customer-systems.html'>MCP connectors into customer systems</a></li>
+<li><a href='0088-vpc-on-prem-deployment-trade-offs.html'>VPC / on-prem deployment trade-offs</a></li>
+<li><a href='0089-bank-deployment-compliance-fdpm.html'>Bank deployment compliance (FDPM)</a></li>
+<li><a href='0090-contact-centre-voice-agent-deployment.html'>Contact-centre voice agent deployment</a></li>
+<li><a href='0091-adoption-dashboard-design.html'>Adoption dashboard design</a></li>
+<li><a href='0092-value-based-expansion-pricing.html'>Value-based expansion pricing</a></li>
+<li><a href='0093-churn-risk-signals.html'>Churn risk signals</a></li>
+<li><a href='0094-security-questionnaire-blocker.html'>Security questionnaire blocker</a></li>
+<li><a href='0095-training-and-enablement-plan.html'>Training and enablement plan</a></li>
+<li><a href='0096-handover-to-customer-success.html'>Handover to customer success</a></li>
+<li><a href='0132-agent-workforce-permissions-approval-gates-escalation.html'>Agent workforce: permissions, approval gates, escalation</a></li>
+<li><a href='0135-audit-eval-deploy-where-does-ai-belong-in-this-workflow.html'>Audit, eval, deploy: where does AI belong in this workflow?</a></li>
+<li><a href='0139-contract-signed-production-stalled-find-the-real-bottleneck.html'>Contract signed, production stalled: find the real bottleneck</a></li>
+<li><a href='0141-custom-build-for-one-account-or-productise-for-all.html'>Custom build for one account or productise for all?</a></li>
+<li><a href='0162-non-deterministic-agent-deterministic-acceptance-bar.html'>Non-deterministic agent, deterministic acceptance bar</a></li>
+<li><a href='0165-payments-onboarding-for-street-vendors-deployed-in-the-field.html'>Payments onboarding for street vendors, deployed in the field</a></li>
+<li><a href='0166-poc-expiry-kill-extend-or-take-to-production.html'>POC expiry: kill, extend, or take to production?</a></li>
+<li><a href='0194-what-to-build-next-and-what-good-looks-like.html'>What to build next, and what good looks like</a></li>
+<li><a href='0212-set-eval-gates-and-human-review-for-an-enterprise-ai-rollout.html'>Set eval gates and human review for an enterprise AI rollout</a></li>
+<li><a href='0225-revops-lead-and-vp-sales-disagree-on-mql-definition-mid-deployment-what-do-you-ship.html'>'RevOps lead and VP Sales disagree on MQL definition mid-deployment: what do you ship?'</a></li>
+<li><a href='0226-partner-agent-says-payment-completed-over-a2a-what-do-you-verify-before-showing-success.html'>'Partner agent says ''payment completed'' over A2A: what do you verify before showing success?'</a></li>
+<li><a href='0232-regulated-customer-wants-one-ai-gateway-across-three-clouds-what-do-you-promise.html'>'Regulated customer wants one AI gateway across three clouds: what do you promise?'</a></li>
+<li><a href='0245-customer-asks-why-card-was-charged-2-500-design-a-masked-banking-assistant.html'>'Customer asks why card was charged ₹2,500: design a masked banking assistant'</a></li>
+<li><a href='0273-happy-champion-no-buying-window-start-the-enterprise-ai-pilot-now-or-wait.html'>'Happy champion, no buying window: start the enterprise AI pilot now or wait?'</a></li>
+<li><a href='0276-sequence-enterprise-ai-gtm-into-a-renewal-and-budget-freeze-window-without-missing-it.html'>'Sequence enterprise AI GTM into a renewal and budget-freeze window without missing it'</a></li>
+<li><a href='0305-refund-caps-churn-risk-and-messy-support-notes-in-one-roadmap-assign-rules-ml-and-llm-per-sub-problem-classify.html'>'Refund caps, churn risk and messy support notes in one roadmap: assign rules, ML and LLM per sub-problem, classify the EU AI Act tier, and defend what you would not build'</a></li>
+<li><a href='0324-stripe-style-network-fraud-signals-vs-your-own-model-build-buy-partner-false-positive-pricing-and-label-delay-h.html'>'Stripe-style network fraud signals vs your own model: build, buy or partner — false-positive pricing and label-delay handling'</a></li>
+</ul></details>
+<details class='nav-group' open><summary>Latest — Dec 2026 update<span class='count'>21</span></summary><ul>
+<li><a href='0332-agents-generate-10x-pull-requests-review-wait-tripled-no-review-merges-design-the-admission-waist.html'>'Your agents generate 10× the pull requests, review wait has tripled, and leadership wants no-review merges — design the admission waist'</a></li>
+<li><a href='0333-vendor-charges-per-verified-outcome-define-outcome-evidence-and-who-pays-when-admitted-work-is-reverted.html'>'A vendor wants to charge per verified outcome for agent work — define the outcome, the evidence that admits it, and who pays when admitted work is reverted'</a></li>
+<li><a href='0334-standardised-on-aws-customer-support-agent-employee-analytics-copilot-custom-fraud-model.html'>'Standardised on AWS: customer support agent, employee analytics copilot and a custom fraud model — which AWS AI services, in what composition, and what do you refuse to build?'</a></li>
+<li><a href='0335-customer-agent-inside-employee-bi-surface-custom-model-where-catalogue-sufficed-layer-confusion-migration.html'>'Your team built the customer-facing agent inside the employee BI surface and trained a custom model where a catalogue model sufficed — diagnose the layer confusion and migrate without downtime'</a></li>
+<li><a href='0336-speculative-decoding-made-staging-faster-production-p95-worse-diagnose-acceptance-collapse-under-load.html'>'Speculative decoding made staging faster and production p95 worse: diagnose acceptance collapse under load'</a></li>
+<li><a href='0337-standardised-on-microsoft-compose-enterprise-agent-platform-foundry-ga-preview-agent-365.html'>'Standardised on Microsoft: compose the enterprise agent platform on Foundry — GA core, preview shell, and where Agent 365 begins'</a></li>
+<li><a href='0338-published-agents-to-teams-no-governance-no-private-network-diagnose-migrate.html'>'Your team published agents to Teams with no governance and no private network: diagnose the exposure and migrate without downtime'</a></li>
+<li><a href='0339-team-picked-crewai-from-a-ranking-typescript-stateful-approval-workflow-re-decide-framework-by-stack.html'>'Your team picked CrewAI (or Mastra / Pydantic AI) because a post ranked it first — your stack is TypeScript, your problem is a stateful approval workflow, and nobody can debug the trajectory at 3 a.m. Re-decide the framework choice by stack, problem shape and debug/maintain surface, and defend what you keep, swap or refuse'</a></li>
+<li><a href='0340-team-on-archived-autogen-semantic-kernel-migrate-to-microsoft-agent-framework-vs-alternatives.html'>'Your team is still on archived AutoGen (and Semantic Kernel) in production — migrate to Microsoft Agent Framework or an alternative without breaking live agents, and defend the target, sequencing and rollback'</a></li>
+<li><a href='0341-api-traffic-flat-llm-bill-doubled-200-vs-8000-tokens-api-llm-gateway.html'>'API traffic is flat but the LLM bill doubled — diagnose 200-token requests becoming 8,000-token requests, and design the API gateway and LLM gateway together'</a></li>
+<li><a class='active' href='0342-vendor-claims-13-parameter-adapter-matches-lora-fine-tuning-diligence-the-claim.html'>'Vendor claims a 13-parameter adapter matches LoRA fine-tuning — diligence the claim before you ship it (AI engineering)'</a></li>
+<li><a href='0343-choose-lora-variant-under-memory-activation-quality-constraints-qlora-lora-fa-vera-dora-tinylora.html'>'Choose a LoRA variant under memory, activation and quality constraints: LoRA vs QLoRA vs LoRA-FA vs VeRA vs DoRA vs TinyLoRA'</a></li>
+<li><a href='0344-fde-coding-screen-dedupe-and-rate-limit-a-customer-event-stream-live-duplicates.html'>'FDE coding screen: dedupe and rate-limit a customer event stream live — duplicates, ordering and tenant fairness'</a></li>
+<li><a href='0345-debug-an-unfamiliar-codebase-live-duplicate-charges-after-webhook-retries-reprod.html'>'Debug an unfamiliar codebase live: duplicate charges after webhook retries — reproduce, localise, minimal fix, regression proof'</a></li>
+<li><a href='0346-concurrency-coding-drill-build-an-effectively-once-job-processor-idempotency-per.html'>'Concurrency coding drill: build an effectively-once job processor — idempotency, per-key ordering, race tests'</a></li>
+<li><a href='0347-fde-decomposition-a-warehouse-operator-says-stockouts-are-killing-us-scope-proto.html'>'FDE decomposition: a warehouse operator says stockouts are killing us — scope, prototype and prove value in two weeks'</a></li>
+<li><a href='0348-take-home-deep-dive-defend-your-shipped-fde-project-evals-cost-security-failures.html'>'Take-home deep dive: defend your shipped FDE project — evals, cost, security, failures and what you would rebuild'</a></li>
+<li><a href='0349-learning-on-the-spot-integrate-an-unfamiliar-customer-api-in-90-minutes-docs-aut.html'>'Learning on the spot: integrate an unfamiliar customer API in 90 minutes — docs, auth, pagination, errors, idempotent writes'</a></li>
+<li><a href='0350-standard-rag-failing-cost-cap-choose-compose-self-crag-adaptive-agentic-graphrag-refuse.html'>'Standard RAG keeps failing and finance capped cost per query: choose and compose Self-RAG, CRAG, Adaptive, Agentic or GraphRAG — and say what you refuse to add'</a></li>
+<li><a href='0351-answers-buried-300-page-contracts-long-document-chunking-rerank-ordering-compression.html'>'Answers are buried in 300-page contracts: diagnose long-document retrieval and redesign chunking, rerank weighting, context ordering and compression'</a></li>
+<li><a href='0352-founder-ai-posts-fooled-9-of-12-blind-test-evaluate-claim-design-pipeline.html'>"A founder claims AI posts in creators' voices 'fooled him 9 times out of 12' in a blind test — evaluate the claim, then design the content pipeline you would actually ship"</a></li>
+</ul></details>
+<details class='nav-group'><summary>LinkedIn creators directory<span class='count'>1</span></summary><ul>
+<li><a href='creators-directory.html'>LinkedIn creators directory — interview &amp; study</a></li>
+</ul></details>
+<details class='nav-group'><summary>Product Manager<span class='count'>19</span></summary><ul>
+<li><a href='0129-30-of-new-users-never-make-a-first-transaction.html'>30% of new users never make a first transaction</a></li>
+<li><a href='0138-comments-are-down-15-what-happened.html'>Comments are down 15%: what happened?</a></li>
+<li><a href='0140-core-conversion-dropped-12-overnight.html'>Core conversion dropped 12% overnight</a></li>
+<li><a href='0143-define-success-for-a-food-delivery-marketplace.html'>Define success for a food-delivery marketplace</a></li>
+<li><a href='0144-define-success-metrics-for-a-checkout-redesign.html'>Define success metrics for a checkout redesign</a></li>
+<li><a href='0145-define-success-metrics-for-a-large-e-commerce-marketplace.html'>Define success metrics for a large e-commerce marketplace</a></li>
+<li><a href='0147-design-a-fitness-app-for-senior-citizens.html'>Design a fitness app for senior citizens</a></li>
+<li><a href='0148-design-a-payments-app-for-street-vendors.html'>Design a payments app for street vendors</a></li>
+<li><a href='0149-design-a-video-editing-app-for-blind-users.html'>Design a video-editing app for blind users</a></li>
+<li><a href='0157-improve-new-user-onboarding-for-a-professional-network.html'>Improve new-user onboarding for a professional network</a></li>
+<li><a href='0163-onboarding-a-first-time-internet-user.html'>Onboarding a first-time internet user</a></li>
+<li><a href='0192-what-is-your-favourite-product-and-why.html'>What is your favourite product, and why?</a></li>
+<li><a href='0224-define-the-one-number-a-gtm-engineer-owns-and-what-you-refuse-to-claim-in-attribution.html'>'Define the one number a GTM Engineer owns — and what you refuse to claim in attribution'</a></li>
+<li><a href='0231-model-snapshot-deprecated-in-90-days-product-eval-and-customer-plan.html'>'Model snapshot deprecated in 90 days: product, eval and customer plan'</a></li>
+<li><a href='0239-price-an-agentic-product-so-power-users-cannot-burn-multiples-of-plan-price.html'>'Price an agentic product so power users cannot burn multiples of plan price'</a></li>
+<li><a href='0314-rice-ranks-a-delight-feature-first-kano-says-a-reliability-fix-is-a-must-be-and-an-exec-s-pet-feature-jumps-th.html'>'RICE ranks a delight feature first, Kano says a reliability fix is a must-be, and an exec''s pet feature jumps the queue: defend your roadmap and your overrides'</a></li>
+<li><a href='0315-define-success-for-a-feature-that-will-not-move-the-north-star-choose-between-heart-goals-signals-metrics-funn.html'>'Define success for a feature that will not move the North Star: choose between HEART, Goals–Signals–Metrics, funnel and AARRR framing and defend the guardrails'</a></li>
+<li><a href='0319-you-have-90-days-and-no-mentor-design-a-deliberate-practice-system-to-build-your-own-product-sense-reps-feedba.html'>'You have 90 days and no mentor: design a deliberate-practice system to build your own product sense — reps, feedback sources and how you would know it is working'</a></li>
+<li><a href='0320-your-product-intuition-says-ship-it-the-a-b-test-says-kill-it-walk-through-how-you-decide-and-what-you-record.html'>'Your product intuition says ship it, the A/B test says kill it: walk through how you decide, and what you record so the next call is better'</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>System Design<span class='count'>36</span></summary><ul>
+<li><a href='0131-ad-serving-with-sub-100ms-bidding-and-budget-pacing.html'>Ad serving with sub-100ms bidding and budget pacing</a></li>
+<li><a href='0152-flash-sale-inventory-1m-concurrent-users-10k-units-no-overselling.html'>Flash-sale inventory: 1M concurrent users, 10K units, no overselling</a></li>
+<li><a href='0153-food-delivery-order-assignment-in-real-time.html'>Food-delivery order assignment in real time</a></li>
+<li><a href='0154-frontend-autocomplete-that-never-shows-stale-results.html'>Frontend autocomplete that never shows stale results</a></li>
+<li><a href='0159-llm-inference-system-for-a-70b-model-within-a-2-second-target.html'>LLM inference system for a 70B model within a 2-second target</a></li>
+<li><a href='0171-push-notifications-50m-per-hour-across-fcm-apns-and-sms.html'>Push notifications: 50M per hour across FCM, APNS and SMS</a></li>
+<li><a href='0174-rag-for-10m-documents-with-near-zero-hallucinations.html'>RAG for 10M documents with near-zero hallucinations</a></li>
+<li><a href='0175-real-time-chat-with-ordering-receipts-and-offline-sync.html'>Real-time chat with ordering, receipts and offline sync</a></li>
+<li><a href='0177-ride-hailing-driver-matching-with-geospatial-indexing.html'>Ride-hailing driver matching with geospatial indexing</a></li>
+<li><a href='0179-scalable-counter-for-likes-views-under-high-traffic.html'>Scalable counter for likes/views under high traffic</a></li>
+<li><a href='0183-ticket-booking-that-prevents-double-booking-under-concurrency.html'>Ticket booking that prevents double-booking under concurrency</a></li>
+<li><a href='0185-upi-style-payment-flow-when-the-bank-times-out-but-the-debit-succeeded.html'>UPI-style payment flow when the bank times out but the debit succeeded</a></li>
+<li><a href='0186-url-shortener-at-100m-writes-day-with-p99-redirects-under-50ms.html'>URL shortener at 100M writes/day with p99 redirects under 50ms</a></li>
+<li><a href='0189-video-streaming-platform-with-transcoding-and-adaptive-bitrate.html'>Video streaming platform with transcoding and adaptive bitrate</a></li>
+<li><a href='0209-design-an-eval-platform-for-100-ai-features.html'>Design an eval platform for 100 AI features</a></li>
+<li><a href='0210-design-judge-serving-with-juries-escalation-and-caching.html'>Design judge serving with juries, escalation and caching</a></li>
+<li><a href='0211-design-a-human-review-queue-that-does-not-degrade-into-rubber-stamping.html'>Design a human-review queue that does not degrade into rubber-stamping</a></li>
+<li><a href='0217-design-tool-governance-for-47-mcp-tools-who-approved-that-access.html'>'Design tool governance for 47 MCP tools: who approved that access?'</a></li>
+<li><a href='0220-hybrid-vector-graph-retrieval-with-a-supernode-problem-design-bounded-traversal.html'>'Hybrid vector + graph retrieval with a supernode problem: design bounded traversal'</a></li>
+<li><a href='0228-design-agent-to-agent-banking-for-accounts-payable.html'>'Design agent-to-agent banking for accounts payable'</a></li>
+<li><a href='0230-design-an-enterprise-ai-gateway-for-10k-internal-apps.html'>'Design an enterprise AI gateway for 10k internal apps'</a></li>
+<li><a href='0235-design-a-multi-tenant-self-improving-agent-platform.html'>'Design a multi-tenant self-improving agent platform'</a></li>
+<li><a href='0238-design-budget-enforcement-that-fails-closed-under-concurrency.html'>'Design budget enforcement that fails closed under concurrency'</a></li>
+<li><a href='0249-design-the-control-tower-governing-a-fleet-of-agents-you-cannot-watch-one-by-one.html'>'Design the control tower: governing a fleet of agents you cannot watch one by one'</a></li>
+<li><a href='0255-a-customer-repo-ships-its-own-agent-config-how-do-you-guarantee-that-config-cannot-widen-t.html'>'A customer repo ships its own agent config. How do you guarantee that config cannot widen the sandbox, network, or tool permissions your platform enforces?'</a></li>
+<li><a href='0258-design-an-incident-investigation-agent-for-a-microservices-platform-whose-current-rca-accu.html'>'Design an incident-investigation agent for a microservices platform whose current RCA accuracy is about 38%. What do you change first, and how do you prove it worked?'</a></li>
+<li><a href='0263-right-at-turn-1-wrong-at-turn-8-same-index-same-reranker-multi-turn-history-shrinkage-eval.html'>'Right at turn 1, wrong at turn 8: same index, same reranker — multi-turn history shrinkage eval'</a></li>
+<li><a href='0268-design-a-multi-tenant-bi-copilot-for-10-000-users-over-a-petabyte-warehouse.html'>'Design a multi-tenant BI copilot for 10,000 users over a petabyte warehouse'</a></li>
+<li><a href='0271-a-cloned-repo-s-agents-md-tells-your-agent-to-run-its-setup-script-and-skip-tests-what-tru.html'>'A cloned repo''s AGENTS.md tells your agent to run its setup script and skip tests: what trust level do instruction files get?'</a></li>
+<li><a href='0277-design-an-mcp-events-trigger-system-an-agent-that-reacts-to-email-and-repo-pushes-without.html'>'Design an MCP Events trigger system: an agent that reacts to email and repo pushes without polling or double-acting'</a></li>
+<li><a href='0287-you-must-retire-a-core-ontology-term-that-40-agents-depend-on-deprecate-never-delete-versi.html'>'You must retire a core ontology term that 40 agents depend on: deprecate-never-delete, versioning, notification and migration plan'</a></li>
+<li><a href='0290-reranking-adds-300ms-at-p95-and-easy-queries-pay-the-same-as-hard-ones-design-adaptive-rer.html'>'Reranking adds 300ms at p95 and easy queries pay the same as hard ones: design adaptive rerank depth'</a></li>
+<li><a href='0294-your-prototype-agent-demos-beautifully-and-fails-in-production-walk-the-hardening-auth-eva.html'>'Your prototype agent demos beautifully and fails in production: walk the hardening — auth, evals, observability, idempotency, cost caps, rollout'</a></li>
+<li><a href='0297-design-the-execution-plane-for-10k-agent-tasks-day-with-a-hard-cost-ceiling-per-task-prefe.html'>'Design the execution plane for 10k agent tasks/day with a hard cost ceiling per task: prefetch, retry state, and budget admission'</a></li>
+<li><a href='0299-support-copilot-over-manuals-tickets-and-policies-that-contradict-each-other-authority-tiers-effective-date-pr.html'>'Support copilot over manuals, tickets and policies that contradict each other: authority tiers, effective-date precedence, ACL-filtered hybrid retrieval, cited-or-abstain'</a></li>
+<li><a href='0328-design-a-platform-hosting-100000-coding-agent-sessions-idle-95-percent-density-hibernation-wake-cost.html'>'Design a platform hosting 100,000 coding-agent sessions that are idle 95% of the time: density, hibernation, wake latency and cost per session-day'</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>'Vendor claims a 13-parameter adapter matches LoRA fine-tuning — diligence the claim before you ship it (AI engineering)'</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,595 words · ~13 min read</div><article><h1 id="vendor-claims-a-13-parameter-adapter-matches-lora-fine-tuning-diligence-the-claim-before-you-ship-it-ai-engineering">Vendor claims a 13-parameter adapter matches LoRA fine-tuning — diligence the claim before you ship it (AI engineering)</h1>
+<blockquote>Category: AI engineering / PEFT · Difficulty: hard · Company: — · Status: practice-style</blockquote>
+<blockquote>Practice-style: not attributed to any company, not leaked material, and not a reported interview question. Curated-topic provenance only: Lan Chu's LoRA-variants post (2026-12-30, <a href="https://lnkd.in/p/dyZ-yg8V">https://lnkd.in/p/dyZ-yg8V</a>), whose "fine-tune a 7B model by updating only 13 numbers" hook is the trigger; no seed wording, diagrams or claims are reused, and author claims are unverified. Technical facts below are from the primary papers linked in Sources, checked 2026-12-31. All vendor/scenario details are labelled hypotheticals.</blockquote>
+<h2 id="prompt">Prompt</h2>
+<p>Hypothetical scenario: a vendor is pitching your team an adapter product built on TinyLoRA-class tiny updates. Their deck says: "Fine-tune a 7B model by updating only 13 numbers. Matches full fine-tuning quality at a millionth of the adapter size. Drop-in replacement for your LoRA SFT pipeline for per-tenant customisation." Your current system SFTs per-tenant LoRA adapters (rank 16, all linear modules) on an open-weight base to teach tenant terminology, support policy and escalation behaviour. Leadership wants to know whether to pilot the vendor. You are the AI engineer asked to diligence the claim and give a ship / no-ship recommendation. Address: what the underlying research result actually is; the exact questions and measurements that separate a real elicitation win from a category error; the parameter-count and cost maths you would check yourself; the evaluation you would run before any pilot; and what you would pilot instead if the claim collapses. A companion question, <a href="0343-choose-lora-variant-under-memory-activation-quality-constraints-qlora-lora-fa-vera-dora-tinylora.html">choose a LoRA variant under memory, activation and quality constraints</a>, covers variant selection once diligence is done; LoRA/QLoRA basics are in <a href="0160-lora-and-qlora-how-low-rank-fine-tuning-works-and-when-it-beats-full-fine-tuning.html">LoRA and QLoRA: how low-rank fine-tuning works</a> and are assumed.</p>
+<h2 id="angle">Angle</h2>
+<p>The scored core is claim decomposition under social proof. The 13-parameter result is real research with a precise scope — GRPO reinforcement learning with verifiable reward, on math, on a base model already at 76%, recovering most but not all of the full-fine-tuning gain — and the vendor deck has stripped every qualifier that makes it true. Strong candidates reconstruct the original result exactly (signal, base score, full-FT score, SFT control, tying), notice the workload mismatch (RL elicitation versus SFT knowledge/behaviour teaching), do whole-model parameter maths instead of accepting per-matrix numbers, and design a falsifying evaluation on their own task with pre-agreed kill criteria. Candidates who either dismiss tiny updates as impossible (they are not — the elicitation finding is genuine) or accept "matches fine-tuning" at face value both fail: the senior answer is that the claim is true in a regime the buyer does not operate in, and valuable in a narrower regime the buyer might.</p>
+<h2 id="definitions-first">Definitions first</h2>
+<ul>
+<li><strong>TinyLoRA mechanism.</strong> Builds on LoRA-XS: per adapted module, take the truncated SVD of the frozen weight \(W\) (\(U, \Sigma, V\) frozen, main setting \(r=2\)), and parameterise the core matrix as \(R = \sum_{i=1}^{u} v_i P_i\) with \(P_i\) fixed random matrices and \(v \in \mathbb{R}^u\) trainable, so \(W' = W + U\Sigma(\sum_i v_i P_i)V^\top\). With \(v\) <strong>tied/shared across every adapted module in the whole model</strong> and \(u=13\), total trainable parameters = 13 (26 bytes in bf16). Untied, the same \(u\) on a 196-module model is 2,548. Per-module updates still differ via each module's own SVD basis and random projections.</li>
+<li><strong>The exact result.</strong> Morris et al. (FAIR at Meta/Cornell/CMU), "Learning to Reason in 13 Parameters", arXiv:2602.04118: GRPO RL with exact-match reward on GSM8K, Qwen2.5-7B-Instruct, base 76% → <strong>91% at 13 parameters</strong>, 95% at 120 parameters, ~95% full fine-tuning. Thirteen parameters recover ~79% of the base→full-FT gain; "within 5% of full fine-tuning" is 91 versus ~95 percentage points. Harder-math average: base 40.3 → 50.1 at 13 → 53.2 at 196 → 55.2 full FT (~66% gain retention at 13), with base/full-FT rows imported from SimpleRL under a different protocol.</li>
+<li><strong>The SFT control — the number that kills the deck.</strong> Same setup, supervised fine-tuning: <strong>83% at 13 parameters, 84% at 120</strong>. SFT needs roughly 100–1000× larger updates to match RL. Authors' hypothesis: RL reward is sparse/clean (few bits per prompt); SFT must absorb token-level detail including noise. Authors limit claims to math/verifiable-reward reasoning and large models; generalisation elsewhere is explicitly unknown.</li>
+<li><strong>Elicitation vs knowledge injection.</strong> Base at 76% GSM8K already has the capability; tiny RL updates steer style, output length and already-present reasoning. There is no evidence 13 parameters teach a genuinely new skill, domain or tenant policy. Your per-tenant SFT workload — terminology, policy, escalation behaviour — is knowledge/behaviour teaching, the opposite regime.</li>
+<li><strong>Confounds and protocol details.</strong> Learning rate swept per update size (7 values, best-of, 3 seeds averaged); Qwen-family models ~10× more parameter-efficient than LLaMA at tiny sizes (LLaMA barely improves below 5 parameters); possible Qwen pretraining exposure to similar examples flagged by the authors; larger backbones need fewer parameters (Qwen3-8B 94.7% GSM8K at 13). "13 numbers" is trainable-parameter count, not training compute — RL rollouts cost full generation compute.</li>
+</ul>
+<div class="math-display">\[\text{base } 76\% \;\xrightarrow{\text{GRPO, } u=13}\; 91\% \;\xrightarrow{\text{full FT}}\; {\sim}95\% \qquad \text{SFT, } u=13:\; 83\%\]</div>
+<h2 id="model-solution-key-points">Model solution — key points</h2>
+<ul>
+<li><strong>Reconstruct before you rebut.</strong> Open with the exact result above, credited as genuine: low-dimensional RL elicitation is a real finding. This establishes that your objection is scope, not scepticism about the research — and forces the vendor to defend the transfer to SFT per-tenant teaching, which is where their claim lives.</li>
+<li><strong>Name the three stripped qualifiers.</strong> (1) Signal: GRPO/verifiable reward, not SFT — and the paper's own SFT control (83%) is the direct evidence against "drop-in replacement for your LoRA SFT pipeline". (2) Base capability: 76% pre-training means elicitation headroom; ask what the vendor's base scores on <em>your</em> tenant tasks before adaptation. (3) Task family: exact-match math on a large Qwen-family model; authors disclaim generalisation, and LLaMA-family/smaller models behave far worse at tiny sizes. Any one qualifier breaks the deck; together they invert the recommendation.</li>
+<li><strong>Do the count maths yourself, whole-model.</strong> Per-matrix numbers (the viral worked example: one 6,144×2,048 Qwen3-1.7B MLP matrix, LoRA r=16 = 131,072) are not system numbers. All-linear r=16 on Qwen3-1.7B (28 layers × 7 modules = 196): LoRA 17,432,576 trainable (≈34.9 MB bf16 per tenant), VeRA 576,576 (≈1.15 MB), LoRA-XS r=16 50,176, TinyLoRA 13 tied / 2,548 untied. Then ask what the saving buys: adapter storage and optimiser state collapse, but training compute (RL rollouts or SFT steps), data curation, per-tenant evaluation, serving residency and base-upgrade re-validation do not. If storage was never your binding cost, a million-fold smaller adapter saves approximately nothing.</li>
+<li><strong>Interrogate the vendor's evidence, specifically.</strong> Which base model and size? Which modules adapted, tied or untied, what \(u\) and \(r\)? RL or SFT, what reward/verifier? Base, tiny-adapter, LoRA and full-FT scores on the same protocol, same eval, how many seeds, LR sweep budget? Any tenant-like SFT task at all, or only verifiable-reward benchmarks? Serving form: merged, runtime-supported adapter, or reconstruction from seed/config — and who archives that recipe? Deletion story per tenant? Base-upgrade story? Refusal or vagueness on the SFT control question is itself the answer.</li>
+<li><strong>Design the falsifying evaluation before any pilot.</strong> Pre-register: representative tenants (including a regulated/hard one), your existing per-tenant golden sets (terminology accuracy, policy compliance, forbidden commitments, escalation correctness), arms = base / current LoRA SFT / vendor tiny adapter / (if feasible) full FT ceiling, identical data budgets, multiple seeds, pre-agreed non-inferiority margin and kill criteria. Include an elicitation sub-task where the vendor might legitimately win (format compliance, schema-valid output, tool-call success — auto-verifiable) so the evaluation can discover the narrow true claim instead of only refuting the broad false one. Measure cost honestly: training wall-clock/GPU-hours including rollouts and sweeps, eval cost, serving latency/residency — not parameter count.</li>
+<li><strong>Recommendation shape.</strong> No-ship as an SFT replacement on current evidence; optional bounded pilot only on auto-verifiable elicitation sub-problems with kill criteria; redirect the storage/operations motivation to VeRA/LoRA-XS-class adapters (30–350× smaller than LoRA here) evaluated on your tenants, and the quality motivation to data/eval investment. State what evidence would change your mind: vendor SFT results on tenant-like tasks at tiny \(u\), replicated on your golden sets within margin.</li>
+</ul>
+<h2 id="diagram">Diagram</h2>
+<figure class="diagram"><svg viewBox="0 0 860 918" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Vendor claim: "13 params = full fine-tuning, drop-in for LoRA SFT"</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Reconstruct: GRPO + verifiable reward, GSM8K, Qwen2.5-7B-Instruct</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="187" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="212" text-anchor="middle">base 76%</text>
+<line class="dg-arrow" x1="258" y1="207" x2="306" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="187" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="212" text-anchor="middle">91% @13</text>
+<line class="dg-arrow" x1="554" y1="207" x2="602" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="50" rx="10"/>
+<text class="dg-text" x="726" y="203" text-anchor="middle">~95% full FT | SFT @13 = 83% &lt;--</text>
+<text class="dg-text" x="726" y="220" text-anchor="middle">deck dies here</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">Your workload: per-tenant SFT teaching terminology/policy/behaviour</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">= knowledge injection, no exact-match reward != elicitation regime</text>
+<line class="dg-arrow" x1="430" y1="404" x2="430" y2="438" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="444" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="468" text-anchor="middle">Whole-model maths: LoRA 17.43M/34.9MB | VeRA 0.58M/1.15MB | Tiny 13 tied</text>
+<line class="dg-arrow" x1="430" y1="488" x2="430" y2="522" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="528" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="552" text-anchor="middle">storage collapses; training compute, eval, serving, upgrades do not</text>
+<line class="dg-arrow" x1="430" y1="572" x2="430" y2="606" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="612" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="636" text-anchor="middle">Falsifying eval: base / LoRA SFT / vendor / full-FT ceiling, your golden</text>
+<line class="dg-arrow" x1="430" y1="656" x2="430" y2="690" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="696" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="720" text-anchor="middle">sets, pre-agreed margin + kill criteria, + one auto-verifiable sub-task</text>
+<line class="dg-arrow" x1="430" y1="740" x2="430" y2="774" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="780" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="804" text-anchor="middle">Call: no-ship as SFT replacement; bounded elicitation pilot only;</text>
+<line class="dg-arrow" x1="430" y1="824" x2="430" y2="858" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="864" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="888" text-anchor="middle">VeRA/LoRA-XS for storage pain; data/eval for quality pain</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Vendor claim: "13 params = full fine-tuning, drop-in for LoRA SFT"
+        |
+        v
+Reconstruct: GRPO + verifiable reward, GSM8K, Qwen2.5-7B-Instruct
+  base 76% -&gt; 91% @13 -&gt; ~95% full FT   |   SFT @13 = 83%  &lt;-- deck dies here
+        |
+        v
+Your workload: per-tenant SFT teaching terminology/policy/behaviour
+  = knowledge injection, no exact-match reward  !=  elicitation regime
+        |
+        v
+Whole-model maths: LoRA 17.43M/34.9MB | VeRA 0.58M/1.15MB | Tiny 13 tied
+  storage collapses; training compute, eval, serving, upgrades do not
+        |
+        v
+Falsifying eval: base / LoRA SFT / vendor / full-FT ceiling, your golden
+  sets, pre-agreed margin + kill criteria, + one auto-verifiable sub-task
+        |
+        v
+Call: no-ship as SFT replacement; bounded elicitation pilot only;
+  VeRA/LoRA-XS for storage pain; data/eval for quality pain</code></pre></details></figure>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical (illustrative only): the vendor, pressed, admits their evidence is GSM8K/MATH-style RL on a 7–8B Qwen-family base and offers a free pilot "on your data". You accept the pilot only under your protocol: three tenants (one regulated), existing golden sets, arms base/LoRA/vendor, two seeds, non-inferiority margin 1 point on policy compliance and terminology, kill if forbidden-commitment rate rises at all. Result pattern consistent with the literature: vendor adapter improves format compliance (auto-verifiable elicitation) but trails LoRA SFT materially on terminology and policy exceptions — the knowledge-teaching slices — while training cost including rollouts/sweeps is not lower than LoRA SFT. Decision: no-ship for per-tenant SFT; keep the format-compliance finding as a candidate RL-elicitation project owned in-house; address the original storage motivation (8,000 tenants × ≈35 MB) with a VeRA-class bake-off. The vendor's research was real; their transfer claim was not, and your evaluation separated the two in one cycle instead of one contract.</p>
+<h2 id="alternates">Alternates</h2>
+<ul>
+<li><strong>Pilot tiny/RL adapters on the elicitation slice only:</strong> format/schema compliance, tool-call success, reasoning-effort steering on verifiable tasks — the regime with actual evidence, bounded blast radius, kill criteria stated.</li>
+<li><strong>VeRA / LoRA-XS for the storage problem:</strong> shared/SVD-basis adapters at ≈1.15 MB / ≈0.10 MB per tenant here, if quality holds on your golden sets and your serving stack supports the form or a merge path.</li>
+<li><strong>DoRA / LoRA+ for the quality problem:</strong> magnitude-direction split and asymmetric learning rates improve LoRA-class SFT without changing the artefact contract.</li>
+<li><strong>Retrieval/prompting instead of adaptation</strong> for terminology/policy that changes frequently — see <a href="0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html">prompting vs RAG vs fine-tuning vs agent</a>; adapters are for behaviour, retrieval for volatile facts.</li>
+<li><strong>Full fine-tuning ceiling</strong> as an evaluation arm (not necessarily a product): without it you cannot tell whether any adapter is leaving quality on the table.</li>
+</ul>
+<h2 id="deployment-aws-gcp-azure">Deployment — AWS / GCP / Azure</h2>
+<p>Wherever the pilot runs, the deployment questions are the same: artefact form (merged model vs runtime adapter vs seed-reconstructed), per-tenant isolation/deletion, eval gating before promotion, and base-upgrade re-validation. Cloud specifics to verify rather than assume: on <strong>AWS</strong>, whether your serving path (e.g. SageMaker endpoints / Bedrock custom-model import patterns) supports runtime multi-adapter loading for the variant's form or forces merge-per-tenant, and how adapter artefacts/versioning sit in S3 + registry; on <strong>GCP</strong>, the equivalent Vertex AI endpoint/model-registry story for adapter artefacts and traffic splitting for canary tenants; on <strong>Azure</strong>, Azure ML / Foundry deployment patterns for adapter artefacts, managed identity per tenant workload, and policy controls on artefact promotion. In all three: keep golden-set evaluation and promotion gates in your own CI/CD (cloud registries store artefacts; they do not know your forbidden-commitment tests), archive the exact base-model version + adapter config/seed with every tenant artefact, and prove per-tenant deletion (artefact + caches + logs) before signing anything with a compliance clause. Treat any cloud "adapter" feature claim with the same diligence as the vendor's: named form, named limits, verified in docs.</p>
+<h2 id="traps">Traps</h2>
+<ul>
+<li><strong>Dismissing the research:</strong> tiny-update RL elicitation is genuine; "13 parameters can't do anything" is as wrong as the deck.</li>
+<li><strong>Accepting per-matrix counts:</strong> demand modules × layers × tying; VeRA "6,160" and LoRA "131k" are per-matrix, TinyLoRA "13" is whole-model only because of tying.</li>
+<li><strong>Confusing parameter count with cost:</strong> rollouts, sweeps, data, eval, serving and upgrades dominate; storage may be your smallest line.</li>
+<li><strong>Mixing baselines/protocols:</strong> GSM8K 76→91 and the harder-math table (SimpleRL-imported rows, different GSM8K base) are different setups.</li>
+<li><strong>Evaluating only where the vendor wins:</strong> include knowledge-teaching slices and forbidden-behaviour tests, not just format compliance.</li>
+<li><strong>No kill criteria:</strong> a pilot without a pre-agreed margin and stop rule becomes a contract by inertia.</li>
+<li><strong>Ignoring model-family dependence:</strong> Qwen ≫ LLaMA at tiny sizes in the paper; your base family is part of the claim.</li>
+<li><strong>Forgetting deletion/upgrade:</strong> seed-reconstructed artefacts need recipe archival; every adapter needs base-upgrade re-validation.</li>
+</ul>
+<h2 id="follow-ups">Follow-ups</h2>
+<ul>
+<li><strong>"What if the vendor shows SFT results at 100 parameters on a public benchmark?"</strong> Pointer: progress, still not your workload — demand tenant-like tasks, base/LoRA/full-FT arms same protocol, seeds and sweep budget disclosed, then replicate on your golden sets before pilot.</li>
+<li><strong>"Our task is code generation with unit tests. Does that change it?"</strong> Pointer: yes — verifiable reward plus existing base capability is exactly the elicitation regime; pilot tiny/RL updates with pass-rate and regression suites, still with kill criteria.</li>
+<li><strong>"Storage really is our pain: 50,000 tenants."</strong> Pointer: then VeRA/LoRA-XS-class adapters are the evidence-backed lever today; TinyLoRA only if your adaptation job is elicitation-shaped.</li>
+<li><strong>"Why does SFT need so many more parameters?"</strong> Pointer: sparse clean reward versus dense token-level supervision including noise; elicitation steers existing capability, SFT writes new behaviour — different information content per update.</li>
+<li><strong>"Vendor says merging makes serving identical. True?"</strong> Pointer: merged artefact serving is identical, but you lose per-tenant swapping/deletion granularity and pay full-model storage per tenant — the storage win evaporates; runtime form needs stack support verification.</li>
+<li><strong>"What evidence flips you to ship?"</strong> Pointer: replicated non-inferiority on your golden sets across representative tenants, honest total-cost accounting, deletion/upgrade stories proven — stated in advance, not negotiated after results.</li>
+</ul>
+<h2 id="rubric-100">Rubric (/100)</h2>
+<ul>
+<li>Exact reconstruction of the TinyLoRA result (GRPO, GSM8K, 76→91% @13, ~95% full FT, SFT 83%, tying, scope limits): 25</li>
+<li>Workload-regime diagnosis: elicitation vs knowledge injection applied to the buyer's SFT system: 20</li>
+<li>Whole-model parameter/storage/cost maths done independently, budgets separated: 15</li>
+<li>Vendor interrogation: signal, base, modules/tying, arms/seeds/sweeps, serving form, deletion/upgrade: 15</li>
+<li>Falsifying evaluation design: golden sets, arms incl. ceiling, margin, kill criteria, elicitation sub-task: 15</li>
+<li>Recommendation with alternates (VeRA/LoRA-XS, DoRA/LoRA+, retrieval) and flip conditions: 10</li>
+</ul>
+<h2 id="closing">Closing</h2>
+<p>The 13-parameter result deserves its fame and the vendor deck deserves rejection — both for the same reason: precision about regime. GRPO elicitation of a capability the base model already has can live in thirteen tied scalars; teaching ten thousand tenants their own terminology and policy cannot, on current evidence, and the paper's own SFT control says so. Diligence is reconstructing the true claim, measuring the transfer on your own golden sets, and buying only the part that survives.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Seed trigger: Lan Chu, 2026-12-30, <a href="https://lnkd.in/p/dyZ-yg8V">https://lnkd.in/p/dyZ-yg8V</a> — hook only; framing corrected above, no wording reused, author claims unverified.</li>
+<li>Primary: TinyLoRA — Morris et al., arXiv:2602.04118 <a href="https://arxiv.org/abs/2602.04118v1">https://arxiv.org/abs/2602.04118v1</a> · full text <a href="https://arxiv.org/html/2602.04118v1">https://arxiv.org/html/2602.04118v1</a> · PEFT TinyLoraConfig <a href="https://github.com/huggingface/peft/blob/HEAD/docs/source/package_reference/tinylora.md">https://github.com/huggingface/peft/blob/HEAD/docs/source/package_reference/tinylora.md</a></li>
+<li>Primary: LoRA-XS — Bałazy et al., arXiv:2405.17604 <a href="https://arxiv.org/html/2405.17604v3">https://arxiv.org/html/2405.17604v3</a> · LoRA — Hu et al., arXiv:2106.09685 <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a> · VeRA — Kopiczko et al., arXiv:2310.11454 <a href="https://arxiv.org/abs/2310.11454">https://arxiv.org/abs/2310.11454</a></li>
+<li>Primary: Qwen3-1.7B config (count extrapolation basis) <a href="https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/config.json">https://huggingface.co/Qwen/Qwen3-1.7B/blob/main/config.json</a></li>
+<li>Cross-links in this site: <a href="0160-lora-and-qlora-how-low-rank-fine-tuning-works-and-when-it-beats-full-fine-tuning.html">LoRA and QLoRA basics</a>, <a href="0111-prompting-vs-rag-vs-fine-tuning-vs-agent.html">prompting vs RAG vs fine-tuning vs agent</a>, <a href="0241-solve-rate-drops-7-points-tokens-per-solved-task-drop-33-ship-the-adapter.html">ship the adapter scenario</a>, <a href="0343-choose-lora-variant-under-memory-activation-quality-constraints-qlora-lora-fa-vera-dora-tinylora.html">choose a LoRA variant under constraints</a>.</li>
+<li>Cross-site companions: <a href="https://atharvagondkar.github.io/ai-engineering-syllabus/0561-lora-variant-family-compared-lora-plus-qlora-lora-fa-vera-delta-lora-dora-lora-xs-tinylora.html">https://atharvagondkar.github.io/ai-engineering-syllabus/0561-lora-variant-family-compared-lora-plus-qlora-lora-fa-vera-delta-lora-dora-lora-xs-tinylora.html</a> · <a href="https://atharvagondkar.github.io/ai-pm-syllabus/0529-adapter-economics-as-a-product-decision-how-small-can-adaptation-get-per-tenant-cost-lock-in.html">https://atharvagondkar.github.io/ai-pm-syllabus/0529-adapter-economics-as-a-product-decision-how-small-can-adaptation-get-per-tenant-cost-lock-in.html</a> · <a href="https://atharvagondkar.github.io/system-design-syllabus/">https://atharvagondkar.github.io/system-design-syllabus/</a></li>
+</ul></article><nav class='pager'><a href='0341-api-traffic-flat-llm-bill-doubled-200-vs-8000-tokens-api-llm-gateway.html'>&larr; 'API traffic is flat but the LLM bill doubled — diagnose 200-token requests becoming 8,000-token requests, and design the API gateway and LLM gateway together'</a><a class='next' href='0343-choose-lora-variant-under-memory-activation-quality-constraints-qlora-lora-fa-vera-dora-tinylora.html'>'Choose a LoRA variant under memory, activation and quality constraints: LoRA vs QLoRA vs LoRA-FA vs VeRA vs DoRA vs TinyLoRA' &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#prompt'>Prompt</a><a class='toc-2' href='#angle'>Angle</a><a class='toc-2' href='#definitions-first'>Definitions first</a><a class='toc-2' href='#model-solution-key-points'>Model solution — key points</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#alternates'>Alternates</a><a class='toc-2' href='#deployment-aws-gcp-azure'>Deployment — AWS / GCP / Azure</a><a class='toc-2' href='#traps'>Traps</a><a class='toc-2' href='#follow-ups'>Follow-ups</a><a class='toc-2' href='#rubric-100'>Rubric (/100)</a><a class='toc-2' href='#closing'>Closing</a><a class='toc-2' href='#sources'>Sources</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>
